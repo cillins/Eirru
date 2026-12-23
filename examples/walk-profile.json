@@ -1,0 +1,24 @@
+{
+  "schema": "director.animation/0.2",
+  "id": "walk-profile",
+  "revision": 1,
+  "seed": 42,
+  "objects": [
+    {"id":"walker","kind":"mannequin","feet":[-3.4,0,0],"height":1.8,"forward":[1,0,0]},
+    {"id":"stage","kind":"box","center":[0,-0.1,0],"size":[16,0.2,14],"tone":0.44}
+  ],
+  "camera": {
+    "eye":[-3.4,1.16,2.98],"target":[-3.4,0.9,0],"up":[0,1,0],
+    "fov_y_deg":42,"near":0.05,"far":100
+  },
+  "output": {"width":1280,"height":720,"pass":"clay"},
+  "timeline": {
+    "fps": 24, "duration_s": 6, "preview_s": 2.25,
+    "camera": {"mode":"follow","subject":"walker","lag_s":0},
+    "clips": [
+      {"id":"ready","target":"walker","action":"idle","start_s":0,"end_s":0.35},
+      {"id":"stride","target":"walker","action":"walk","start_s":0.35,"end_s":5.35,"to":[3.4,0,0],"ramp_s":0.32},
+      {"id":"rest","target":"walker","action":"stop","start_s":5.35,"end_s":6}
+    ]
+  }
+}

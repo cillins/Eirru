@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "一名行人从左往右走上坡3.2米，右转横穿坡面1.4米，再右转下坡。坡度19%，固定机位，10秒，极简剪影。\n"
+  },
+  "seed": 42,
+  "scene_id": "traverse",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": null,
+    "no_preview": false,
+    "video": true
+  }
+}

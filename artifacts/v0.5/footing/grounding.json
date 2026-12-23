@@ -1,0 +1,11 @@
+{
+  "walker": {
+    "double_support_frames": 38,
+    "locked_samples": 224,
+    "max_landmark_penetration_mm": 0.000059604644775390625,
+    "max_leg_length_error_mm": 0.0002682209014892578,
+    "max_locked_drift_mm": 0.00014600096619687974,
+    "max_support_error_mm": 0.00011920928955078124,
+    "supported_frames": 240
+  }
+}

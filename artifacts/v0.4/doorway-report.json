@@ -1,0 +1,22 @@
+{
+  "clay": {
+    "dark_pixels": 6691,
+    "gray_levels": 195,
+    "horizontal_transitions": 13305
+  },
+  "minimal": {
+    "dark_pixels": 14507,
+    "gray_levels": 81,
+    "horizontal_transitions": 6130
+  },
+  "pose": {
+    "dark_pixels": 6103,
+    "gray_levels": 75,
+    "horizontal_transitions": 6402
+  },
+  "structure": {
+    "dark_pixels": 14507,
+    "gray_levels": 141,
+    "horizontal_transitions": 8597
+  }
+}

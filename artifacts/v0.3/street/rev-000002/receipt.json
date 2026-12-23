@@ -1,0 +1,77 @@
+{
+  "assumptions": [
+    "车速从 8.000 调整到 9.600 米/秒，保持 2.800 秒过路口，人物和相机不变"
+  ],
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "car"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "motion"
+        ],
+        "id": "car",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "actor",
+      "camera"
+    ],
+    "unchanged_ids": [
+      "actor",
+      "camera",
+      "center",
+      "exit",
+      "road",
+      "world"
+    ]
+  },
+  "entity_ids": [
+    "actor",
+    "car"
+  ],
+  "paths": {
+    "intent": "rev-000002/intent.json",
+    "layout": "rev-000002/layout.json",
+    "plan": "rev-000002/plan.png",
+    "preview": "rev-000002/preview.png",
+    "scene": "rev-000002/scene.json",
+    "validation": "rev-000002/validation.json",
+    "video": "rev-000002/video/reference.mp4"
+  },
+  "render": {
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": 67,
+    "primitives": 285
+  },
+  "request_id": "faster",
+  "revision": 2,
+  "scene_id": "street",
+  "seed": 42,
+  "template": "street",
+  "timeline": {
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "story": "crossing"
+  },
+  "version": "0.3.0",
+  "warnings": []
+}

@@ -1,0 +1,5 @@
+WebKit 320px · standard · still image switching · 6 modes, shortcuts, paths and width passed
+WebKit 1080px · standard · playback, seeking, frame stepping and switching · 6 modes, shortcuts, paths and width passed
+WebKit 320px · standard · playback, seeking, frame stepping and switching · 6 modes, shortcuts, paths and width passed
+WebKit 1080px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, shortcuts, paths and width passed
+WebKit 320px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, shortcuts, paths and width passed

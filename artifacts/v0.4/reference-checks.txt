@@ -1,0 +1,71 @@
+2026-12-23T06:46:54Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/appearance.rs (target/debug/build/eirru-cli/0e04403cd1e0cd6c/out/appearance-0e04403cd1e0cd6c)
+
+running 5 tests
+test stdio_advertises_four_levels_and_allows_an_appearance_only_patch ... ok
+test reference_cannot_write_into_published_or_future_revision_directories ... ok
+test v03_receipts_without_a_level_remain_clay_and_retryable ... ok
+test invalid_or_ambiguous_selection_cannot_publish_or_overwrite ... ok
+test changing_only_level_inherits_restores_and_honors_request_ids ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+   Compiling eirru-cli v0.4.0 ($EIRRU/crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 5.23s
+     Running tests/reference/main.rs (target/release/build/eirru-cli/723b9a7e610852d4/out/reference-723b9a7e610852d4)
+
+running 7 tests
+test a_portable_page_embeds_exact_assets_without_scene_data_in_the_script ... reference portable.json --out portable-still --all --portable · null
+reference portable.json --out portable-clip --all --portable --video · null
+ok
+test default_video_is_minimal_and_one_off_exports_leave_the_source_untouched ... reference short.json --video --out default-movie · "minimal"
+render short.json --frame 9 --appearance minimal --out independent.png · "minimal"
+ok
+test four_encodings_match_all_192_original_camera_pose_and_vehicle_samples ... build 一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。
+摄影机从背后跟拍，八秒，一个连续镜头。
+ --out source --name street --no-preview · "clay"
+reference source --out street --all --video · null
+PNG {"clay":{"dark_pixels":207444,"gray_levels":227,"horizontal_transitions":28303},"minimal":{"dark_pixels":36776,"gray_levels":115,"horizontal_transitions":8037},"pose":{"dark_pixels":13316,"gray_levels":105,"horizontal_transitions":8196},"structure":{"dark_pixels":41193,"gray_levels":204,"horizontal_transitions":13768}}
+"pose" · decoded first/preview/last MAE [0.3211273871527778, 0.4737272135416667, 0.5380696614583333]
+"minimal" · decoded first/preview/last MAE [0.2430078125, 0.43611436631944445, 0.4898177083333333]
+"structure" · decoded first/preview/last MAE [0.14194878472222222, 0.14920681423611112, 0.2908626302083333]
+"clay" · decoded first/preview/last MAE [0.4470930989583333, 0.431767578125, 0.466259765625]
+reference source --out crossing-frame · "minimal"
+render source/rev-000001/scene.json --detail 极简 --frame 67 --out sample.png · "minimal"
+ok
+test mcp_preview_overrides_and_cached_movies_are_isolated_by_level ... ok
+test physical_occlusion_and_source_material_independence ... render screen.json --out open-minimal.png --appearance minimal · "minimal"
+render screen.json --out open-pose.png --appearance pose · "pose"
+render screen.json --out open-structure.png --appearance structure · "structure"
+render screen.json --out renamed.png --appearance minimal · "minimal"
+render screen.json --out closed-minimal.png --appearance minimal · "minimal"
+render screen.json --out closed-pose.png --appearance pose · "pose"
+render screen.json --out closed-structure.png --appearance structure · "structure"
+ok
+test same_camera_four_levels_and_a_restorable_project_setting ... build 在门左边放一把椅子，让人物面向它，极简参考模式 --name room --out room · "minimal"
+edit room --appearance pose --lock door,camera,actor,chair · "pose"
+restore room 1 · "minimal"
+reference room --revision 1 --out doorway --all · null
+PNG {"clay":{"dark_pixels":6691,"gray_levels":195,"horizontal_transitions":13305},"minimal":{"dark_pixels":14507,"gray_levels":81,"horizontal_transitions":6130},"pose":{"dark_pixels":6103,"gray_levels":75,"horizontal_transitions":6402},"structure":{"dark_pixels":14507,"gray_levels":141,"horizontal_transitions":8597}}
+render room/rev-000001/scene.json --out unchanged.png · "clay"
+reference room --out current · "minimal"
+query room · "minimal"
+ok
+test turn_orbit_frame_sequence_and_subframe_stills ... animate orbit.json --appearance minimal --out orbit --keep-frames · "minimal"
+render orbit.json --appearance minimal --frame 0 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 27 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 60 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 72 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 79 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 85 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 119 --out orbit-preview.png · "minimal"
+reference orbit.json --all --time 3.136 --out turn · null
+PNG {"clay":{"dark_pixels":0,"gray_levels":157,"horizontal_transitions":4687},"minimal":{"dark_pixels":35607,"gray_levels":42,"horizontal_transitions":3529},"pose":{"dark_pixels":12942,"gray_levels":38,"horizontal_transitions":3835},"structure":{"dark_pixels":35607,"gray_levels":100,"horizontal_transitions":3492}}
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.89s
+

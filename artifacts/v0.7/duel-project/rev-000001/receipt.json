@@ -1,0 +1,113 @@
+{
+  "appearance": "action",
+  "assumptions": [
+    "主角向画面左侧错开 36 厘米，两人在路边交手，等整车通过后侧步过街继续交锋",
+    "车在镜头时长的 35% 处经过路口，人物等整车离开后再过街"
+  ],
+  "diff": {
+    "appearance_changed": false,
+    "camera_changed": true,
+    "changed_ids": [
+      "actor",
+      "actor_2",
+      "camera",
+      "car",
+      "center",
+      "exit",
+      "road",
+      "world"
+    ],
+    "changes": [
+      {
+        "fields": [],
+        "id": "actor",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "actor_2",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "camera",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "car",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "center",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "exit",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "road",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "world",
+        "op": "added"
+      }
+    ],
+    "locked": [],
+    "previous_appearance": null,
+    "unchanged_ids": []
+  },
+  "entity_ids": [
+    "actor",
+    "actor_2",
+    "car"
+  ],
+  "paths": {
+    "intent": "rev-000001/intent.json",
+    "layout": "rev-000001/layout.json",
+    "plan": "rev-000001/plan.png",
+    "preview": "rev-000001/preview.png",
+    "scene": "rev-000001/scene.json",
+    "validation": "rev-000001/validation.json",
+    "video": null
+  },
+  "render": {
+    "appearance": "action",
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": 67,
+    "primitives": 286
+  },
+  "request_id": null,
+  "revision": 1,
+  "scene_id": "duel",
+  "seed": 42,
+  "template": "street",
+  "timeline": {
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "story": "crossing"
+  },
+  "version": "0.7.0",
+  "warnings": []
+}

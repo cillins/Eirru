@@ -1,0 +1,22 @@
+{
+  "op": "edit",
+  "source": {
+    "text": "把书桌往右挪三十厘米，门、相机和盆栽保持不变"
+  },
+  "seed": 0,
+  "scene_id": "",
+  "guard": {
+    "base_revision": 1,
+    "locked": [
+      "camera",
+      "door",
+      "plant",
+      "actor.position"
+    ]
+  },
+  "options": {
+    "request_id": "shift",
+    "no_preview": false,
+    "video": false
+  }
+}

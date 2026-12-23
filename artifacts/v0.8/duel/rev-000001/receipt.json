@@ -1,0 +1,119 @@
+{
+  "appearance": "director",
+  "assumptions": [
+    "主角向画面左侧错开 36 厘米，两人在路边交手，等整车通过后侧步过街继续交锋",
+    "车在镜头时长的 35% 处经过路口，人物等整车离开后再过街"
+  ],
+  "diff": {
+    "appearance_changed": false,
+    "camera_changed": true,
+    "changed_ids": [
+      "actor",
+      "actor_2",
+      "camera",
+      "car",
+      "center",
+      "exit",
+      "road",
+      "world"
+    ],
+    "changes": [
+      {
+        "fields": [],
+        "id": "actor",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "actor_2",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "camera",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "car",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "center",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "exit",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "road",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "world",
+        "op": "added"
+      }
+    ],
+    "locked": [],
+    "previous_appearance": null,
+    "prompt_note_changed": false,
+    "unchanged_ids": []
+  },
+  "entity_ids": [
+    "actor",
+    "actor_2",
+    "car"
+  ],
+  "paths": {
+    "intent": "rev-000001/intent.json",
+    "layout": "rev-000001/layout.json",
+    "plan": "rev-000001/plan.png",
+    "preview": "rev-000001/preview.png",
+    "prompt": "rev-000001/prompt.txt",
+    "prompt_data": "rev-000001/prompt.json",
+    "prompt_short": "rev-000001/prompt-short.txt",
+    "scene": "rev-000001/scene.json",
+    "validation": "rev-000001/validation.json",
+    "video": "rev-000001/video/reference.mp4"
+  },
+  "prompt": "8 秒，一镜到底。镜头从甲背后跟拍。开场时，画面左侧的橙红色代表甲，画面右侧的紫色代表乙。\n0–2 秒，甲从酒吧走到路边，乙从右侧迎上来拦住去路。\n2–3.7 秒，两人停在路边近身交手，乙先出拳，甲格挡后反击。汽车从左向右驶过，约第 2.8 秒经过斑马线中央，车速约 8 米/秒。\n3.7–8 秒，车尾通过后，两人沿斑马线边交手边移动到街对面，最后保持戒备。\n球头和柱身只标示人物走位，保留构图与关键时机。保持两人身份一致，允许错步进退、拉近或拉开距离，避免同步平移。按成片设定补全外貌、服装和环境质感，忽略白模造型与配色。蓝色车体只标示车辆。",
+  "prompt_short": "8 秒，一镜到底。镜头从甲背后跟拍。开场时，画面左侧的橙红色代表甲，画面右侧的紫色代表乙。甲从酒吧走到路边，乙从右侧迎上来拦住去路。两人停在路边近身交手，乙先出拳，甲格挡后反击，汽车从左向右驶过。车尾通过后，两人沿斑马线边交手边移动到街对面，最后保持戒备。走位只作大致参考，两人进退有先后。补全自然动作，忽略白模的造型、配色和滑动感。",
+  "render": {
+    "appearance": "director",
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": 67,
+    "primitives": 286
+  },
+  "request_id": null,
+  "revision": 1,
+  "scene_id": "duel",
+  "seed": 42,
+  "template": "street",
+  "timeline": {
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "story": "crossing"
+  },
+  "version": "0.8.0",
+  "warnings": []
+}

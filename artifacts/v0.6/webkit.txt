@@ -1,0 +1,3 @@
+WebKit 320px · still image switching · 5 modes, shortcuts, paths and width passed
+WebKit 1080px · playback, seeking, frame stepping and switching · 5 modes, shortcuts, paths and width passed
+WebKit 320px · playback, seeking, frame stepping and switching · 5 modes, shortcuts, paths and width passed

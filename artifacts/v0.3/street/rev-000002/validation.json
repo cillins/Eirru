@@ -1,0 +1,311 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": "actor",
+  "clips": [
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 2.0,
+      "from": [
+        0.0,
+        0.0,
+        3.25
+      ],
+      "from_forward": [
+        -1.5099580252808664e-7,
+        0.0,
+        -1.0
+      ],
+      "id": "approach",
+      "length_m": 3.0,
+      "peak_speed_m_s": 1.685393214225769,
+      "ramp_s": 0.22,
+      "requested_start_s": 0.0,
+      "start_s": 0.0,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "action": "move",
+      "clearance_s": null,
+      "end_s": 4.05,
+      "from": [
+        -12.0,
+        0.0,
+        -3.0
+      ],
+      "from_forward": [
+        1.0,
+        0.0,
+        -4.371138828673793e-8
+      ],
+      "id": "drive",
+      "length_m": 24.0,
+      "peak_speed_m_s": 9.600000381469727,
+      "ramp_s": 0.0,
+      "requested_start_s": 1.5499999999999998,
+      "start_s": 1.5499999999999998,
+      "target": "car",
+      "to": [
+        12.0,
+        0.0,
+        -3.0
+      ],
+      "to_forward": [
+        1.0,
+        0.0,
+        -4.371138828673793e-8
+      ]
+    },
+    {
+      "action": "stop",
+      "clearance_s": null,
+      "end_s": 2.15,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "id": "wait",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.0,
+      "start_s": 2.0,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 2.48,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "id": "look_in",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.15,
+      "start_s": 2.15,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        -0.6000000238418579,
+        0.0,
+        -0.800000011920929
+      ]
+    },
+    {
+      "action": "idle",
+      "clearance_s": null,
+      "end_s": 2.68,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        -0.6000000238418579,
+        0.0,
+        -0.800000011920929
+      ],
+      "id": "watch",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.48,
+      "start_s": 2.48,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        -0.6000000238418579,
+        0.0,
+        -0.800000011920929
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 3.22,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        -0.6000000238418579,
+        0.0,
+        -0.800000011920929
+      ],
+      "id": "look_out",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.68,
+      "start_s": 2.68,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.582187294960022,
+        0.0,
+        -0.8130546808242798
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 3.58,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.582187294960022,
+        0.0,
+        -0.8130546808242798
+      ],
+      "id": "face_road",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 3.22,
+      "start_s": 3.22,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "action": "stop",
+      "clearance_s": null,
+      "end_s": 3.7,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "id": "hold",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 3.58,
+      "start_s": 3.58,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "action": "walk",
+      "clearance_s": 3.1135415911674498,
+      "end_s": 8.0,
+      "from": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "id": "cross",
+      "length_m": 6.550000190734863,
+      "peak_speed_m_s": 1.6172839403152466,
+      "ramp_s": 0.25,
+      "requested_start_s": 3.7,
+      "start_s": 3.7,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        -6.300000190734863
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    }
+  ],
+  "duration_s": 8.0,
+  "fps": 24,
+  "frame_count": 192,
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 192,
+      "max_height_px": 460.848388671875,
+      "min_height_px": 418.8531188964844
+    }
+  },
+  "placement": {
+    "door_clearance_checked": false,
+    "overlap": false,
+    "support": "checked"
+  },
+  "warnings": []
+}

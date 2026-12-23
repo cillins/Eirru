@@ -1,0 +1,97 @@
+{
+  "appearance": "pose",
+  "assets": {
+    "external": [],
+    "object_count": 1,
+    "procedural": true
+  },
+  "duration_s": 10.0,
+  "encoding": {
+    "args": [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-y",
+      "-f",
+      "rawvideo",
+      "-pixel_format",
+      "rgba",
+      "-video_size",
+      "1280x720",
+      "-framerate",
+      "24",
+      "-i",
+      "pipe:0",
+      "-an",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "fast",
+      "-crf",
+      "16",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-f",
+      "mp4"
+    ],
+    "bytes": 450383,
+    "encoder": "ffmpeg",
+    "probe": {
+      "avg_frame_rate": "24/1",
+      "codec_name": "h264",
+      "duration": "10.000000",
+      "height": 720,
+      "nb_read_frames": "240",
+      "pix_fmt": "yuv420p",
+      "width": 1280
+    }
+  },
+  "fps": 24,
+  "frame_count": 240,
+  "gpu": {
+    "adapter": "Apple M6",
+    "backend": "Metal",
+    "device_type": "IntegratedGpu",
+    "driver": "",
+    "max_texture_dimension_2d": 32768,
+    "probe": {
+      "height": 2,
+      "row_pitch_bytes": 256,
+      "verified": true,
+      "width": 3
+    },
+    "software": false,
+    "texture_format": "Rgba8UnormSrgb"
+  },
+  "last_frame": 239,
+  "last_time_s": 9.958333333333334,
+  "msaa_samples": 4,
+  "output": {
+    "height": 720,
+    "pass": "clay",
+    "width": 1280
+  },
+  "paths": {
+    "first": "first.png",
+    "frames": null,
+    "last": "last.png",
+    "poses": "poses.jsonl",
+    "preview": "preview.png",
+    "resolved": "resolved.json",
+    "scene": "scene.json",
+    "trajectory": "trajectory.jsonl",
+    "validation": "validation.json",
+    "video": "reference.mp4"
+  },
+  "preview_frame": 111,
+  "revision": 1,
+  "scene_id": "footing-turn",
+  "schema": "director.animation/0.2",
+  "seed": 42,
+  "source_crc32": "04f756da",
+  "version": "0.5.0",
+  "walk_model": "grounded-v2"
+}

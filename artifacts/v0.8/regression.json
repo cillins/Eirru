@@ -1,0 +1,192 @@
+{
+  "total_rust_tests": 154,
+  "workspace_tests": 132,
+  "device_tests": {
+    "accept": 4,
+    "accept-reference": 11,
+    "accept-animation": 2,
+    "accept-language": 5
+  },
+  "failures": 0,
+  "historical_motion_checks": {
+    "walk": [
+      "profile/minimal",
+      "street/minimal",
+      "orbit",
+      "through"
+    ],
+    "footing": [
+      "pivot",
+      "turn",
+      "hill/minimal",
+      "ramp/rev-000001/video",
+      "traverse/rev-000001/video",
+      "street/minimal",
+      "profile/minimal",
+      "through",
+      "orbit"
+    ]
+  },
+  "identical_to_v0_6_sha256": {
+    "pose": {
+      "first.png": "cff5d1c6d249e2c3927b9a27a51d12e1544b2ad24c6785df1a352ec464408dc8",
+      "preview.png": "93a938ce34cd706323539675cded9e8919311e82dd3c04b75eac3ec1feebe2a0",
+      "last.png": "e3f5645a45e65c1745d0cdfbea887201b4f5c98abd45e149a7a3806465b42707",
+      "reference.mp4": "a9ff3877334a855589a137318ca2279efaba48454688b43639703b2477076338",
+      "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+      "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+      "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+      "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+      "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+    },
+    "minimal": {
+      "first.png": "52949675e519e5328eef06b9e2ae2055f84b3bda17ef3e39fd72907aba29d36a",
+      "preview.png": "53607a02028cc050a6ff7aa7f7906712012c022d3a4da31e037937598327058b",
+      "last.png": "bb07ade6ca9167a29940bac463ef3f5a8d7f130bee99b7bf57f80e2adce56b84",
+      "reference.mp4": "9926aa6d85e961e10964f75bab2598d6bfc887503919dd2059101b1c7e4f12d3",
+      "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+      "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+      "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+      "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+      "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+    },
+    "structure": {
+      "first.png": "86ad91f6545477a7ecedf9a0b290064056ce938edd56c35817bb8e351e58cd1c",
+      "preview.png": "08841b2ff288f77eefd0cde25ac89cce8946972c72a6f98901f449a9cc87f02b",
+      "last.png": "050222ce7196074d8190698bc47a4e3cdbee8eede66de7e30a55c92a3f9e26cb",
+      "reference.mp4": "a309db1eff53ef1c6abdb6736e937f70b2637657b496435bd3fa7a316251ac5b",
+      "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+      "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+      "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+      "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+      "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+    },
+    "clay": {
+      "first.png": "b70702444b5a62206065283f7885e31b78075cac8c3a3136a0b411c8da9e0e26",
+      "preview.png": "36cae372f7fa048f6b7c1f74177cea697fccdad7f4ffd190ccc1d38d7251de99",
+      "last.png": "df300ecc3735e1eb4376ef85b06603f3c35542cad397f4a97556d4717cb2c680",
+      "reference.mp4": "8dfb673f89b7aee9b361cc3a589045c7de08e37240792c8d3a07a6614aeacac5",
+      "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+      "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+      "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+      "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+      "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+    },
+    "director": {
+      "first.png": "567d2debf89a58295aef6d1abde007b62382fcc1a2e1b622547187ce152470ed",
+      "preview.png": "376e64134c2b5a46011f27c618a31ee412dee345f71553d01cabf3c5975992d5",
+      "last.png": "cddfe53a5cb0e4460a57155e6d5f58b9bb8f05c86dfa5ebdd0cb25dfd41cb4f2",
+      "reference.mp4": "69507c0081d5e39e596d1799c5837ba5e129f8fc1f3d09bd5f0ccb8eb60f6a0d",
+      "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+      "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+      "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+      "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+      "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+    }
+  },
+  "unchanged_files": 99,
+  "identical_to_v0_7_sha256": {
+    "pose": {
+      "first.png": "4a1138207f52c3d71e9c5b2877939991b9ed32418e4c580e5f286cbb672671d8",
+      "preview.png": "8e9f67d7ea7044d13352ef4fae5d79a5924567a39c8bf77975dc1890b827d42a",
+      "last.png": "eede3c66a6a0ceb6534ef3cbf50ea963475794398f1ff633bab7027e3307e1d4",
+      "reference.mp4": "5a328a3edb61cc5ba6501f28ef2c93285ce70af194884fca3175783938a8feab",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    },
+    "minimal": {
+      "first.png": "f07a27da931c2cbc7cc193e07bd7b2a3e32cdcb1c88f9d3a3e6dff9873ad095c",
+      "preview.png": "5d4d0d95be5ecee15f1bce4d533f283a2e47e18af4c26b8728516e3a9b4b7482",
+      "last.png": "1476bef2f70290f6f865caa157d37d63cdd1f7d30051415cf9fa73ba5f23459a",
+      "reference.mp4": "48c33f465dd1ee1714b52b8b2587d8859c99ddba709765ed135d372823b12918",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    },
+    "structure": {
+      "first.png": "10188918992cdcc46a72d6b8a5df1539e6782b97e9d11122dcc3eefa18b79315",
+      "preview.png": "16e81e533eacdd413884a2ed53596105c56e18ea2f74705eac53dc213f347272",
+      "last.png": "45a34546bde085fe5666c1a43d0c55f2dd4783e1bfa7cbcfb76cf4f660072467",
+      "reference.mp4": "b08c7e8c7a450c42c781729deb9edf0765a950ebd69c15d320fff5b81d9edc9d",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    },
+    "clay": {
+      "first.png": "32ddce26d2611150568073667fa4de1a473251b942f4d83d964f11e7977f2054",
+      "preview.png": "4900fb354220398b68c4963a049bc551f5674922cea605cab180b94a0a5688e1",
+      "last.png": "7692b01d1bfda50e081fc4760890f9088af44193dcd69549820fd225146cd096",
+      "reference.mp4": "447a6aa0b62aa660a55b6caf52a48bec15d9e2026991238dc27eb0e0d7887184",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    },
+    "director": {
+      "first.png": "dba4f2d6ebe5a1ad12fe65ca4f498f535086def556e935f049081cb39d75efa0",
+      "preview.png": "e62c70005c761a8ad04cbec33eacd5babad574967b3d6b178f8cab00d10f00e0",
+      "last.png": "6795c0a75f91bf33334c53a3ca5880930df0aea44e4583de3c0397e9865f34de",
+      "reference.mp4": "604ed431db97c1f76ef9ba7d3bd994186c17439d0c6336f2170c18ba67c9719f",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    },
+    "action": {
+      "first.png": "3f584a7dd9bfed50df90630fca2cd95fa6ddbb838b54fa13a58ff84bf5925978",
+      "preview.png": "f2499cc340cb97f1fd26cbb7e4fb6f91da0082bc7e63e87536748cf388b5f10a",
+      "last.png": "be228e2be89ec1e041991af7ddce818bb77253e58b8e55427c946e74442bfdc8",
+      "reference.mp4": "c5b9dbd1a1a792c575a2d15a78289eb29459dc32bd43d3f8776cd0e6cf6ab732",
+      "scene.json": "24af69d3fda1deee047d535cddf5b08ac7de51520bc84b709b83a96d0fa6b064",
+      "resolved.json": "f4908f0e211137fdbac31f08ed8cffa7c8eb319470cd4572cbbfb2bdd5816898",
+      "trajectory.jsonl": "a39515db740c6d0483df73f4a8afb9102fb4f610988321e44f68cc649f9171c1",
+      "poses.jsonl": "101f858f0d2b3645ef238778fa8886e62b688f63ce26ea089c891b3bd36e5fc2",
+      "validation.json": "95b940cd87d6700840e527c1ca5263b93e9a3c064ce9860c7c4c7beacaedab2b"
+    }
+  },
+  "comparison_source": "final exports used for the two self-contained HTML viewers",
+  "additional_acceptance_run_differences": {
+    "duel/clay/reference.mp4": "58fc476748017f8d53125666291b3f5a9467a6f40ac5cd605a736476d2dcbc58"
+  },
+  "clay_decoded_different_frames_0_based": [
+    137
+  ],
+  "clay_single_export_sha256": {
+    "v0.7": [
+      "f6fb0b90332245887f1ebd548e5a56f33039fdd2f7eb84d63239bd6f98df52e0",
+      "447a6aa0b62aa660a55b6caf52a48bec15d9e2026991238dc27eb0e0d7887184",
+      "447a6aa0b62aa660a55b6caf52a48bec15d9e2026991238dc27eb0e0d7887184"
+    ],
+    "v0.8": [
+      "447a6aa0b62aa660a55b6caf52a48bec15d9e2026991238dc27eb0e0d7887184",
+      "7e48feb5fba2a22d5267e3fdfba80d913f64977dec1b7adc5680d6543583ce00",
+      "447a6aa0b62aa660a55b6caf52a48bec15d9e2026991238dc27eb0e0d7887184"
+    ]
+  },
+  "handoff": {
+    "street": {
+      "reference.mp4": "69507c0081d5e39e596d1799c5837ba5e129f8fc1f3d09bd5f0ccb8eb60f6a0d",
+      "prompt.txt": "e02b8f5ef9ec6aa06ae292837c365db8e9693e46cec78cea633791add283dde7",
+      "prompt-short.txt": "5cd60e4312290795fa3109e7eda6a96ed1dc8c597fd0a446e8cf38fc061df547",
+      "prompt.json": "00fc115584806c6306bf440ba9098697d793d48347572c0b580d7e061bbc9396",
+      "html": "9a1c83bea5a3f230b63e254fee3d7f4724854a83d7dd4668371b7f1ea35adff3"
+    },
+    "duel": {
+      "reference.mp4": "604ed431db97c1f76ef9ba7d3bd994186c17439d0c6336f2170c18ba67c9719f",
+      "prompt.txt": "28bc10a350dfd6f399dd221bea2f384bd3bfbbdae82726b96c4d6a688055c37e",
+      "prompt-short.txt": "f2e92b13a428a6312247f40ee209d24342e86f07f9867fade94d758a5df741ff",
+      "prompt.json": "476519fedc67f823587c9c95377bb0de2d20456889621d5ed816f353a11f65a1",
+      "html": "64e9d7027a95b179ef9664613820bc96115da13d305e575a52c9525d154b0537"
+    },
+    "prompts_zip": "f53e37c0cd1d6f6d9326f97e2642bc7292afb5b6c4312b4768d9bbe945943d31"
+  }
+}

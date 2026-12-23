@@ -1,0 +1,1 @@
+{"ok":true,"op":"doctor","result":{"adapter":"Apple M6","backend":"Metal","device_type":"IntegratedGpu","driver":"","max_texture_dimension_2d":32768,"probe":{"height":2,"row_pitch_bytes":256,"verified":true,"width":3},"software":false,"texture_format":"Rgba8UnormSrgb"},"version":"0.1.0"}

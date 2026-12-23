@@ -1,0 +1,166 @@
+{
+  "camera": {
+    "eye": [
+      -0.699999988079071,
+      2.200000047683716,
+      6.050000190734863
+    ],
+    "far": 100.0,
+    "fov_y_deg": 32.0,
+    "near": 0.05000000074505806,
+    "target": [
+      0.0,
+      1.340000033378601,
+      0.0
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "id": "footing-turn",
+  "objects": [
+    {
+      "feet": [
+        -1.6399999856948853,
+        0.18239998817443848,
+        -0.7200000286102295
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "height": 1.7999999523162842,
+      "id": "walker",
+      "kind": "mannequin"
+    }
+  ],
+  "output": {
+    "height": 720,
+    "pass": "clay",
+    "width": 1280
+  },
+  "revision": 1,
+  "schema": "director.animation/0.2",
+  "seed": 42,
+  "terrain": {
+    "direction_xz": [
+      1.0,
+      0.0
+    ],
+    "markers_m": 0.5,
+    "origin_xz": [
+      0.0,
+      0.0
+    ],
+    "profile_m": [
+      [
+        -6.0,
+        0.0
+      ],
+      [
+        -2.5999999046325684,
+        0.0
+      ],
+      [
+        2.5999999046325684,
+        0.9879999756813049
+      ],
+      [
+        6.0,
+        0.9879999756813049
+      ]
+    ],
+    "width_m": 4.800000190734863
+  },
+  "timeline": {
+    "camera": {
+      "lag_s": 0.0,
+      "mode": "fixed"
+    },
+    "clips": [
+      {
+        "action": "idle",
+        "end_s": 0.2,
+        "id": "ready",
+        "start_s": 0.0,
+        "target": "walker"
+      },
+      {
+        "action": "walk",
+        "end_s": 3.15,
+        "id": "climb",
+        "ramp_s": 0.35,
+        "start_s": 0.2,
+        "target": "walker",
+        "to": [
+          1.6200000047683716,
+          0.0,
+          -0.7200000286102295
+        ]
+      },
+      {
+        "action": "turn",
+        "end_s": 4.05,
+        "forward": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "id": "turn-across",
+        "start_s": 3.15,
+        "target": "walker"
+      },
+      {
+        "action": "walk",
+        "end_s": 5.85,
+        "id": "traverse",
+        "ramp_s": 0.38,
+        "start_s": 4.05,
+        "target": "walker",
+        "to": [
+          1.6200000047683716,
+          0.0,
+          0.7200000286102295
+        ]
+      },
+      {
+        "action": "turn",
+        "end_s": 6.75,
+        "forward": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "id": "turn-down",
+        "start_s": 5.85,
+        "target": "walker"
+      },
+      {
+        "action": "walk",
+        "end_s": 9.7,
+        "id": "descend",
+        "ramp_s": 0.35,
+        "start_s": 6.75,
+        "target": "walker",
+        "to": [
+          -1.6399999856948853,
+          0.0,
+          0.7200000286102295
+        ]
+      },
+      {
+        "action": "idle",
+        "end_s": 10.0,
+        "id": "rest",
+        "start_s": 9.7,
+        "target": "walker"
+      }
+    ],
+    "duration_s": 10.0,
+    "fps": 24,
+    "preview_s": 4.625
+  }
+}

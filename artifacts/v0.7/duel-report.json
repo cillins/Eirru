@@ -1,0 +1,53 @@
+{
+  "decoded_frames": 192,
+  "fps": 24,
+  "duration_s": 8.0,
+  "identical_to_v0_6": [
+    "camera",
+    "vehicle_motion",
+    "actor_yz",
+    "actor_speed"
+  ],
+  "stopped_frames_inclusive": [
+    48,
+    88
+  ],
+  "crossing_start_frame": 89,
+  "visible_head_frames": {
+    "actor": 192,
+    "actor_2": 192
+  },
+  "block_surface_error_mm": {
+    "58": 0.000173,
+    "67": 2e-05,
+    "104": 0.000443,
+    "121": 0.00013,
+    "155": 0.000371,
+    "171": 0.000114
+  },
+  "duck_vertical_gap_mm": {
+    "79": 91.94,
+    "136": 118.93
+  },
+  "max_arm_segment_length_error_mm": 0.000478,
+  "grounding": {
+    "actor": {
+      "double_support_frames": 50,
+      "locked_samples": 209,
+      "max_landmark_penetration_mm": 3.864988684654236e-05,
+      "max_leg_length_error_mm": 0.0002682209014892578,
+      "max_locked_drift_mm": 0.00023946401779539883,
+      "max_support_error_mm": 5.3551048040390015e-05,
+      "supported_frames": 192
+    },
+    "actor_2": {
+      "double_support_frames": 72,
+      "locked_samples": 237,
+      "max_landmark_penetration_mm": 4.3213363824179396e-05,
+      "max_leg_length_error_mm": 0.0002384185791015625,
+      "max_locked_drift_mm": 0.00011967404134338722,
+      "max_support_error_mm": 2.2351741790771484e-05,
+      "supported_frames": 192
+    }
+  }
+}

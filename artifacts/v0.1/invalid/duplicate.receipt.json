@@ -1,0 +1,1 @@
+{"error":{"code":"DUPLICATE_ID","message":"duplicates objects[1].id","path":"objects[2].id"},"ok":false,"op":"validate","version":"0.1.0"}

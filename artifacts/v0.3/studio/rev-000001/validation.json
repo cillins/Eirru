@@ -1,0 +1,9 @@
+{
+  "all_landmarks_in_frame": true,
+  "placement": {
+    "door_clearance_checked": false,
+    "overlap": false,
+    "support": "checked"
+  },
+  "warnings": []
+}

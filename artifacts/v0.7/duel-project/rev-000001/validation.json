@@ -1,0 +1,376 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": "actor",
+  "clips": [
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 2.0,
+      "from": [
+        -0.36000001430511475,
+        0.0,
+        3.25
+      ],
+      "from_forward": [
+        -1.5099580252808664e-7,
+        0.0,
+        -1.0
+      ],
+      "id": "approach",
+      "length_m": 3.0,
+      "peak_speed_m_s": 1.685393214225769,
+      "ramp_s": 0.22,
+      "requested_start_s": 0.0,
+      "start_s": 0.0,
+      "target": "actor",
+      "to": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 1.91,
+      "from": [
+        1.1699999570846558,
+        0.0,
+        0.1400001049041748
+      ],
+      "from_forward": [
+        -1.0,
+        0.0,
+        -4.371138828673793e-8
+      ],
+      "id": "intercept",
+      "length_m": 0.5099999904632568,
+      "peak_speed_m_s": 0.7846153974533081,
+      "ramp_s": 0.23,
+      "requested_start_s": 1.03,
+      "start_s": 1.03,
+      "target": "actor_2",
+      "to": [
+        0.6599999666213989,
+        0.0,
+        0.1400001049041748
+      ],
+      "to_forward": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "action": "move",
+      "clearance_s": null,
+      "end_s": 4.3,
+      "from": [
+        -12.0,
+        0.0,
+        -3.0
+      ],
+      "from_forward": [
+        1.0,
+        0.0,
+        -4.371138828673793e-8
+      ],
+      "id": "drive",
+      "length_m": 24.0,
+      "peak_speed_m_s": 8.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 1.2999999999999998,
+      "start_s": 1.2999999999999998,
+      "target": "car",
+      "to": [
+        12.0,
+        0.0,
+        -3.0
+      ],
+      "to_forward": [
+        1.0,
+        0.0,
+        -4.371138828673793e-8
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 2.43,
+      "from": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "id": "square_up",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.0,
+      "stagger_m": 0.1899999976158142,
+      "start_s": 2.0,
+      "target": "actor",
+      "to": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.9599999785423279,
+        0.0,
+        -0.2800000011920929
+      ]
+    },
+    {
+      "action": "stop",
+      "clearance_s": null,
+      "end_s": 3.7,
+      "from": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.9599999785423279,
+        0.0,
+        -0.2800000011920929
+      ],
+      "id": "hold",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 2.43,
+      "stagger_m": 0.1899999976158142,
+      "start_s": 2.43,
+      "target": "actor",
+      "to": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "to_forward": [
+        0.9599999785423279,
+        0.0,
+        -0.2800000011920929
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 2.36,
+      "from": [
+        0.6599999666213989,
+        0.0,
+        0.1400001049041748
+      ],
+      "from_forward": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "id": "guard",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 1.91,
+      "stagger_m": -0.17000000178813934,
+      "start_s": 1.91,
+      "target": "actor_2",
+      "to": [
+        0.6599999666213989,
+        0.0,
+        0.1400001049041748
+      ],
+      "to_forward": [
+        -0.9901486039161682,
+        0.0,
+        0.14002101123332977
+      ]
+    },
+    {
+      "action": "shuffle",
+      "clearance_s": 3.131249952316284,
+      "end_s": 8.0,
+      "from": [
+        -0.36000001430511475,
+        0.0,
+        0.25
+      ],
+      "from_forward": [
+        0.9599999785423279,
+        0.0,
+        -0.2800000011920929
+      ],
+      "id": "cross",
+      "length_m": 6.550000190734863,
+      "peak_speed_m_s": 1.6172839403152466,
+      "ramp_s": 0.25,
+      "requested_start_s": 3.7,
+      "stagger_m": 0.1899999976158142,
+      "start_s": 3.7,
+      "target": "actor",
+      "to": [
+        -0.36000001430511475,
+        0.0,
+        -6.300000190734863
+      ],
+      "to_forward": [
+        0.9599999785423279,
+        0.0,
+        -0.2800000011920929
+      ]
+    },
+    {
+      "action": "shuffle",
+      "clearance_s": 3.257249879837036,
+      "end_s": 8.0,
+      "from": [
+        0.6599999666213989,
+        0.0,
+        0.1400001049041748
+      ],
+      "from_forward": [
+        -0.9901486039161682,
+        0.0,
+        0.14002101123332977
+      ],
+      "id": "counterstep",
+      "length_m": 6.700000762939453,
+      "peak_speed_m_s": 1.7268043756484985,
+      "ramp_s": 0.42,
+      "requested_start_s": 3.7,
+      "stagger_m": -0.17000000178813934,
+      "start_s": 3.7,
+      "target": "actor_2",
+      "to": [
+        0.6599999666213989,
+        0.0,
+        -6.560000419616699
+      ],
+      "to_forward": [
+        -0.9901486039161682,
+        0.0,
+        0.14002101123332977
+      ]
+    }
+  ],
+  "duel": {
+    "actors": [
+      "actor",
+      "actor_2"
+    ],
+    "beats": [
+      {
+        "at_s": 2.4166666666666665,
+        "attacker": "actor_2",
+        "hand": "left",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 2.7916666666666665,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 3.2916666666666665,
+        "attacker": "actor_2",
+        "hand": "right",
+        "response": "duck",
+        "target": "high"
+      },
+      {
+        "at_s": 4.333333333333333,
+        "attacker": "actor",
+        "hand": "left",
+        "response": "block",
+        "target": "body"
+      },
+      {
+        "at_s": 5.041666666666667,
+        "attacker": "actor_2",
+        "hand": "left",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 5.666666666666667,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "duck",
+        "target": "high"
+      },
+      {
+        "at_s": 6.458333333333333,
+        "attacker": "actor_2",
+        "hand": "right",
+        "response": "block",
+        "target": "body"
+      },
+      {
+        "at_s": 7.125,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "block",
+        "target": "high"
+      }
+    ],
+    "end_s": 8.0,
+    "start_s": 1.38
+  },
+  "duration_s": 8.0,
+  "fps": 24,
+  "frame_count": 192,
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 192,
+      "max_height_px": 459.82537841796875,
+      "min_height_px": 350.0725402832031
+    },
+    "actor_2": {
+      "first_outside_frame": null,
+      "in_frame_count": 192,
+      "max_height_px": 409.888916015625,
+      "min_height_px": 243.7508544921875
+    }
+  },
+  "grounding": {
+    "actor": {
+      "double_support_frames": 50,
+      "locked_samples": 209,
+      "max_landmark_penetration_mm": 0.00003864988684654236,
+      "max_leg_length_error_mm": 0.0002682209014892578,
+      "max_locked_drift_mm": 0.00023946401779539883,
+      "max_support_error_mm": 0.000053551048040390015,
+      "supported_frames": 192
+    },
+    "actor_2": {
+      "double_support_frames": 72,
+      "locked_samples": 237,
+      "max_landmark_penetration_mm": 0.000043213363824179396,
+      "max_leg_length_error_mm": 0.0002384185791015625,
+      "max_locked_drift_mm": 0.00011967404134338722,
+      "max_support_error_mm": 0.000022351741790771484,
+      "supported_frames": 192
+    }
+  },
+  "placement": {
+    "door_clearance_checked": false,
+    "overlap": false,
+    "support": "checked"
+  },
+  "warnings": []
+}

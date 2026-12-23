@@ -1,0 +1,17 @@
+{
+  "clay": {
+    "cached": true,
+    "frames": 120,
+    "preview_matched": true
+  },
+  "minimal": {
+    "cached": true,
+    "frames": 120,
+    "preview_matched": true
+  },
+  "pose": {
+    "cached": true,
+    "frames": 120,
+    "preview_matched": true
+  }
+}

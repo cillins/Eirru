@@ -1,0 +1,37 @@
+{
+  "center_s": 2.8,
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "car"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "motion"
+        ],
+        "id": "car",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "actor",
+      "camera"
+    ],
+    "unchanged_ids": [
+      "actor",
+      "camera",
+      "center",
+      "exit",
+      "road",
+      "world"
+    ]
+  },
+  "fps": 24,
+  "seconds": 8,
+  "speed_m_s": [
+    8.0,
+    9.6
+  ],
+  "unchanged_actor_and_camera_frames": 192
+}

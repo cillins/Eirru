@@ -1,0 +1,131 @@
+Run directory: ./out/run-reference.uco3B0
+2026-12-23T09:16:03Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/appearance.rs (target/debug/build/eirru-cli/04d43ee1c0a39767/out/appearance-04d43ee1c0a39767)
+
+running 6 tests
+test stdio_advertises_five_modes_and_allows_an_appearance_only_patch ... ok
+test reference_cannot_write_into_published_or_future_revision_directories ... ok
+test v03_receipts_without_a_level_remain_clay_and_retryable ... ok
+test invalid_or_ambiguous_selection_cannot_publish_or_overwrite ... ok
+test changing_only_level_inherits_restores_and_honors_request_ids ... ok
+test director_is_a_persistent_presentation_choice_with_no_change_to_the_shot ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+
+   Compiling eirru-cli v0.6.0 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 4.31s
+     Running tests/reference/main.rs (target/release/build/eirru-cli/67c08892a9425637/out/reference-67c08892a9425637)
+
+running 10 tests
+test a_portable_page_embeds_exact_assets_without_scene_data_in_the_script ... reference portable.json --out portable-still --all --portable · null
+reference portable.json --out portable-clip --all --portable --video · null
+ok
+test default_video_is_minimal_and_one_off_exports_leave_the_source_untouched ... reference short.json --video --out default-movie · "minimal"
+render short.json --frame 9 --appearance minimal --out independent.png · "minimal"
+ok
+test five_encodings_match_all_192_original_camera_pose_and_vehicle_samples ... build 一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。
+摄影机从背后跟拍，八秒，一个连续镜头。
+ --out source --name street --no-preview · "clay"
+reference source --out street --all --video · null
+PNG {"clay":{"dark_pixels":207496,"gray_levels":227,"horizontal_transitions":28406},"director":{"colored_pixels":126501},"minimal":{"dark_pixels":37034,"gray_levels":117,"horizontal_transitions":8109},"pose":{"dark_pixels":13883,"gray_levels":108,"horizontal_transitions":8311},"structure":{"dark_pixels":41442,"gray_levels":203,"horizontal_transitions":13840}}
+"pose" · decoded first/preview/last MAE [0.32251953125, 0.47293402777777777, 0.5360720486111111]
+"minimal" · decoded first/preview/last MAE [0.245458984375, 0.4378656684027778, 0.4929513888888889]
+"structure" · decoded first/preview/last MAE [0.13995985243055556, 0.14817925347222222, 0.2889583333333333]
+"clay" · decoded first/preview/last MAE [0.4482769097222222, 0.4296603732638889, 0.4667328559027778]
+"director" · decoded first/preview/last MAE [0.3333463541666667, 0.3298155381944444, 0.3340386284722222]
+reference source --revision 1 --appearance 导演白模 --out blocking-frame · "director"
+query source · "clay"
+reference source --out crossing-frame · "minimal"
+render source/rev-000001/scene.json --detail 极简 --frame 67 --out sample.png · "minimal"
+ok
+test footing::slope_turn_movies_match_each_other_and_the_cpu_contact_review ... validate ./crates/eirru-cli/../../examples/footing-turn.json --all-frames · null
+reference ./crates/eirru-cli/../../examples/footing-turn.json --video --all --portable --out footing · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 24 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 84 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 111 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 150 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 188 · null
+ok
+test mcp_preview_overrides_and_cached_movies_are_isolated_by_level ... ok
+test physical_occlusion_and_source_material_independence ... render screen.json --out open-minimal.png --appearance minimal · "minimal"
+render screen.json --out open-pose.png --appearance pose · "pose"
+render screen.json --out open-structure.png --appearance structure · "structure"
+render screen.json --out open-director.png --appearance director · "director"
+render screen.json --out renamed.png --appearance minimal · "minimal"
+render screen.json --out closed-minimal.png --appearance minimal · "minimal"
+render screen.json --out closed-pose.png --appearance pose · "pose"
+render screen.json --out closed-structure.png --appearance structure · "structure"
+render screen.json --out closed-director.png --appearance director · "director"
+ok
+test same_camera_five_modes_and_a_restorable_project_setting ... build 在门左边放一把椅子，让人物面向它，极简参考模式 --name room --out room · "minimal"
+edit room --appearance pose --lock door,camera,actor,chair · "pose"
+restore room 1 · "minimal"
+reference room --revision 1 --out doorway --all · null
+PNG {"clay":{"dark_pixels":6691,"gray_levels":195,"horizontal_transitions":13305},"director":{"colored_pixels":26203},"minimal":{"dark_pixels":14507,"gray_levels":81,"horizontal_transitions":6131},"pose":{"dark_pixels":6167,"gray_levels":77,"horizontal_transitions":6405},"structure":{"dark_pixels":14507,"gray_levels":141,"horizontal_transitions":8598}}
+render room/rev-000001/scene.json --out unchanged.png · "clay"
+reference room --out current · "minimal"
+query room · "minimal"
+ok
+test turn_orbit_frame_sequence_and_subframe_stills ... animate orbit.json --appearance minimal --out orbit --keep-frames · "minimal"
+render orbit.json --appearance minimal --frame 0 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 27 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 60 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 72 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 79 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 85 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 119 --out orbit-preview.png · "minimal"
+reference orbit.json --all --time 3.136 --out turn · null
+PNG {"clay":{"dark_pixels":0,"gray_levels":156,"horizontal_transitions":4570},"director":{"colored_pixels":54844},"minimal":{"dark_pixels":34737,"gray_levels":44,"horizontal_transitions":3401},"pose":{"dark_pixels":13211,"gray_levels":45,"horizontal_transitions":3817},"structure":{"dark_pixels":34737,"gray_levels":97,"horizontal_transitions":3314}}
+ok
+test walk::legacy_video_remains_immutable_and_mcp_uses_the_new_walk ... ok
+test walk::walking_movie_source_joints_match_single_frame_sampling_and_all_five_modes ... reference ./crates/eirru-cli/../../examples/walk-profile.json --all --video --out profile · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 0 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 16 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 29 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 30 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 54 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 125 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 143 · null
+render ./crates/eirru-cli/../../examples/walk-profile.json --appearance minimal --frame 54 --out profile.png · "minimal"
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.35s
+
+{
+  "decoded_frames": 192,
+  "fps": 24,
+  "duration_s": 8,
+  "identical_to_v0_5_sha256": {
+    "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+    "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+    "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+    "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+    "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+  },
+  "stopped_frames_inclusive": [
+    48,
+    88
+  ],
+  "crossing_start_frame": 89,
+  "look_offset_px": {
+    "60": -10,
+    "77": 8
+  },
+  "visible_car_center_px": {
+    "0": null,
+    "56": 215,
+    "67": 607,
+    "80": 1083,
+    "191": null
+  },
+  "column_width_range_px": [
+    118,
+    124
+  ]
+}
+
+Eirru reference acceptance passed. Open ./out/run-reference.uco3B0/street/compare.html

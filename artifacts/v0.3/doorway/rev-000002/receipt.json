@@ -1,0 +1,78 @@
+{
+  "assumptions": [],
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "actor",
+      "chair"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "forward"
+        ],
+        "id": "actor",
+        "op": "modified"
+      },
+      {
+        "fields": [
+          "place",
+          "position"
+        ],
+        "id": "chair",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "actor.position",
+      "camera",
+      "door"
+    ],
+    "unchanged_ids": [
+      "camera",
+      "center",
+      "door",
+      "world"
+    ]
+  },
+  "entity_ids": [
+    "chair",
+    "actor"
+  ],
+  "paths": {
+    "intent": "rev-000002/intent.json",
+    "layout": "rev-000002/layout.json",
+    "plan": "rev-000002/plan.png",
+    "preview": "rev-000002/preview.png",
+    "scene": "rev-000002/scene.json",
+    "validation": "rev-000002/validation.json",
+    "video": null
+  },
+  "render": {
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": null,
+    "primitives": 51
+  },
+  "request_id": "switch",
+  "revision": 2,
+  "scene_id": "doorway",
+  "seed": 42,
+  "template": "doorway",
+  "timeline": null,
+  "version": "0.3.0",
+  "warnings": []
+}

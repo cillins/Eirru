@@ -1,0 +1,63 @@
+{
+  "appearance": "minimal",
+  "assumptions": [
+    "恢复第 1 版，保留原有历史"
+  ],
+  "diff": {
+    "appearance_changed": true,
+    "camera_changed": false,
+    "changed_ids": [],
+    "changes": [],
+    "locked": [],
+    "previous_appearance": "pose",
+    "unchanged_ids": [
+      "actor",
+      "camera",
+      "center",
+      "chair",
+      "door",
+      "world"
+    ]
+  },
+  "entity_ids": [
+    "chair",
+    "actor"
+  ],
+  "paths": {
+    "intent": "rev-000003/intent.json",
+    "layout": "rev-000003/layout.json",
+    "plan": "rev-000003/plan.png",
+    "preview": "rev-000003/preview.png",
+    "scene": "rev-000003/scene.json",
+    "validation": "rev-000003/validation.json",
+    "video": null
+  },
+  "render": {
+    "appearance": "minimal",
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": null,
+    "primitives": 51
+  },
+  "request_id": null,
+  "revision": 3,
+  "scene_id": "room",
+  "seed": 42,
+  "template": "doorway",
+  "timeline": null,
+  "version": "0.4.0",
+  "warnings": []
+}

@@ -1,0 +1,85 @@
+Run directory: ./out/run-reference.7pG3v8
+2026-12-23T07:29:25Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/appearance.rs (target/debug/build/eirru-cli/198f5139a3274551/out/appearance-198f5139a3274551)
+
+running 5 tests
+test stdio_advertises_four_levels_and_allows_an_appearance_only_patch ... ok
+test reference_cannot_write_into_published_or_future_revision_directories ... ok
+test v03_receipts_without_a_level_remain_clay_and_retryable ... ok
+test invalid_or_ambiguous_selection_cannot_publish_or_overwrite ... ok
+test changing_only_level_inherits_restores_and_honors_request_ids ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+   Compiling eirru-cli v0.4.1 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 5.58s
+     Running tests/reference/main.rs (target/release/build/eirru-cli/95ee52037c90d7ae/out/reference-95ee52037c90d7ae)
+
+running 9 tests
+test a_portable_page_embeds_exact_assets_without_scene_data_in_the_script ... reference portable.json --out portable-still --all --portable · null
+reference portable.json --out portable-clip --all --portable --video · null
+ok
+test default_video_is_minimal_and_one_off_exports_leave_the_source_untouched ... reference short.json --video --out default-movie · "minimal"
+render short.json --frame 9 --appearance minimal --out independent.png · "minimal"
+ok
+test four_encodings_match_all_192_original_camera_pose_and_vehicle_samples ... build 一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。
+摄影机从背后跟拍，八秒，一个连续镜头。
+ --out source --name street --no-preview · "clay"
+reference source --out street --all --video · null
+PNG {"clay":{"dark_pixels":207444,"gray_levels":227,"horizontal_transitions":28303},"minimal":{"dark_pixels":36776,"gray_levels":115,"horizontal_transitions":8037},"pose":{"dark_pixels":13316,"gray_levels":105,"horizontal_transitions":8196},"structure":{"dark_pixels":41193,"gray_levels":204,"horizontal_transitions":13768}}
+"pose" · decoded first/preview/last MAE [0.3212944878472222, 0.4738357204861111, 0.5395941840277778]
+"minimal" · decoded first/preview/last MAE [0.24454752604166666, 0.4362163628472222, 0.4952886284722222]
+"structure" · decoded first/preview/last MAE [0.14156141493055555, 0.14537217881944445, 0.29370225694444446]
+"clay" · decoded first/preview/last MAE [0.44864366319444443, 0.43017578125, 0.4701095920138889]
+reference source --out crossing-frame · "minimal"
+render source/rev-000001/scene.json --detail 极简 --frame 67 --out sample.png · "minimal"
+ok
+test mcp_preview_overrides_and_cached_movies_are_isolated_by_level ... ok
+test physical_occlusion_and_source_material_independence ... render screen.json --out open-minimal.png --appearance minimal · "minimal"
+render screen.json --out open-pose.png --appearance pose · "pose"
+render screen.json --out open-structure.png --appearance structure · "structure"
+render screen.json --out renamed.png --appearance minimal · "minimal"
+render screen.json --out closed-minimal.png --appearance minimal · "minimal"
+render screen.json --out closed-pose.png --appearance pose · "pose"
+render screen.json --out closed-structure.png --appearance structure · "structure"
+ok
+test same_camera_four_levels_and_a_restorable_project_setting ... build 在门左边放一把椅子，让人物面向它，极简参考模式 --name room --out room · "minimal"
+edit room --appearance pose --lock door,camera,actor,chair · "pose"
+restore room 1 · "minimal"
+reference room --revision 1 --out doorway --all · null
+PNG {"clay":{"dark_pixels":6691,"gray_levels":195,"horizontal_transitions":13305},"minimal":{"dark_pixels":14507,"gray_levels":81,"horizontal_transitions":6131},"pose":{"dark_pixels":6103,"gray_levels":75,"horizontal_transitions":6402},"structure":{"dark_pixels":14507,"gray_levels":141,"horizontal_transitions":8598}}
+render room/rev-000001/scene.json --out unchanged.png · "clay"
+reference room --out current · "minimal"
+query room · "minimal"
+ok
+test turn_orbit_frame_sequence_and_subframe_stills ... animate orbit.json --appearance minimal --out orbit --keep-frames · "minimal"
+render orbit.json --appearance minimal --frame 0 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 27 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 60 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 72 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 79 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 85 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 119 --out orbit-preview.png · "minimal"
+reference orbit.json --all --time 3.136 --out turn · null
+PNG {"clay":{"dark_pixels":0,"gray_levels":157,"horizontal_transitions":4688},"minimal":{"dark_pixels":35607,"gray_levels":42,"horizontal_transitions":3529},"pose":{"dark_pixels":12942,"gray_levels":38,"horizontal_transitions":3835},"structure":{"dark_pixels":35607,"gray_levels":100,"horizontal_transitions":3492}}
+ok
+test walk::legacy_video_remains_immutable_and_mcp_uses_the_new_walk ... ok
+test walk::walking_movie_joints_match_single_frame_sampling_and_all_four_surfaces ... reference ./crates/eirru-cli/../../examples/walk-profile.json --all --video --out profile · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 0 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 16 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 29 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 30 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 54 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 125 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 143 · null
+render ./crates/eirru-cli/../../examples/walk-profile.json --appearance minimal --frame 54 --out profile.png · "minimal"
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.43s
+
+
+Eirru reference acceptance passed. Open ./out/run-reference.7pG3v8/street/compare.html

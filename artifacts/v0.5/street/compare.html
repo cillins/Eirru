@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Eirru · 参考镜头</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#101214;color:#f5f5f2;--soft:#adafac;--accent:#bdea8b}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1160px;margin:auto;padding:clamp(14px,3vw,34px)}
+header,footer,.bar,.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px}
+strong{letter-spacing:.03em;font-weight:640;font-size:19px}
+mark{background:var(--accent);color:#192312;padding:3px 7px;font-size:13px;border-radius:5px;vertical-align:middle;margin-right:9px}
+.spec,.info,kbd{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--soft)}
+figure{position:relative;margin:0;display:grid;place-items:center;border-radius:11px;background:#050607;overflow:hidden;border:1px solid #2a2d30}
+img,video{width:100%;max-height:60vh;max-height:60svh;object-fit:contain;display:block;aspect-ratio:1280/720}
+[hidden]{display:none!important}
+.intro{margin:20px 0 12px}
+h1{font-size:16px;font-weight:560;margin:0}
+.info{letter-spacing:.04em}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+button{font:inherit;text-align:left;padding:12px 14px;background:#1c1f22;color:#f2f4f5;border:1px solid #33373a;border-radius:9px;cursor:pointer}
+button:hover{background:#2b2e32}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+kbd{display:inline-block;margin-right:9px}
+button[aria-pressed=true]{border-color:var(--accent);background:#23311d;color:var(--accent)}
+button[aria-pressed=true] kbd{color:inherit}
+p{font-size:14px;line-height:1.7;color:#c8cbc9;margin:12px 0 18px}
+footer{padding-top:15px;border-top:1px solid #303236;font-size:13px;line-height:1.7}
+.links{display:flex;gap:20px;flex-wrap:wrap}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+footer span{color:var(--soft)}
+#controls{margin-top:12px;display:flex;gap:9px;align-items:center}
+#controls button{font-size:13px;white-space:nowrap;text-align:center;padding:8px 12px}
+#timeline{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer;margin:0 7px}
+#player{cursor:pointer}
+#timecode{font:12px ui-monospace,Menlo,monospace;color:#d2d6d9;text-align:right}
+#contacts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#contacts circle{stroke:#11161b;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+#review,#support{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#review{margin-top:10px;font-size:13px}
+#review button{font-size:inherit;padding:7px 12px}
+#support{margin-left:auto;gap:16px}
+#stage{color:var(--accent)}
+#right,#left{display:inline-flex;align-items:center;gap:6px;min-width:78px}
+#support i{width:9px;height:9px;background:currentColor;border-radius:50%}
+#right{color:#ffbf68;fill:#ffbf68}
+#left{color:#73d2ff;fill:#73d2ff}
+#support .free{color:var(--soft)}
+#support .free i{background:transparent;outline:1px solid;outline-offset:-1px}
+@media(max-width:620px){#review{font-size:12px;gap:6px}#review button{padding:7px 10px}#support{width:100%;justify-content:space-between;gap:2px;padding-top:4px}}
+@media(max-width:620px){.bar{grid-template-columns:1fr 1fr}button{font-size:14px;padding:10px 12px}header{padding-bottom:12px}.spec{font-size:11px}.info{font-size:11px}img,video{max-height:46svh}#controls{flex-wrap:wrap;gap:6px}#timeline{order:-1;flex-basis:100%;margin:0 0 4px}#controls button{font-size:12px;padding:8px}#timecode{margin-left:auto;font-size:11px}}
+</style>
+<main>
+<header>
+  <strong><mark>E</mark>Eirru · 参考镜头</strong>
+  <span class="spec">REV 1 &nbsp; 1280 × 720 &nbsp; <span id="media">PNG</span></span>
+</header>
+<figure>
+  <img id="still" alt="当前档位的参考画面">
+  <video id="player" hidden playsinline muted loop preload="auto" aria-label="当前档位的参考视频"></video>
+  <svg id="contacts" aria-hidden="true" hidden viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet">
+    <circle fill="#ffbf68"/><circle fill="#73d2ff"/>
+  </svg>
+</figure>
+<div id="controls" role="group" aria-label="视频控制" hidden>
+  <button id="toggle" type="button" title="空格键播放或暂停">播放</button>
+  <button id="prev" type="button" title="左方向键">上一帧</button>
+  <button id="next" type="button" title="右方向键">下一帧</button>
+  <input id="timeline" type="range" step="1" value="0" min="0" aria-label="按帧定位">
+  <output id="timecode" for="timeline"></output>
+</div>
+<div id="review" role="group" aria-label="动作审片" hidden>
+  <button type="button" id="inspect" aria-pressed="false" title="显示首位行走人物的脚底支撑点，仅用于审片">接地检查</button>
+  <button type="button" id="slow" aria-pressed="false" title="只改变播放速度">半速</button>
+  <button type="button" id="corner" hidden>定位转弯</button>
+  <div id="support" hidden>
+    <span id="stage"></span>
+    <span id="right"><i></i><span></span></span>
+    <span id="left"><i></i><span></span></span>
+  </div>
+</div>
+<div class="intro"><h1>外观信息量</h1><span class="info">少 → 多　按 1–4 切换</span></div>
+<div class="bar" role="group" aria-label="外观信息量">
+  <button value="pose" aria-pressed="false"><kbd>1</kbd>骨架</button>
+  <button value="minimal" aria-pressed="true"><kbd>2</kbd>极简剪影</button>
+  <button value="structure" aria-pressed="false"><kbd>3</kbd>简化体块</button>
+  <button value="clay" aria-pressed="false"><kbd>4</kbd>白模</button>
+</div>
+<p id="explain" role="status">保留人物轮廓、脚底接触和遮挡，让服装、材质与光影留给视频生成。</p>
+<footer>
+  <div class="links"><a id="open" href="minimal/preview.png" download>保存当前参考图</a>
+  <a href="comparison.png" target="_blank" rel="noopener">四档同帧图</a>
+  <a href="reference.json" target="_blank" rel="noopener">导出记录</a></div>
+  <span>共享同一场景、相机和时间轴</span>
+</footer>
+<noscript><p>请在支持 JavaScript 的浏览器中打开离线对比页。</p></noscript>
+</main>
+<script>
+const archive=null;
+const objectURLs=new Map();
+function mediaPath(path){
+  if(!archive)return path;
+  if(!objectURLs.has(path)){
+    const type=path.endsWith('.mp4')?'video/mp4':path.endsWith('.png')?'image/png':'application/json';
+    const raw=atob(archive[path]);
+    const bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    objectURLs.set(path,URL.createObjectURL(new Blob([bytes],{type})));
+    delete archive[path];
+  }
+  return objectURLs.get(path);
+}
+if(archive){
+  for(const link of document.querySelectorAll('a[target]'))link.href=mediaPath(link.getAttribute('href'));
+}
+const isVideo=true;
+const still=document.getElementById('still'), player=document.getElementById('player');
+const download=document.getElementById('open'), explain=document.getElementById('explain');
+const buttons=Array.from(document.querySelectorAll('.bar button'));
+const notes={
+  pose:'用三维骨架检查走位、肢体摆动和节奏。物体依然会挡住人物。',
+  minimal:explain.textContent,
+  structure:'用简单体积和柔和明暗检查朝向、距离、道具和空间层次。',
+  clay:'查看原始白模的表面、关节和投影，检查灯光与细节。'
+};
+const fps=24, total=192;
+const contactData=[[1,2,6201,6153,2,5574,6147],[1,2,6201,6153,0,-1,-1],[1,2,6201,6153,0,-1,-1],[1,2,6201,6156,0,-1,-1],[1,2,6199,6171,0,-1,-1],[1,2,6196,6199,0,-1,-1],[1,3,6233,6123,0,-1,-1],[1,3,6227,6178,0,-1,-1],[1,3,6220,6249,0,-1,-1],[1,3,6213,6325,1,5818,5826],[1,0,-1,-1,1,5804,5887],[1,0,-1,-1,2,5787,5846],[1,0,-1,-1,2,5773,5908],[1,0,-1,-1,2,5758,5971],[1,0,-1,-1,2,5742,6037],[1,0,-1,-1,2,5726,6105],[1,0,-1,-1,2,5710,6176],[1,0,-1,-1,3,5692,6129],[1,0,-1,-1,3,5675,6200],[1,0,-1,-1,3,5657,6275],[1,1,6078,5848,3,5639,6352],[1,1,6069,5909,0,-1,-1],[1,2,6101,5869,0,-1,-1],[1,2,6093,5931,0,-1,-1],[1,2,6083,5995,0,-1,-1],[1,2,6074,6062,0,-1,-1],[1,2,6064,6131,0,-1,-1],[1,3,6099,6085,0,-1,-1],[1,3,6089,6155,0,-1,-1],[1,3,6079,6228,0,-1,-1],[1,3,6069,6303,1,5823,5805],[1,0,-1,-1,1,5809,5865],[1,0,-1,-1,1,5795,5927],[1,0,-1,-1,2,5778,5885],[1,0,-1,-1,2,5763,5948],[1,0,-1,-1,2,5748,6013],[1,0,-1,-1,2,5732,6080],[1,0,-1,-1,2,5716,6150],[1,0,-1,-1,3,5698,6104],[1,0,-1,-1,3,5681,6174],[1,0,-1,-1,3,5664,6248],[1,1,6210,5827,3,5645,6324],[1,1,6203,5888,0,-1,-1],[1,2,6235,5848,0,-1,-1],[1,2,6228,5909,0,-1,-1],[1,2,6221,5973,0,-1,-1],[1,2,6215,6034,0,-1,-1],[1,2,6209,6084,0,-1,-1],[0,2,6205,6122,2,5584,6116],[0,2,6202,6147,2,5577,6141],[0,2,6201,6159,2,5574,6153],[0,2,6201,6160,2,5574,6154],[2,2,6201,6160,0,-1,-1],[2,2,6201,6160,0,-1,-1],[2,2,6201,6160,0,-1,-1],[2,2,6201,6160,0,-1,-1],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[0,2,6077,6093,2,5542,6243],[0,2,6077,6093,2,5542,6243],[0,2,6077,6093,2,5542,6243],[0,2,6077,6093,2,5542,6243],[0,2,6077,6093,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,0,-1,-1,2,5542,6243],[2,2,6202,6246,2,5542,6243],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,2,5716,6091],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,2,6202,6246,0,-1,-1],[2,0,-1,-1,2,5574,6154],[2,0,-1,-1,2,5574,6154],[2,0,-1,-1,2,5574,6154],[2,0,-1,-1,2,5574,6154],[0,2,6201,6160,2,5574,6154],[0,2,6201,6160,2,5574,6154],[0,2,6201,6160,2,5574,6154],[1,2,6201,6160,0,-1,-1],[1,2,6201,6160,0,-1,-1],[1,2,6201,6160,0,-1,-1],[1,2,6201,6164,0,-1,-1],[1,2,6199,6179,0,-1,-1],[1,2,6196,6206,0,-1,-1],[1,3,6233,6125,0,-1,-1],[1,3,6229,6174,0,-1,-1],[1,3,6222,6236,0,-1,-1],[1,3,6215,6308,1,5818,5824],[1,0,-1,-1,1,5805,5882],[1,0,-1,-1,1,5791,5942],[1,0,-1,-1,2,5774,5898],[1,0,-1,-1,2,5760,5958],[1,0,-1,-1,2,5745,6021],[1,0,-1,-1,2,5730,6086],[1,0,-1,-1,2,5715,6153],[1,0,-1,-1,3,5597,6179],[1,0,-1,-1,3,5681,6177],[1,0,-1,-1,3,5664,6247],[1,1,6079,5837,3,5647,6320],[1,1,6070,5896,0,-1,-1],[1,2,6103,5853,0,-1,-1],[1,2,6095,5913,0,-1,-1],[1,2,6086,5974,0,-1,-1],[1,2,6077,6037,0,-1,-1],[1,2,6067,6102,0,-1,-1],[1,2,6058,6170,0,-1,-1],[1,3,6163,6175,0,-1,-1],[1,3,6084,6194,0,-1,-1],[1,3,6074,6265,0,-1,-1],[1,3,6064,6339,1,5813,5847],[1,0,-1,-1,1,5799,5906],[1,0,-1,-1,2,5782,5862],[1,0,-1,-1,2,5769,5922],[1,0,-1,-1,2,5754,5983],[1,0,-1,-1,2,5739,6047],[1,0,-1,-1,2,5724,6112],[1,0,-1,-1,2,5708,6180],[1,0,-1,-1,3,5620,6161],[1,0,-1,-1,3,5675,6204],[1,1,6084,5803,3,5657,6276],[1,1,6075,5861,3,5640,6350],[1,1,6066,5920,0,-1,-1],[1,2,6100,5877,0,-1,-1],[1,2,6091,5937,0,-1,-1],[1,2,6082,5999,0,-1,-1],[1,2,6073,6063,0,-1,-1],[1,2,6064,6129,0,-1,-1],[1,3,6133,6090,0,-1,-1],[1,3,6124,6157,0,-1,-1],[1,3,6115,6227,0,-1,-1],[1,3,6070,6295,1,5821,5812],[1,0,-1,-1,1,5807,5870],[1,0,-1,-1,1,5794,5930],[1,0,-1,-1,2,5777,5886],[1,0,-1,-1,2,5763,5946],[1,0,-1,-1,2,5748,6008],[1,0,-1,-1,2,5733,6073],[1,0,-1,-1,2,5718,6139],[1,0,-1,-1,3,5701,6090],[1,0,-1,-1,3,5685,6158],[1,0,-1,-1,3,5668,6227],[1,1,6081,5826,3,5650,6300],[1,1,6072,5884,0,-1,-1],[1,1,6063,5944,0,-1,-1],[1,2,6096,5901,0,-1,-1],[1,2,6088,5961,0,-1,-1],[1,2,6079,6024,0,-1,-1],[1,2,6069,6089,0,-1,-1],[1,2,6060,6156,0,-1,-1],[1,3,6095,6107,0,-1,-1],[1,3,6086,6175,0,-1,-1],[1,3,6076,6246,0,-1,-1],[1,3,6066,6318,1,5815,5835],[1,0,-1,-1,1,5802,5894],[1,0,-1,-1,2,5785,5851],[1,0,-1,-1,2,5771,5910],[1,0,-1,-1,2,5757,5971],[1,0,-1,-1,2,5742,6034],[1,0,-1,-1,2,5727,6099],[1,0,-1,-1,2,5711,6167],[1,0,-1,-1,3,5694,6117],[1,0,-1,-1,3,5678,6185],[1,0,-1,-1,3,5661,6256],[1,1,6077,5849,3,5643,6329],[1,1,6068,5908,0,-1,-1],[1,2,6102,5865,0,-1,-1],[1,2,6093,5925,0,-1,-1],[1,2,6084,5986,0,-1,-1],[1,2,6075,6050,0,-1,-1],[1,2,6065,6116,0,-1,-1],[1,3,6101,6068,0,-1,-1],[1,3,6092,6134,0,-1,-1],[1,3,6082,6203,0,-1,-1],[1,3,6072,6274,1,5695,5802],[1,0,-1,-1,1,5680,5860],[1,0,-1,-1,1,5664,5919],[1,0,-1,-1,2,5649,5876],[1,0,-1,-1,2,5633,5935],[1,0,-1,-1,2,5617,5995],[1,0,-1,-1,2,5603,6047],[1,0,-1,-1,2,5591,6090]];
+const review=document.getElementById('review'),inspect=document.getElementById('inspect');
+const dots=document.getElementById('contacts'),support=document.getElementById('support');
+const slow=document.getElementById('slow'),corner=document.getElementById('corner');
+const stage=document.getElementById('stage'),feet=['right','left'].map(id=>document.getElementById(id));
+const turns=contactData.flatMap((row,i)=>row[0]===2&&(!i||contactData[i-1][0]!==2)?[i]:[]);
+let checking=false;
+function showContacts(i){
+  if(!checking)return;
+  const row=contactData[i];
+  stage.textContent=['站立','行走','转身','上坡','下坡','横坡'][row[0]];
+  feet.forEach((label,k)=>{
+    const mode=row[1+3*k],x=row[2+3*k],y=row[3+3*k];
+    label.lastElementChild.textContent=(k?'左脚 ':'右脚 ')+['离地','脚跟','脚掌','前掌'][mode];
+    label.classList.toggle('free',!mode);
+    const dot=dots.children[k];
+    dot.style.display=mode&&x>=0?'':'none';
+    dot.setAttribute('cx',x/10);
+    dot.setAttribute('cy',y/10);
+  });
+}
+function sizeContacts(){
+  const scale=Math.min(player.clientWidth/1280,player.clientHeight/720);
+  if(scale>0)for(const dot of dots.children){
+    dot.setAttribute('r',Math.max(4,Math.min(7,player.clientWidth/146))/scale);
+  }
+}
+function setInspection(on){
+  checking=on;
+  inspect.setAttribute('aria-pressed',String(on));
+  dots.toggleAttribute('hidden',!on);
+  support.hidden=!on;
+  if(on){sizeContacts();showContacts(frame());}
+}
+function setupReview(){
+  if(!contactData.length)return;
+  review.hidden=false;
+  corner.hidden=!turns.length;
+  inspect.onclick=()=>setInspection(!checking);
+  slow.onclick=()=>{
+    const half=player.defaultPlaybackRate===1;
+    player.defaultPlaybackRate=player.playbackRate=half?0.5:1;
+    slow.setAttribute('aria-pressed',String(half));
+  };
+  corner.onclick=()=>{
+    setInspection(true);
+    seek(turns.find(i=>i>frame())??turns[0]);
+  };
+  if('ResizeObserver' in window)new ResizeObserver(sizeContacts).observe(player);
+  else window.addEventListener('resize',sizeContacts);
+}
+const controls=document.getElementById('controls'),toggle=document.getElementById('toggle');
+const cursor=document.getElementById('timeline'), counter=document.getElementById('timecode');
+let active='', at=0, resume=false, waiting=false, seekCheck;
+function frame(){
+  return Math.max(0,Math.min(total-1,Math.floor((waiting?at:player.currentTime)*fps+0.0001)));
+}
+function sync(displayTime){
+  const i=typeof displayTime==='number'&&!waiting&&!player.paused
+    ?Math.max(0,Math.min(total-1,Math.round(displayTime*fps))):frame();
+  showContacts(i);
+  cursor.value=i;
+  counter.textContent=String(i).padStart(3,'0')+' 帧 · '+(i/fps).toFixed(2)+' s';
+  toggle.textContent=(waiting?resume:!player.paused)?'暂停':'播放';
+}
+function seek(n){
+  clearTimeout(seekCheck);
+  resume=false;
+  player.pause();
+  at=(Math.max(0,Math.min(total-1,n))+0.001)/fps;
+  if(!waiting){
+    player.currentTime=at;
+    // WebKit can stay in seeking after pausing slow playback and jumping
+    // backwards in a local MP4. Reopen that same asset once at the target.
+    seekCheck=setTimeout(()=>{
+      if(!waiting&&player.paused&&player.seeking&&!player.error){
+        waiting=true;
+        player.load();
+      }
+    },500);
+  }
+  sync();
+}
+function playPause(){
+  clearTimeout(seekCheck);
+  if(waiting)resume=!resume;
+  else if(player.paused)player.play().catch(()=>{});
+  else player.pause();
+  sync();
+}
+function select(level){
+  if(level===active)return;
+  clearTimeout(seekCheck);
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.value===level));
+  explain.textContent=notes[level];
+  const preview=mediaPath(level+'/preview.png');
+  const asset=isVideo?mediaPath(level+'/reference.mp4'):preview;
+  download.href=asset;
+  download.download='eirru-'+level+(isVideo?'.mp4':'.png');
+  if(isVideo){
+    if(active && !waiting){
+      at=player.currentTime;
+      resume=!player.paused && !player.ended;
+    }
+    waiting=true;
+    player.hidden=false;
+    still.hidden=true;
+    controls.hidden=false;
+    player.pause();
+    sync();
+    player.poster=preview;
+    player.src=asset;
+    player.onloadedmetadata=()=>{
+      if(active!==level)return;
+      player.currentTime=Math.min(at,player.duration);
+      player.playbackRate=player.defaultPlaybackRate;
+      waiting=false;
+      if(resume)player.play().catch(()=>{});
+      sync();
+    };
+    player.load();
+  }else{
+    still.src=asset;
+    still.alt=buttons.find(b=>b.value===level).lastChild.textContent+'参考图';
+  }
+  active=level;
+}
+if(isVideo){
+  setupReview();
+  document.getElementById('media').textContent=fps+' FPS';
+  cursor.max=total-1;
+  cursor.oninput=()=>seek(Number(cursor.value));
+  player.onclick=toggle.onclick=playPause;
+  document.getElementById('prev').onclick=()=>seek(frame()-1);
+  document.getElementById('next').onclick=()=>seek(frame()+1);
+  for(const event of ['seeked','play','pause','timeupdate','ended'])player.addEventListener(event,sync);
+  if('requestVideoFrameCallback' in player){
+    const tick=(_,meta)=>{sync(meta.mediaTime);player.requestVideoFrameCallback(tick);};
+    player.requestVideoFrameCallback(tick);
+  }
+  download.textContent='保存当前参考视频';
+  player.hidden=false;
+  still.hidden=true;
+  player.onerror=()=>{
+    waiting=false;
+    setInspection(false);
+    review.hidden=true;
+    player.hidden=true;
+    controls.hidden=true;
+    still.hidden=false;
+    still.src=mediaPath(active+'/preview.png');
+    explain.textContent='当前浏览器无法播放视频，已显示预览图。可以保存视频后用本地播放器查看。';
+  };
+}
+for(const button of buttons)button.onclick=()=>select(button.value);
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  if(/^[1-4]$/.test(e.key)){e.preventDefault();select(buttons[Number(e.key)-1].value);}
+  if(!isVideo||player.hidden)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();seek(frame()+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key===' ' && e.target.tagName!=='BUTTON'){e.preventDefault();playPause();}
+});
+select('minimal');
+</script>
+</html>

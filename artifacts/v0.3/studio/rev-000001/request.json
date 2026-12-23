@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "房间中央放一张桌子，桌上有一盏台灯，桌子左边放一张木椅，椅子朝向桌子，右侧放一个柜子"
+  },
+  "seed": 42,
+  "scene_id": "studio",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": "furnish",
+    "no_preview": false,
+    "video": false
+  }
+}

@@ -1,0 +1,33 @@
+    Finished `release` profile [optimized] target(s) in 0.14s
+     Running tests/footing.rs (target/release/build/eirru-core/0f3e58f8a4fcb305/out/footing-0f3e58f8a4fcb305)
+
+running 11 tests
+test turn_shifts_weight_onto_the_still_leg_before_the_other_foot_moves ... ok
+test terrain_validation_rejects_bad_surfaces_and_unreachable_footprints ... ok
+test pressure_rolls_around_a_mat_edge_and_ignores_moving_boxes ... ok
+test unkeyed_actor_gaps_and_stationary_holds_are_grounded_too ... ok
+test reverse_pivot_and_diagonal_walk_on_a_rotated_ramp_have_no_locked_foot_drift ... ok
+footing-hill grade 0.12 frames 192 knee_deg 13.2363 pelvis_step_mm 12.7726 contact_mm 0.000075
+footing-turn grade 0.12 frames 240 knee_deg 13.4884 pelvis_step_mm 15.4879 contact_mm 0.000075
+test adjacent_walk_clips_turn_on_the_support_foot_without_an_idle_frame ... ok
+test review_measures_loaded_contacts_and_limits_knee_snaps_at_24_fps ... ok
+footing-pivot grade 0.12 frames 144 knee_deg 13.4885 pelvis_step_mm 15.0159 contact_mm 0.000075
+test changing_fps_reverse_seeking_and_reloading_keep_the_same_ik_solution ... ok
+footing-hill grade 0.20 frames 192 knee_deg 13.4884 pelvis_step_mm 16.9925 contact_mm 0.000060
+footing-turn grade 0.20 frames 240 knee_deg 13.1109 pelvis_step_mm 21.4405 contact_mm 0.000149
+footing-pivot grade 0.20 frames 144 knee_deg 13.4884 pelvis_step_mm 19.1700 contact_mm 0.000089
+test turn_up_across_and_downhill_holds_each_loaded_heel_and_toe ... ok
+footing-hill grade 0.35 frames 192 knee_deg 13.4885 pelvis_step_mm 22.5000 contact_mm 0.000089
+footing-turn grade 0.35 frames 240 knee_deg 13.4887 pelvis_step_mm 22.5000 contact_mm 0.000238
+test one_walk_follows_every_crease_and_counts_surface_distance_in_both_directions ... ok
+footing-pivot grade 0.35 frames 144 knee_deg 13.4886 pelvis_step_mm 22.5000 contact_mm 0.000149
+footing-hill grade 0.45 frames 192 knee_deg 15.9699 pelvis_step_mm 22.5000 contact_mm 0.000119
+footing-turn grade 0.45 frames 240 knee_deg 13.4885 pelvis_step_mm 22.5000 contact_mm 0.000268
+footing-pivot grade 0.45 frames 144 knee_deg 13.4885 pelvis_step_mm 22.5000 contact_mm 0.000179
+footing-hill grade 0.60 frames 192 knee_deg 14.3533 pelvis_step_mm 22.5000 contact_mm 0.000238
+footing-turn grade 0.60 frames 240 knee_deg 14.1742 pelvis_step_mm 22.5000 contact_mm 0.000536
+footing-pivot grade 0.60 frames 144 knee_deg 13.7748 pelvis_step_mm 22.5000 contact_mm 0.000149
+test all_fifteen_ramp_cases_keep_weight_bearing_and_smooth_leg_recovery ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+

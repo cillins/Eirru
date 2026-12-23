@@ -1,0 +1,115 @@
+{
+  "camera": {
+    "eye": [
+      -3.3499999046325684,
+      1.2699999809265137,
+      3.2100000381469727
+    ],
+    "far": 100.0,
+    "fov_y_deg": 42.0,
+    "near": 0.05000000074505806,
+    "target": [
+      -1.649999976158142,
+      0.9300000071525574,
+      0.0
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "id": "motion-study",
+  "objects": [
+    {
+      "feet": [
+        -1.649999976158142,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "height": 1.7999999523162842,
+      "id": "walker",
+      "kind": "mannequin"
+    },
+    {
+      "center": [
+        0.0,
+        -0.10000000149011612,
+        0.0
+      ],
+      "id": "stage",
+      "kind": "box",
+      "size": [
+        12.0,
+        0.20000000298023224,
+        12.0
+      ],
+      "tone": 0.4399999976158142
+    }
+  ],
+  "output": {
+    "height": 720,
+    "pass": "clay",
+    "width": 1280
+  },
+  "revision": 1,
+  "schema": "director.animation/0.2",
+  "seed": 42,
+  "timeline": {
+    "camera": {
+      "degrees": 65.0,
+      "lag_s": 0.0,
+      "mode": "orbit",
+      "subject": "walker"
+    },
+    "clips": [
+      {
+        "action": "walk",
+        "end_s": 2.5,
+        "id": "stride",
+        "ramp_s": 0.22,
+        "start_s": 0.0,
+        "target": "walker",
+        "to": [
+          1.649999976158142,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "action": "stop",
+        "end_s": 2.85,
+        "id": "rest",
+        "start_s": 2.5,
+        "target": "walker"
+      },
+      {
+        "action": "turn",
+        "end_s": 3.55,
+        "forward": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "id": "face_camera",
+        "start_s": 2.85,
+        "target": "walker"
+      },
+      {
+        "action": "idle",
+        "end_s": 5.0,
+        "id": "breathe",
+        "start_s": 3.55,
+        "target": "walker"
+      }
+    ],
+    "duration_s": 5.0,
+    "fps": 24,
+    "preview_s": 1.125
+  }
+}

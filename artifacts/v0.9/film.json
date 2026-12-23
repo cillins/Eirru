@@ -1,0 +1,180 @@
+{
+  "stream": {
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "duration": "45.000000",
+    "nb_read_frames": "1080"
+  },
+  "matched_decoded_frames": 1080,
+  "keyframes": [
+    0,
+    96,
+    192,
+    288,
+    384,
+    480,
+    552,
+    648,
+    744,
+    864,
+    960
+  ],
+  "joins": [
+    {
+      "frame": 96,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 4.371138828673793e-08
+    },
+    {
+      "frame": 192,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 4.371138828673793e-08
+    },
+    {
+      "frame": 288,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 7.39148100501819e-08
+    },
+    {
+      "frame": 384,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 4.371138828673793e-08
+    },
+    {
+      "frame": 480,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 7.920075813483186e-08
+    },
+    {
+      "frame": 552,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 0.0
+    },
+    {
+      "frame": 648,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 2.9802322387695312e-08
+    },
+    {
+      "frame": 744,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 5.960464477539063e-08
+    },
+    {
+      "frame": 864,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 4.371138828673793e-08
+    },
+    {
+      "frame": 960,
+      "max_position_error_m": 0.0,
+      "max_direction_error": 7.39148100501819e-08
+    }
+  ],
+  "spacing": {
+    "people_centers": {
+      "distance_m": 1.084750848849199,
+      "frame": 1026,
+      "other": "actor_2"
+    },
+    "actor_to_set": {
+      "distance_m": 0.4839500083446502,
+      "frame": 129,
+      "other": "moon.2049"
+    },
+    "actor_2_to_set": {
+      "distance_m": 0.41950001621246336,
+      "frame": 456,
+      "other": "stone.0745"
+    }
+  },
+  "arch_clearance_m": 0.7096399999999998,
+  "nearest_boat_part": "boat.0118",
+  "nearest_bridge_block": "stone.0338",
+  "supported_frames": {
+    "actor": 1080,
+    "actor_2": 1080
+  },
+  "max_root_to_deck_error_m": 1.976086989596837e-07,
+  "checked_boat_parts": 156,
+  "max_boat_motion_error_m": 1.7106865166507227e-06,
+  "shots": [
+    {
+      "shot": 1,
+      "frames": 96,
+      "framing_warnings": {
+        "OUT_OF_FRAME": 2
+      },
+      "planned_offscreen": [
+        "actor",
+        "actor_2"
+      ]
+    },
+    {
+      "shot": 2,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 3,
+      "frames": 96,
+      "framing_warnings": {
+        "OUT_OF_FRAME": 1
+      },
+      "planned_offscreen": [
+        "actor"
+      ]
+    },
+    {
+      "shot": 4,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 5,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 6,
+      "frames": 72,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 7,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 8,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 9,
+      "frames": 120,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 10,
+      "frames": 96,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    },
+    {
+      "shot": 11,
+      "frames": 120,
+      "framing_warnings": {},
+      "planned_offscreen": []
+    }
+  ]
+}

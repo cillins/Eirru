@@ -1,0 +1,121 @@
+{
+  "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "scene": "examples/doorway.json",
+  "cache": "After the successful release acceptance run, with no cache reset and a fresh CLI process per invocation.",
+  "binaries": {
+    "eirru": {
+      "bytes": 6687584,
+      "sha256": "cc02d6f9485050da15c123572fad9eef8e01f3b6f9d6f9aad4ea83d8d47a90c2"
+    },
+    "director": {
+      "bytes": 6687584,
+      "sha256": "0682a17f1bfa22a364dcc72e770ad9275e466af8cf2ba00b55102a82602ede93"
+    }
+  },
+  "samples": [
+    {
+      "wall_ms": 168.312,
+      "timing_ms": {
+        "device_and_probe": 17.092,
+        "draw_and_readback": 6.326,
+        "png_and_write": 26.126,
+        "total": 49.974
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 63.41,
+      "timing_ms": {
+        "device_and_probe": 21.173,
+        "draw_and_readback": 7.311,
+        "png_and_write": 25.69,
+        "total": 54.511
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 62.072,
+      "timing_ms": {
+        "device_and_probe": 16.637,
+        "draw_and_readback": 10.663,
+        "png_and_write": 27.425,
+        "total": 54.984
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 54.525,
+      "timing_ms": {
+        "device_and_probe": 17.182,
+        "draw_and_readback": 6.153,
+        "png_and_write": 24.189,
+        "total": 47.694
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 52.567,
+      "timing_ms": {
+        "device_and_probe": 15.124,
+        "draw_and_readback": 7.791,
+        "png_and_write": 23.179,
+        "total": 46.333
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 53.131,
+      "timing_ms": {
+        "device_and_probe": 14.693,
+        "draw_and_readback": 7.266,
+        "png_and_write": 23.161,
+        "total": 45.401
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 53.939,
+      "timing_ms": {
+        "device_and_probe": 15.902,
+        "draw_and_readback": 6.585,
+        "png_and_write": 23.276,
+        "total": 45.936
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 57.198,
+      "timing_ms": {
+        "device_and_probe": 18.31,
+        "draw_and_readback": 5.695,
+        "png_and_write": 24.853,
+        "total": 49.115
+      },
+      "exit": 0
+    },
+    {
+      "wall_ms": 76.387,
+      "timing_ms": {
+        "device_and_probe": 21.221,
+        "draw_and_readback": 7.167,
+        "png_and_write": 35.01,
+        "total": 63.721
+      },
+      "exit": 0
+    }
+  ],
+  "command": [
+    "target/release/eirru",
+    "render",
+    "examples/doorway.json",
+    "--out",
+    "<temporary>/preview.png",
+    "--json"
+  ],
+  "png_sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4",
+  "wall_ms": {
+    "median": 57.198,
+    "min": 52.567,
+    "max": 168.312
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "op": "build",
+  "source": {
+    "text": "人物从门里走出来，门左边一把椅子，右边一盆绿植，停留一秒，全程5秒"
+  },
+  "seed": 42,
+  "scene_id": "through",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "appearance": "minimal",
+    "request_id": "begin",
+    "no_preview": false,
+    "video": true
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "camera": {
+    "eye": [
+      -3.4000000953674316,
+      1.159999966621399,
+      2.9800000190734863
+    ],
+    "far": 100.0,
+    "fov_y_deg": 42.0,
+    "near": 0.05000000074505806,
+    "target": [
+      -3.4000000953674316,
+      0.8999999761581421,
+      0.0
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "id": "walk-profile",
+  "objects": [
+    {
+      "feet": [
+        -3.4000000953674316,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "height": 1.7999999523162842,
+      "id": "walker",
+      "kind": "mannequin"
+    },
+    {
+      "center": [
+        0.0,
+        -0.10000000149011612,
+        0.0
+      ],
+      "id": "stage",
+      "kind": "box",
+      "size": [
+        16.0,
+        0.20000000298023224,
+        14.0
+      ],
+      "tone": 0.4399999976158142
+    }
+  ],
+  "output": {
+    "height": 720,
+    "pass": "clay",
+    "width": 1280
+  },
+  "revision": 1,
+  "schema": "director.animation/0.2",
+  "seed": 42,
+  "timeline": {
+    "camera": {
+      "lag_s": 0.0,
+      "mode": "follow",
+      "subject": "walker"
+    },
+    "clips": [
+      {
+        "action": "idle",
+        "end_s": 0.35,
+        "id": "ready",
+        "start_s": 0.0,
+        "target": "walker"
+      },
+      {
+        "action": "walk",
+        "end_s": 5.35,
+        "id": "stride",
+        "ramp_s": 0.32,
+        "start_s": 0.35,
+        "target": "walker",
+        "to": [
+          3.4000000953674316,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "action": "stop",
+        "end_s": 6.0,
+        "id": "rest",
+        "start_s": 5.35,
+        "target": "walker"
+      }
+    ],
+    "duration_s": 6.0,
+    "fps": 24,
+    "preview_s": 2.25
+  }
+}

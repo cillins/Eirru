@@ -1,0 +1,56 @@
+{
+  "binary_bytes": {
+    "eirru": 6688272,
+    "director": 6688288
+  },
+  "commands": [
+    {
+      "argv": [
+        "target/release/director",
+        "doctor",
+        "--json"
+      ],
+      "exit": 0,
+      "wall_ms": 487.6485,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "target/release/director",
+        "validate",
+        "examples/doorway.json",
+        "--json"
+      ],
+      "exit": 0,
+      "wall_ms": 7.362125,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "target/release/director",
+        "render",
+        "examples/doorway.json",
+        "--out",
+        "run-doorway.0U1XYH/preview.png",
+        "--json"
+      ],
+      "exit": 0,
+      "wall_ms": 254.987458,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "target/release/director",
+        "render",
+        "examples/doorway.json",
+        "--out",
+        "run-doorway.0U1XYH/repeat.png",
+        "--json"
+      ],
+      "exit": 0,
+      "wall_ms": 48.611041,
+      "stderr": ""
+    }
+  ],
+  "identical_png": true
+}

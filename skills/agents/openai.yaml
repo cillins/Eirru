@@ -1,0 +1,3 @@
+interface:
+  display_name: "Eirru 白模建模"
+  short_description: "用 Eirru 编程搭建三维白模，校验机位并导出预览图或参考视频"

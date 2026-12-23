@@ -1,0 +1,68 @@
+2026-12-23T05:18:14Z
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/animation.rs (target/debug/build/eirru-core/a5d57f397342e68b/out/animation-a5d57f397342e68b)
+
+running 15 tests
+test rejects_unrepresentable_rig_and_wheel_scales ... ok
+test scene_drives_motion_even_with_reordered_refs_and_nonstandard_ids ... ok
+test retime_respects_ramps_other_clips_and_camera_locks ... ok
+test gait_holds_each_support_foot_at_a_fixed_world_position ... ok
+test frame_clock_excludes_endpoint_and_seeks_are_stateless ... ok
+test subject_waits_until_the_entire_vehicle_passes ... ok
+test box_motion_and_camera_only_shots_accept_non_default_timing ... ok
+test fixed_follow_dolly_and_orbit_obey_the_same_clock ... ok
+test slow_car_delays_the_walk_and_infeasible_plans_fail ... ok
+test car_retiming_at_a_fixed_event_does_not_move_camera_or_person ... ok
+test varying_fps_preserves_world_positions_and_gait_at_shared_times ... ok
+test turning_and_changing_heading_keep_planted_ankles_still ... ok
+test bad_timing_references_and_mixed_formats_have_specific_errors ... ok
+test clip_and_output_budgets_precede_any_expensive_work ... ok
+test full_review_detects_a_wall_between_frames_and_distinguishes_occlusion ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/eirru-render/d4dd02a8fb640e0e/out/eirru_render-d4dd02a8fb640e0e)
+
+running 1 test
+test mannequin::tests::poses_keep_a_grounded_sole_without_penetration_or_bone_stretch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.31s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/animation.rs (target/debug/build/eirru-cli/c8df860630e1d89b/out/animation-c8df860630e1d89b)
+
+running 4 tests
+test retime_writes_a_new_valid_input_without_touching_the_original ... ok
+test invalid_selection_or_output_does_not_open_a_device_or_overwrite_a_shot ... ok
+test odd_dimensions_are_a_video_constraint_only ... ok
+test cpu_sample_receipts_distinguish_frames_from_continuous_time ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+   Compiling eirru-cli v0.2.0 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 3.04s
+     Running tests/video/main.rs (target/release/build/eirru-cli/3ac154de001e9e15/out/video-3ac154de001e9e15)
+
+running 2 tests
+test crossing_delivery_and_decoded_motion ... animate crossing.json --out crossing -> exit 0
+render crossing/resolved.json --frame 0 --out seek-0.png -> exit 0
+render crossing/resolved.json --frame 67 --out seek-67.png -> exit 0
+render crossing/resolved.json --frame 191 --out seek-191.png -> exit 0
+retime crossing.json --clip drive --factor 1.2 --anchor 2.8 --out faster.json -> exit 0
+animate faster.json --out faster -> exit 0
+Verified {"gpu":{"adapter":"Apple M6","backend":"Metal","device_type":"IntegratedGpu","driver":"","max_texture_dimension_2d":32768,"probe":{"height":2,"row_pitch_bytes":256,"verified":true,"width":3},"software":false,"texture_format":"Rgba8UnormSrgb"},"resolved_frames_reproduced":[0,67,191],"retime":{"anchor_s":2.8,"camera_and_walker_identical_frames":192,"changed_pixels_at_320x180":[{"changed_pixels":0,"frame":10},{"changed_pixels":2599,"frame":58},{"changed_pixels":3070,"frame":76},{"changed_pixels":0,"frame":146}],"factor":1.2},"timeline":{"crossing_start_s":3.7,"in_frame":{"walker":{"first_outside_frame":null,"in_frame_count":192,"max_height_px":460.7213134765625,"min_height_px":418.7430419921875}},"last_z_m":-6.294384479522705,"rear_clear_s":3.17624990940094,"samples":192,"wait_frames":[48,88]},"version":"0.2.0","video":{"analysis_size":[320,180],"changed_pixel_centroids":[{"frame":56,"pixels":3735,"x_px":65.81338688085675},{"frame":62,"pixels":3737,"x_px":81.75541878512176},{"frame":67,"pixels":3191,"x_px":164.20808523973676},{"frame":73,"pixels":4537,"x_px":236.21512012342959},{"frame":78,"pixels":3754,"x_px":260.9376664890783}],"contact_sheet_frames":[0,25,48,58,67,78,94,139,191],"distinct_decoded_frames":192,"mean_absolute_luma_error":{"first.png":0.25192708333333336,"last.png":0.24123263888888888,"preview.png":0.2845138888888889},"stream":{"avg_frame_rate":"24/1","codec_name":"h264","duration":"8.000000","height":720,"nb_read_frames":"192","pix_fmt":"yuv420p","width":1280},"timestamps_checked":192}}
+ok
+test recovery::sequences_and_preserved_previews ... animate odd.json --frames-only --out 帧 序列 -> exit 0
+animate tiny.json --out missing -> exit 4
+animate tiny.json --out encoder-exit -> exit 4
+animate tiny.json --out missing-probe -> exit 4
+animate tiny.json --out probe-exit -> exit 4
+animate tiny.json --keep-frames --out with frames -> exit 0
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.77s
+

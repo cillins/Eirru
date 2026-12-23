@@ -1,0 +1,139 @@
+//! Animation inputs, selectors and failure paths that must work without a GPU.
+use serde_json::{Value, json};
+use std::{fs, path::Path, process::Command};
+
+const CROSSING: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/crossing.json");
+const STILL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/doorway.json");
+
+fn cli(args: &[&str], exit: i32) -> Value {
+    let receipt = Command::new(env!("CARGO_BIN_EXE_director"))
+        .args(args)
+        .arg("--json")
+        .env("WGPU_BACKEND", "webgpu")
+        .output()
+        .unwrap();
+    let text = String::from_utf8(receipt.stdout).unwrap();
+    assert_eq!(receipt.status.code(), Some(exit), "{text}");
+    assert_eq!(text.lines().count(), 1);
+    let data: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(data["op"], args[0]);
+    assert_eq!(data["ok"], exit == 0);
+    data[if exit == 0 { "result" } else { "error" }].clone()
+}
+
+#[test]
+fn cpu_sample_receipts_distinguish_frames_from_continuous_time() {
+    let shot = cli(&["validate", CROSSING, "--all-frames"], 0);
+    assert_eq!(shot["review"]["frame_count"], 192);
+    assert_eq!(shot["review"]["warnings"], json!([]));
+    assert_eq!(shot["review"]["framing"]["walker"]["in_frame_count"], 192);
+    assert_eq!(shot["timeline"]["frame_count"], 192);
+    assert_eq!(shot["sample"]["frame"], 0);
+    assert_eq!(
+        cli(&["validate", CROSSING, "--frame", "191"], 0)["sample"]["time_s"],
+        json!(191.0 / 24.0)
+    );
+    let end = cli(&["validate", CROSSING, "--time", "8"], 0);
+    assert_eq!(end["sample"]["frame"], Value::Null);
+    let z = end["sample"]["motions"][0]["position"][2].as_f64().unwrap();
+    assert!((z + 6.3).abs() < 1e-5);
+    let car = &end["sample"]["motions"][1]["screen_center_px"];
+    assert!(car.is_null() || car[0].as_f64().unwrap() > 1280.0);
+    let middle = cli(&["validate", CROSSING, "--time", "2.8"], 0);
+    assert_eq!(middle["sample"]["motions"][1]["position"][0], 0.0);
+}
+
+#[test]
+fn invalid_selection_or_output_does_not_open_a_device_or_overwrite_a_shot() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().to_str().unwrap();
+    let mark = dir.path().join("manifest.json");
+    fs::write(&mark, b"previous").unwrap();
+    for (args, code) in [
+        (
+            vec!["validate", CROSSING, "--frame", "192"],
+            "FRAME_OUT_OF_RANGE",
+        ),
+        (
+            vec!["validate", CROSSING, "--time", "-1"],
+            "TIME_OUT_OF_RANGE",
+        ),
+        (
+            vec!["validate", CROSSING, "--time", "NaN"],
+            "TIME_OUT_OF_RANGE",
+        ),
+        (
+            vec!["validate", CROSSING, "--frame", "2", "--time", "0.3"],
+            "INVALID_ARGUMENTS",
+        ),
+        (
+            vec!["render", STILL, "--out", path, "--frame", "0"],
+            "ANIMATION_REQUIRED",
+        ),
+        (vec!["animate", STILL, "--out", path], "ANIMATION_REQUIRED"),
+        (vec!["animate", CROSSING, "--out", path], "OUTPUT_CONFLICT"),
+        (
+            vec![
+                "animate",
+                CROSSING,
+                "--out",
+                path,
+                "--frames-only",
+                "--keep-frames",
+            ],
+            "INVALID_ARGUMENTS",
+        ),
+    ] {
+        assert_eq!(cli(&args, 2)["code"], code);
+    }
+    assert_eq!(fs::read(&mark).unwrap(), b"previous");
+    assert_eq!(fs::read_dir(path).unwrap().count(), 1);
+}
+
+#[test]
+fn odd_dimensions_are_a_video_constraint_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut data: Value = serde_json::from_slice(&fs::read(CROSSING).unwrap()).unwrap();
+    data["output"]["width"] = json!(641);
+    let file = dir.path().join("odd.json");
+    fs::write(&file, data.to_string()).unwrap();
+    let path = file.to_str().unwrap();
+    assert_eq!(cli(&["validate", path], 0)["output"]["width"], 641);
+    let output = dir.path().join("shot");
+    let args = ["animate", path, "--out", output.to_str().unwrap()];
+    assert_eq!(cli(&args, 2)["code"], "VIDEO_DIMENSIONS");
+    assert!(!Path::new(args[3]).exists());
+    let mut frames = args.to_vec();
+    frames.push("--frames-only");
+    assert_eq!(cli(&frames, 3)["code"], "NO_ADAPTER");
+    assert!(!output.join("manifest.json").exists());
+}
+
+#[test]
+fn retime_writes_a_new_valid_input_without_touching_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let original = dir.path().join("original.json");
+    let updated = dir.path().join("faster.json");
+    fs::copy(CROSSING, &original).unwrap();
+    let src = original.to_str().unwrap();
+    let out = updated.to_str().unwrap();
+    let args = |factor, anchor, output| {
+        [
+            "retime", src, "--clip", "drive", "--factor", factor, "--anchor", anchor, "--out",
+            output,
+        ]
+    };
+    assert_eq!(cli(&args("0.6", "1.3", out), 2)["code"], "RETIME_CONFLICT");
+    assert!(!updated.exists());
+    assert_eq!(cli(&args("1.2", "2.8", src), 2)["code"], "OUTPUT_CONFLICT");
+    let result = cli(&args("1.2", "2.8", out), 0);
+    assert_eq!(result["revision"], 2);
+    let s = cli(&["validate", out, "--time", "2.8"], 0);
+    let car = &s["sample"]["motions"][1];
+    assert!(car["position"][0].as_f64().unwrap().abs() < 1e-5);
+    assert!((car["speed_m_s"].as_f64().unwrap() - 9.6).abs() < 1e-5);
+    let prior = fs::read(&updated).unwrap();
+    assert_eq!(cli(&args("1.4", "2.8", out), 4)["code"], "WRITE_ERROR");
+    assert_eq!(fs::read(&updated).unwrap(), prior);
+    assert_eq!(fs::read(&original).unwrap(), fs::read(CROSSING).unwrap());
+}

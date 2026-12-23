@@ -1,0 +1,22 @@
+{
+  "op": "edit",
+  "source": {
+    "text": "把柜子向右挪四十厘米"
+  },
+  "seed": 0,
+  "scene_id": "",
+  "guard": {
+    "base_revision": 1,
+    "locked": [
+      "lamp",
+      "table",
+      "camera",
+      "chair"
+    ]
+  },
+  "options": {
+    "request_id": "move-cabinet",
+    "no_preview": false,
+    "video": false
+  }
+}

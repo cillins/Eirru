@@ -1,0 +1,141 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": "walker",
+  "decoded_stream": {
+    "avg_frame_rate": "24/1",
+    "codec_name": "h264",
+    "duration": "6.000000",
+    "height": 720,
+    "nb_read_frames": "144",
+    "pix_fmt": "yuv420p",
+    "width": 1280
+  },
+  "delayed_clips": [],
+  "framing": {
+    "walker": {
+      "first_outside_frame": null,
+      "in_frame_count": 144,
+      "max_height_px": 563.2611694335938,
+      "min_height_px": 547.0211791992188
+    }
+  },
+  "grounding": {
+    "walker": {
+      "double_support_frames": 36,
+      "locked_samples": 147,
+      "max_landmark_penetration_mm": 0.00004470347994356416,
+      "max_leg_length_error_mm": 0.0002086162567138672,
+      "max_locked_drift_mm": 0.0002573418023530394,
+      "max_support_error_mm": 0.00003725290298461914,
+      "supported_frames": 144
+    }
+  },
+  "landmarks": "Head and feet projections; occlusion warnings use rays to the tracked subject and box or car bounds.",
+  "timeline": {
+    "camera_mode": "follow",
+    "clips": [
+      {
+        "action": "idle",
+        "clearance_s": null,
+        "end_s": 0.35,
+        "from": [
+          -3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ],
+        "id": "ready",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 0.0,
+        "start_s": 0.0,
+        "target": "walker",
+        "to": [
+          -3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ]
+      },
+      {
+        "action": "walk",
+        "clearance_s": null,
+        "end_s": 5.35,
+        "from": [
+          -3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ],
+        "id": "stride",
+        "length_m": 6.800000190734863,
+        "peak_speed_m_s": 1.4529914855957031,
+        "ramp_s": 0.32,
+        "requested_start_s": 0.35,
+        "start_s": 0.35,
+        "target": "walker",
+        "to": [
+          3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "action": "stop",
+        "clearance_s": null,
+        "end_s": 6.0,
+        "from": [
+          3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "id": "rest",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 5.35,
+        "start_s": 5.35,
+        "target": "walker",
+        "to": [
+          3.4000000953674316,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "duration_s": 6.0,
+    "fps": 24,
+    "frame_count": 144,
+    "preview_frame": 54
+  },
+  "video_verified": true,
+  "warnings": []
+}

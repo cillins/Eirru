@@ -1,0 +1,120 @@
+{
+  "version": "0.3.0",
+  "previous_tests_passing": 46,
+  "added": 33,
+  "total_distinct_tests": 79,
+  "regular": 68,
+  "device_and_video": 11,
+  "failed": 0,
+  "identical_v02_release_files": {
+    "artifacts": 80,
+    "tests": 9,
+    "docs": 4,
+    "examples": 4,
+    "scripts": 3
+  },
+  "v01": [
+    {
+      "relative_path": "v0.1/preview.png",
+      "same_before_after_archive": true,
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    {
+      "relative_path": "v0.1/shifted.png",
+      "same_before_after_archive": true,
+      "sha256": "e61f580655218693a7fae7d013f092178ac3bd3477195e72950cb453bae319ce"
+    },
+    {
+      "relative_path": "v0.1/repeat.png",
+      "same_before_after_archive": true,
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    {
+      "relative_path": "v0.1/width-641.png",
+      "same_before_after_archive": true,
+      "sha256": "0e939111e8cd30e896cc2348718c4246fc87a1f9c2c4ab1913aadc96205f20bb"
+    },
+    {
+      "relative_path": "v0.1/occluded.png",
+      "same_before_after_archive": true,
+      "sha256": "e5fd498436b5abbd87ad343c96c3149e6d000d8a3b5cd6fd1c044568e0bb36b9"
+    },
+    {
+      "relative_path": "v0.1/staging.png",
+      "same_before_after_archive": true,
+      "sha256": "3660c0f8612ce436e462e20303a067b24ad50aae7815a22e82bc09d60e46ac63"
+    }
+  ],
+  "v02": [
+    {
+      "relative_path": "v0.2/crossing/first.png",
+      "same_before_after_archive": true,
+      "sha256": "6a9fab6a266e76a3d6395570ff5576a1eced5c14c31e8f3c8f3b4b0fad2e33e7"
+    },
+    {
+      "relative_path": "v0.2/crossing/preview.png",
+      "same_before_after_archive": true,
+      "sha256": "3269efe3f8e7801c6c16a2096934550b3d0525a3657e2dd1cd79780d6db3fa5b"
+    },
+    {
+      "relative_path": "v0.2/crossing/last.png",
+      "same_before_after_archive": true,
+      "sha256": "78438f40ac61c80baffcdba3e59ec6834a60f244db9f365ad8bda7532a788222"
+    },
+    {
+      "relative_path": "v0.2/crossing/trajectory.jsonl",
+      "same_before_after_archive": true,
+      "sha256": "4ad3397d1594063c74e0b4a9b6c53944dced542dabcd5f0c5fe21adc53e0a444"
+    },
+    {
+      "relative_path": "v0.2/crossing/scene.json",
+      "same_before_after_archive": true,
+      "sha256": "01b9f054903bab49262921765a4362a51d85656fa140baa4ae53844afa1e6611"
+    },
+    {
+      "relative_path": "v0.2/crossing/resolved.json",
+      "same_before_after_archive": true,
+      "sha256": "382b5374a335cf4f586ba7f2a10a232907a13a7529d3fa277ec3c907bb1b926d"
+    },
+    {
+      "relative_path": "v0.2/crossing/validation.json",
+      "same_before_after_archive": true,
+      "sha256": "2aef7c97f29e8e92105719748c6fa7bed7903bcf643b8ee002b32610726a4462"
+    },
+    {
+      "relative_path": "v0.2/faster/first.png",
+      "same_before_after_archive": true,
+      "sha256": "6a9fab6a266e76a3d6395570ff5576a1eced5c14c31e8f3c8f3b4b0fad2e33e7"
+    },
+    {
+      "relative_path": "v0.2/faster/preview.png",
+      "same_before_after_archive": true,
+      "sha256": "578a1748d3eed40c27e650a3eba317f1b2184a3c4389700b77dbdd492062ee57"
+    },
+    {
+      "relative_path": "v0.2/faster/last.png",
+      "same_before_after_archive": true,
+      "sha256": "78438f40ac61c80baffcdba3e59ec6834a60f244db9f365ad8bda7532a788222"
+    },
+    {
+      "relative_path": "v0.2/faster/trajectory.jsonl",
+      "same_before_after_archive": true,
+      "sha256": "52314555b2f9a2f03e8945938246fdaf33a4eec33dd16b2ef3cfc83e71030d0c"
+    },
+    {
+      "relative_path": "v0.2/faster/scene.json",
+      "same_before_after_archive": true,
+      "sha256": "324ce9d769b2710900704940a8a56dd476b1760618456d0bf7a9b07171cde976"
+    },
+    {
+      "relative_path": "v0.2/faster/resolved.json",
+      "same_before_after_archive": true,
+      "sha256": "4c0fac1bf133bfb87836bb9d28f503565a9d134dde487211b7460fa033e2d75f"
+    },
+    {
+      "relative_path": "v0.2/faster/validation.json",
+      "same_before_after_archive": true,
+      "sha256": "abde388cbcd066c71d1db4fcdcf3fdb24760e4d8d2b5b806cd22c85371d3c872"
+    }
+  ]
+}

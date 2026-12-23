@@ -1,0 +1,5 @@
+{
+  "code": "ENCODER_UNAVAILABLE",
+  "message": "No such file or directory (os error 2). Install FFmpeg with libx264 or use --frames-only",
+  "path": "ffmpeg"
+}

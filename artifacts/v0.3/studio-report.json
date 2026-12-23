@@ -1,0 +1,35 @@
+{
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "cabinet"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "place",
+          "position"
+        ],
+        "id": "cabinet",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "camera",
+      "chair",
+      "lamp",
+      "table"
+    ],
+    "unchanged_ids": [
+      "camera",
+      "center",
+      "chair",
+      "lamp",
+      "table",
+      "world"
+    ]
+  },
+  "displacement_m": 0.4,
+  "unchanged_left_pixels": true,
+  "verified_mcp_images": 2
+}

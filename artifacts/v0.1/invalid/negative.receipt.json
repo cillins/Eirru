@@ -1,0 +1,1 @@
+{"error":{"code":"INVALID_SIZE","message":"box edge must be positive","path":"objects[1].size[0]"},"ok":false,"op":"validate","version":"0.1.0"}

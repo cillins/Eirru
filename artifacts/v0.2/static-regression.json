@@ -1,0 +1,35 @@
+{
+  "verification": "archived V0.1 = pre-change run = V0.2.0 run",
+  "images": {
+    "occluded.png": {
+      "byte_identical": true,
+      "bytes": 8415,
+      "sha256": "e5fd498436b5abbd87ad343c96c3149e6d000d8a3b5cd6fd1c044568e0bb36b9"
+    },
+    "preview.png": {
+      "byte_identical": true,
+      "bytes": 119112,
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    "repeat.png": {
+      "byte_identical": true,
+      "bytes": 119112,
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    "shifted.png": {
+      "byte_identical": true,
+      "bytes": 117853,
+      "sha256": "e61f580655218693a7fae7d013f092178ac3bd3477195e72950cb453bae319ce"
+    },
+    "staging.png": {
+      "byte_identical": true,
+      "bytes": 114129,
+      "sha256": "3660c0f8612ce436e462e20303a067b24ad50aae7815a22e82bc09d60e46ac63"
+    },
+    "width-641.png": {
+      "byte_identical": true,
+      "bytes": 24803,
+      "sha256": "0e939111e8cd30e896cc2348718c4246fc87a1f9c2c4ab1913aadc96205f20bb"
+    }
+  }
+}

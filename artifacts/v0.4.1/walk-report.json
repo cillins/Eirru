@@ -1,0 +1,94 @@
+{
+  "profile/minimal": {
+    "frame_count": 144,
+    "fps": 24,
+    "control_sha256": "089fa713f17541feb93acf0783d9d16438b4f17e77e5d159428b3ad403c5a874",
+    "before": {
+      "peak_head_vertical_step_mm": 53.237,
+      "peak_knee_flexion_step_deg": 40.827,
+      "peak_upper_arm_swing_step_deg": 10.513
+    },
+    "after": {
+      "peak_head_vertical_step_mm": 14.815,
+      "peak_knee_flexion_step_deg": 12.967,
+      "peak_upper_arm_swing_step_deg": 5.062
+    },
+    "contact_samples": {
+      "heel": 25,
+      "sole": 114,
+      "toe": 44,
+      "air": 105
+    },
+    "peak_contact_drift_mm": 0.000715,
+    "peak_ground_error_mm": 0.0
+  },
+  "street/minimal": {
+    "frame_count": 192,
+    "fps": 24,
+    "control_sha256": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+    "before": {
+      "peak_head_vertical_step_mm": 61.636,
+      "peak_knee_flexion_step_deg": 44.518,
+      "peak_upper_arm_swing_step_deg": 12.1
+    },
+    "after": {
+      "peak_head_vertical_step_mm": 20.751,
+      "peak_knee_flexion_step_deg": 17.095,
+      "peak_upper_arm_swing_step_deg": 5.704
+    },
+    "contact_samples": {
+      "heel": 32,
+      "sole": 136,
+      "toe": 52,
+      "air": 164
+    },
+    "peak_contact_drift_mm": 0.000487,
+    "peak_ground_error_mm": 1.5e-05
+  },
+  "orbit": {
+    "frame_count": 120,
+    "fps": 24,
+    "control_sha256": "cd8b0294096524ce805db08964f4eec49f1cb1d2b7d590d44b8d1e10400d3b6f",
+    "before": {
+      "peak_head_vertical_step_mm": 39.058,
+      "peak_knee_flexion_step_deg": 34.68,
+      "peak_upper_arm_swing_step_deg": 10.394
+    },
+    "after": {
+      "peak_head_vertical_step_mm": 16.223,
+      "peak_knee_flexion_step_deg": 21.899,
+      "peak_upper_arm_swing_step_deg": 5.555
+    },
+    "contact_samples": {
+      "heel": 10,
+      "sole": 139,
+      "toe": 22,
+      "air": 69
+    },
+    "peak_contact_drift_mm": 0.000238,
+    "peak_ground_error_mm": 0.0
+  },
+  "through": {
+    "frame_count": 120,
+    "fps": 24,
+    "control_sha256": "95d9071eeb259e12d79c49188e964f55487df33b3f926c6b2ceb5ccbf1aab2f6",
+    "before": {
+      "peak_head_vertical_step_mm": 32.12,
+      "peak_knee_flexion_step_deg": 28.946,
+      "peak_upper_arm_swing_step_deg": 5.733
+    },
+    "after": {
+      "peak_head_vertical_step_mm": 5.957,
+      "peak_knee_flexion_step_deg": 9.638,
+      "peak_upper_arm_swing_step_deg": 2.392
+    },
+    "contact_samples": {
+      "heel": 20,
+      "sole": 101,
+      "toe": 36,
+      "air": 83
+    },
+    "peak_contact_drift_mm": 0.000119,
+    "peak_ground_error_mm": 0.0
+  }
+}

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Eirru · 参考镜头</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#101214;color:#f5f5f2;--soft:#adafac;--accent:#bdea8b}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1160px;margin:auto;padding:clamp(14px,3vw,34px)}
+header,footer,.bar,.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px}
+strong{letter-spacing:.03em;font-weight:640;font-size:19px}
+mark{background:var(--accent);color:#192312;padding:3px 7px;font-size:13px;border-radius:5px;vertical-align:middle;margin-right:9px}
+.spec,.info,kbd{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--soft)}
+figure{margin:0;display:grid;place-items:center;border-radius:11px;background:#050607;overflow:hidden;border:1px solid #2a2d30}
+img,video{width:100%;max-height:60vh;max-height:60svh;object-fit:contain;display:block;aspect-ratio:1280/720}
+[hidden]{display:none!important}
+.intro{margin:20px 0 12px}
+h1{font-size:16px;font-weight:560;margin:0}
+.info{letter-spacing:.04em}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+button{font:inherit;text-align:left;padding:12px 14px;background:#1c1f22;color:#f2f4f5;border:1px solid #33373a;border-radius:9px;cursor:pointer}
+button:hover{background:#2b2e32}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+kbd{display:inline-block;margin-right:9px}
+button[aria-pressed=true]{border-color:var(--accent);background:#23311d;color:var(--accent)}
+button[aria-pressed=true] kbd{color:inherit}
+p{font-size:14px;line-height:1.7;color:#c8cbc9;margin:12px 0 18px}
+footer{padding-top:15px;border-top:1px solid #303236;font-size:13px;line-height:1.7}
+.links{display:flex;gap:20px;flex-wrap:wrap}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+footer span{color:var(--soft)}
+#controls{margin-top:12px;display:flex;gap:9px;align-items:center}
+#controls button{font-size:13px;white-space:nowrap;text-align:center;padding:8px 12px}
+#timeline{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer;margin:0 7px}
+#player{cursor:pointer}
+#timecode{font:12px ui-monospace,Menlo,monospace;color:#d2d6d9;text-align:right}
+@media(max-width:620px){.bar{grid-template-columns:1fr 1fr}button{font-size:14px;padding:10px 12px}header{padding-bottom:12px}.spec{font-size:11px}.info{font-size:11px}img,video{max-height:46svh}#controls{flex-wrap:wrap;gap:6px}#timeline{order:-1;flex-basis:100%;margin:0 0 4px}#controls button{font-size:12px;padding:8px}#timecode{margin-left:auto;font-size:11px}}
+</style>
+<main>
+<header>
+  <strong><mark>E</mark>Eirru · 参考镜头</strong>
+  <span class="spec">REV 1 &nbsp; 1280 × 720 &nbsp; <span id="media">PNG</span></span>
+</header>
+<figure>
+  <img id="still" alt="当前档位的参考画面">
+  <video id="player" hidden playsinline muted loop preload="auto" aria-label="当前档位的参考视频"></video>
+</figure>
+<div id="controls" role="group" aria-label="视频控制" hidden>
+  <button id="toggle" type="button" title="空格键播放或暂停">播放</button>
+  <button id="prev" type="button" title="左方向键">上一帧</button>
+  <button id="next" type="button" title="右方向键">下一帧</button>
+  <input id="timeline" type="range" step="1" value="0" min="0" aria-label="按帧定位">
+  <output id="timecode" for="timeline"></output>
+</div>
+<div class="intro"><h1>外观信息量</h1><span class="info">少 → 多　按 1–4 切换</span></div>
+<div class="bar" role="group" aria-label="外观信息量">
+  <button value="pose" aria-pressed="false"><kbd>1</kbd>骨架</button>
+  <button value="minimal" aria-pressed="true"><kbd>2</kbd>极简剪影</button>
+  <button value="structure" aria-pressed="false"><kbd>3</kbd>简化体块</button>
+  <button value="clay" aria-pressed="false"><kbd>4</kbd>白模</button>
+</div>
+<p id="explain" role="status">保留人物轮廓、脚底接触和遮挡，让服装、材质与光影留给视频生成。</p>
+<footer>
+  <div class="links"><a id="open" href="minimal/preview.png" download>保存当前参考图</a>
+  <a href="comparison.png" target="_blank" rel="noopener">四档同帧图</a>
+  <a href="reference.json" target="_blank" rel="noopener">导出记录</a></div>
+  <span>共享同一场景、相机和时间轴</span>
+</footer>
+<noscript><p>请在支持 JavaScript 的浏览器中打开离线对比页。</p></noscript>
+</main>
+<script>
+const archive=null;
+const objectURLs=new Map();
+function mediaPath(path){
+  if(!archive)return path;
+  if(!objectURLs.has(path)){
+    const type=path.endsWith('.mp4')?'video/mp4':path.endsWith('.png')?'image/png':'application/json';
+    const raw=atob(archive[path]);
+    const bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    objectURLs.set(path,URL.createObjectURL(new Blob([bytes],{type})));
+    delete archive[path];
+  }
+  return objectURLs.get(path);
+}
+if(archive){
+  for(const link of document.querySelectorAll('a[target]'))link.href=mediaPath(link.getAttribute('href'));
+}
+const isVideo=true;
+const still=document.getElementById('still'), player=document.getElementById('player');
+const download=document.getElementById('open'), explain=document.getElementById('explain');
+const buttons=Array.from(document.querySelectorAll('.bar button'));
+const notes={
+  pose:'用三维骨架检查走位、肢体摆动和节奏。物体依然会挡住人物。',
+  minimal:explain.textContent,
+  structure:'用简单体积和柔和明暗检查朝向、距离、道具和空间层次。',
+  clay:'查看原始白模的表面、关节和投影，检查灯光与细节。'
+};
+const fps=24, total=192;
+const controls=document.getElementById('controls'),toggle=document.getElementById('toggle');
+const cursor=document.getElementById('timeline'), counter=document.getElementById('timecode');
+let active='', at=0, resume=false, waiting=false;
+function frame(){
+  return Math.max(0,Math.min(total-1,Math.floor((waiting?at:player.currentTime)*fps+0.0001)));
+}
+function sync(){
+  const i=frame();
+  cursor.value=i;
+  counter.textContent=String(i).padStart(3,'0')+' 帧 · '+(i/fps).toFixed(2)+' s';
+  toggle.textContent=(waiting?resume:!player.paused)?'暂停':'播放';
+}
+function seek(n){
+  resume=false;
+  player.pause();
+  at=(Math.max(0,Math.min(total-1,n))+0.001)/fps;
+  if(!waiting)player.currentTime=at;
+  sync();
+}
+function playPause(){
+  if(waiting)resume=!resume;
+  else if(player.paused)player.play().catch(()=>{});
+  else player.pause();
+  sync();
+}
+function select(level){
+  if(level===active)return;
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.value===level));
+  explain.textContent=notes[level];
+  const preview=mediaPath(level+'/preview.png');
+  const asset=isVideo?mediaPath(level+'/reference.mp4'):preview;
+  download.href=asset;
+  download.download='eirru-'+level+(isVideo?'.mp4':'.png');
+  if(isVideo){
+    if(active && !waiting){
+      at=player.currentTime;
+      resume=!player.paused && !player.ended;
+    }
+    waiting=true;
+    player.hidden=false;
+    still.hidden=true;
+    controls.hidden=false;
+    player.pause();
+    sync();
+    player.poster=preview;
+    player.src=asset;
+    player.onloadedmetadata=()=>{
+      if(active!==level)return;
+      player.currentTime=Math.min(at,player.duration);
+      waiting=false;
+      if(resume)player.play().catch(()=>{});
+      sync();
+    };
+    player.load();
+  }else{
+    still.src=asset;
+    still.alt=buttons.find(b=>b.value===level).lastChild.textContent+'参考图';
+  }
+  active=level;
+}
+if(isVideo){
+  document.getElementById('media').textContent=fps+' FPS';
+  cursor.max=total-1;
+  cursor.oninput=()=>seek(Number(cursor.value));
+  player.onclick=toggle.onclick=playPause;
+  document.getElementById('prev').onclick=()=>seek(frame()-1);
+  document.getElementById('next').onclick=()=>seek(frame()+1);
+  for(const event of ['seeked','play','pause','timeupdate','ended'])player.addEventListener(event,sync);
+  if('requestVideoFrameCallback' in player){
+    const tick=()=>{sync();player.requestVideoFrameCallback(tick);};
+    player.requestVideoFrameCallback(tick);
+  }
+  download.textContent='保存当前参考视频';
+  player.hidden=false;
+  still.hidden=true;
+  player.onerror=()=>{
+    waiting=false;
+    player.hidden=true;
+    controls.hidden=true;
+    still.hidden=false;
+    still.src=mediaPath(active+'/preview.png');
+    explain.textContent='当前浏览器无法播放视频，已显示预览图。可以保存视频后用本地播放器查看。';
+  };
+}
+for(const button of buttons)button.onclick=()=>select(button.value);
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  if(/^[1-4]$/.test(e.key)){e.preventDefault();select(buttons[Number(e.key)-1].value);}
+  if(!isVideo||player.hidden)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();seek(frame()+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key===' ' && e.target.tagName!=='BUTTON'){e.preventDefault();playPause();}
+});
+select('minimal');
+</script>
+</html>

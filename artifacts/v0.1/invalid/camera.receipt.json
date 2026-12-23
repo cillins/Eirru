@@ -1,0 +1,1 @@
+{"error":{"code":"INVALID_CAMERA","message":"target must differ from eye","path":"camera.target"},"ok":false,"op":"validate","version":"0.1.0"}

@@ -1,0 +1,82 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "traverse",
+  "revision": 1,
+  "seed": 42,
+  "world": {
+    "template": "studio",
+    "door_width_m": 1.6,
+    "door_height_m": 2.25,
+    "road_width_m": 6.0,
+    "bar": false
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "center",
+        "side": "center",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          -1.6,
+          0.0
+        ]
+      },
+      "facing": "right"
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed",
+    "fov_y_deg": null,
+    "height_m": null,
+    "distance_m": null,
+    "orbit_deg": null,
+    "dolly_m": null,
+    "camera": {
+      "eye": [
+        0.0,
+        1.8199999,
+        7.8
+      ],
+      "target": [
+        0.0,
+        1.2399999,
+        2.15
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov_y_deg": 42.0,
+      "near": 0.05,
+      "far": 160.0
+    }
+  },
+  "sequence": {
+    "story": "traverse",
+    "subject": "actor",
+    "duration_s": 10.0,
+    "fps": 24,
+    "right_to_left": false,
+    "distance_m": 3.2,
+    "axis": "horizontal",
+    "stop_s": 0.0,
+    "slope": {
+      "grade": 0.19,
+      "mode": "return",
+      "across_m": 1.4
+    }
+  },
+  "resolution": [
+    1280,
+    720
+  ],
+  "focus": "actor",
+  "counters": {
+    "actor": 1
+  }
+}

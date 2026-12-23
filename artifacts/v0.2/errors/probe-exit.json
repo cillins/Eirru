@@ -1,0 +1,5 @@
+{
+  "code": "PROBE_FAILED",
+  "message": "exit status: 1 ",
+  "path": "ffprobe"
+}

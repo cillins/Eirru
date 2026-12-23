@@ -1,0 +1,141 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": null,
+  "decoded_stream": {
+    "avg_frame_rate": "24/1",
+    "codec_name": "h264",
+    "duration": "8.000000",
+    "height": 720,
+    "nb_read_frames": "192",
+    "pix_fmt": "yuv420p",
+    "width": 1280
+  },
+  "delayed_clips": [],
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 192,
+      "max_height_px": 298.50421142578125,
+      "min_height_px": 281.71307373046875
+    }
+  },
+  "grounding": {
+    "actor": {
+      "double_support_frames": 24,
+      "locked_samples": 173,
+      "max_landmark_penetration_mm": 0.00011920928955078125,
+      "max_leg_length_error_mm": 0.0002086162567138672,
+      "max_locked_drift_mm": 0.00013328004570212215,
+      "max_support_error_mm": 0.00011920928955078125,
+      "supported_frames": 192
+    }
+  },
+  "landmarks": "Head and feet projections; occlusion warnings use rays to the tracked subject and box or car bounds.",
+  "timeline": {
+    "camera_mode": "fixed",
+    "clips": [
+      {
+        "action": "walk",
+        "clearance_s": null,
+        "end_s": 3.225,
+        "from": [
+          -1.600000023841858,
+          0.0,
+          1.4500000476837158
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ],
+        "id": "travel",
+        "length_m": 3.251426935195923,
+        "peak_speed_m_s": 1.1348785161972046,
+        "ramp_s": 0.36,
+        "requested_start_s": 0.0,
+        "start_s": 0.0,
+        "target": "actor",
+        "to": [
+          1.600000023841858,
+          0.5760000944137573,
+          1.4500000476837158
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "action": "turn",
+        "clearance_s": null,
+        "end_s": 4.775,
+        "from": [
+          1.600000023841858,
+          0.5760000944137573,
+          1.4500000476837158
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "id": "turn",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 3.225,
+        "start_s": 3.225,
+        "target": "actor",
+        "to": [
+          1.600000023841858,
+          0.5760000944137573,
+          1.4500000476837158
+        ],
+        "to_forward": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "action": "walk",
+        "clearance_s": null,
+        "end_s": 8.0,
+        "from": [
+          1.600000023841858,
+          0.5760000944137573,
+          1.4500000476837158
+        ],
+        "from_forward": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "id": "return",
+        "length_m": 3.251426935195923,
+        "peak_speed_m_s": 1.1348785161972046,
+        "ramp_s": 0.36,
+        "requested_start_s": 4.775,
+        "start_s": 4.775,
+        "target": "actor",
+        "to": [
+          -1.600000023841858,
+          0.0,
+          1.4500000476837158
+        ],
+        "to_forward": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "preview_frame": 96
+  },
+  "video_verified": true,
+  "warnings": []
+}

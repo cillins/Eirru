@@ -1,0 +1,43 @@
+{
+  "version": "0.9.0",
+  "total_rust_tests": 164,
+  "workspace_tests": 142,
+  "device_tests": {
+    "accept": 4,
+    "accept-reference": 11,
+    "accept-animation": 2,
+    "accept-language": 5
+  },
+  "failures": 0,
+  "historical_checks": {
+    "walk": [
+      "profile/minimal",
+      "street/minimal",
+      "orbit",
+      "through"
+    ],
+    "footing": [
+      "pivot",
+      "turn",
+      "hill/minimal",
+      "ramp/rev-000001/video",
+      "traverse/rev-000001/video",
+      "street/minimal",
+      "profile/minimal",
+      "through",
+      "orbit"
+    ],
+    "prompts": [
+      "duel",
+      "street"
+    ]
+  },
+  "webkit": [
+    "WebKit 320px · standard · still image switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed",
+    "WebKit 1080px · standard · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed",
+    "WebKit 320px · standard · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed",
+    "WebKit 1080px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed",
+    "WebKit 320px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed"
+  ],
+  "library": "verification.json"
+}

@@ -1,0 +1,23 @@
+{
+  "op": "edit",
+  "source": {
+    "text": ""
+  },
+  "seed": 0,
+  "scene_id": "",
+  "guard": {
+    "base_revision": null,
+    "locked": [
+      "door",
+      "camera",
+      "actor",
+      "chair"
+    ]
+  },
+  "options": {
+    "appearance": "pose",
+    "request_id": null,
+    "no_preview": false,
+    "video": false
+  }
+}

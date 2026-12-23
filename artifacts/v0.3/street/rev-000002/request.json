@@ -1,0 +1,20 @@
+{
+  "op": "edit",
+  "source": {
+    "text": "车开快一点，其他都不变"
+  },
+  "seed": 0,
+  "scene_id": "",
+  "guard": {
+    "base_revision": 1,
+    "locked": [
+      "camera",
+      "actor"
+    ]
+  },
+  "options": {
+    "request_id": "faster",
+    "no_preview": false,
+    "video": true
+  }
+}

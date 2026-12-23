@@ -1,0 +1,21 @@
+[package]
+name = "eirru-render"
+description = "Eirru headless clay renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+eirru-core.workspace = true
+bytemuck.workspace = true
+crc32fast.workspace = true
+glam.workspace = true
+png.workspace = true
+pollster.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+wgpu.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

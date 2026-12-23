@@ -1,0 +1,20 @@
+{
+  "schema": "director.scene/0.1",
+  "id": "staging",
+  "revision": 1,
+  "seed": 73,
+  "objects": [
+    {"id": "stage", "kind": "box", "center": [0, -0.1, 0], "size": [10, 0.2, 9]},
+    {"id": "riser", "kind": "box", "center": [1.65, 0.14, -0.7], "size": [3.4, 0.28, 3.1]},
+    {"id": "step", "kind": "box", "center": [1.65, 0.07, 1.05], "size": [3.4, 0.14, 0.4]},
+    {"id": "panel", "kind": "box", "center": [-1.7, 1.4, -2.5], "size": [2.7, 2.8, 0.16]},
+    {"id": "wing", "kind": "box", "center": [2.65, 1.52, -1.40], "size": [0.20, 2.48, 1.65]},
+    {"id": "performer_a", "kind": "mannequin", "height": 1.86, "feet": [-1, 0, 0.45], "forward": [1, 0, -0.33]},
+    {"id": "performer_b", "kind": "mannequin", "height": 1.60, "feet": [0.86, 0.28, -0.17], "forward": [-1, 0, 0.33]}
+  ],
+  "camera": {
+    "eye": [2.15, 2.1, 5.45], "target": [0, 1, 0.05], "up": [0, 1, 0],
+    "fov_y_deg": 32, "near": 0.05, "far": 75
+  },
+  "output": {"width": 1280, "height": 720, "pass": "clay"}
+}

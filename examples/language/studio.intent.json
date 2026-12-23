@@ -1,0 +1,17 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "studio",
+  "seed": 42,
+  "world": { "template": "studio" },
+  "entities": [
+    { "id": "table", "kind": "table", "place": { "anchor": "center" } },
+    { "id": "lamp", "kind": "lamp", "place": { "anchor": "table", "side": "on" } },
+    {
+      "id": "chair",
+      "kind": "chair",
+      "place": { "anchor": "table", "side": "left" },
+      "facing": "table"
+    },
+    { "id": "cabinet", "kind": "cabinet", "place": { "anchor": "table", "side": "right" } }
+  ]
+}

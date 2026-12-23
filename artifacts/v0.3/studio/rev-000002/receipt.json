@@ -1,0 +1,75 @@
+{
+  "assumptions": [],
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "cabinet"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "place",
+          "position"
+        ],
+        "id": "cabinet",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "camera",
+      "chair",
+      "lamp",
+      "table"
+    ],
+    "unchanged_ids": [
+      "camera",
+      "center",
+      "chair",
+      "lamp",
+      "table",
+      "world"
+    ]
+  },
+  "entity_ids": [
+    "table",
+    "lamp",
+    "chair",
+    "cabinet"
+  ],
+  "paths": {
+    "intent": "rev-000002/intent.json",
+    "layout": "rev-000002/layout.json",
+    "plan": "rev-000002/plan.png",
+    "preview": "rev-000002/preview.png",
+    "scene": "rev-000002/scene.json",
+    "validation": "rev-000002/validation.json",
+    "video": null
+  },
+  "render": {
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": null,
+    "primitives": 36
+  },
+  "request_id": "move-cabinet",
+  "revision": 2,
+  "scene_id": "studio",
+  "seed": 42,
+  "template": "studio",
+  "timeline": null,
+  "version": "0.3.0",
+  "warnings": []
+}

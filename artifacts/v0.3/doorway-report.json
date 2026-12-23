@@ -1,0 +1,70 @@
+{
+  "byte_identical_replay": true,
+  "camera_and_door_unchanged": true,
+  "chair_x_m": [
+    -1.4350000619888306,
+    1.4350000619888306
+  ],
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "actor",
+      "chair"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "forward"
+        ],
+        "id": "actor",
+        "op": "modified"
+      },
+      {
+        "fields": [
+          "place",
+          "position"
+        ],
+        "id": "chair",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "actor.position",
+      "camera",
+      "door"
+    ],
+    "unchanged_ids": [
+      "camera",
+      "center",
+      "door",
+      "world"
+    ]
+  },
+  "feet_m": [
+    0.0,
+    0.0,
+    1.4800000190734863
+  ],
+  "gpu": {
+    "adapter": "Apple M6",
+    "backend": "Metal",
+    "device_type": "IntegratedGpu",
+    "driver": "",
+    "max_texture_dimension_2d": 32768,
+    "probe": {
+      "height": 2,
+      "row_pitch_bytes": 256,
+      "verified": true,
+      "width": 3
+    },
+    "software": false,
+    "texture_format": "Rgba8UnormSrgb"
+  },
+  "pixel_changes": {
+    "body": 15482,
+    "door_top": 0,
+    "left": 11524,
+    "right": 11062,
+    "threshold_gray": 8
+  }
+}

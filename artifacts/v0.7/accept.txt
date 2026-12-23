@@ -1,0 +1,381 @@
+Run directory: ./run-doorway.Ixknlg
+
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-23T12:36:23Z
+exit=0
+
+$ uname -srm
+Darwin 27.3.0 arm64
+exit=0
+
+$ rustc -Vv
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: aarch64-apple-darwin
+release: 1.100.1
+LLVM version: 23.1.5
+exit=0
+
+$ cargo -V
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+exit=0
+
+$ cargo fmt --all -- --check
+exit=0
+
+$ cargo clippy --workspace --all-targets --locked -- -D warnings
+    Checking eirru-cli v0.7.0 (./crates/eirru-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s
+exit=0
+
+$ cargo test --workspace --locked
+   Compiling eirru-cli v0.7.0 (./crates/eirru-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running unittests src/lib.rs (target/debug/build/eirru-cli/72844bf22a62bf5f/out/eirru_cli-72844bf22a62bf5f)
+
+running 2 tests
+test reference::tests::portrait_comparison_fits_six_modes_in_two_rows ... ok
+test reference::tests::sheet_keeps_partial_edge_tiles_and_never_downsamples_a_source_in_place ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/director.rs (target/debug/build/eirru-cli/13d816d16f10fbad/out/director-13d816d16f10fbad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/eirru-cli/ffd7261850604bdd/out/eirru-ffd7261850604bdd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceptance/main.rs (target/debug/build/eirru-cli/51b9ab60f9ac725f/out/acceptance-51b9ab60f9ac725f)
+
+running 1 test
+test doorway_acceptance ... ignored, requires a real headless graphics adapter, including software adapters
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/animation.rs (target/debug/build/eirru-cli/4f3985bc04c987c5/out/animation-4f3985bc04c987c5)
+
+running 4 tests
+test retime_writes_a_new_valid_input_without_touching_the_original ... ok
+test invalid_selection_or_output_does_not_open_a_device_or_overwrite_a_shot ... ok
+test odd_dimensions_are_a_video_constraint_only ... ok
+test cpu_sample_receipts_distinguish_frames_from_continuous_time ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/appearance.rs (target/debug/build/eirru-cli/6174d9dc6f348bc2/out/appearance-6174d9dc6f348bc2)
+
+running 8 tests
+test stdio_advertises_six_modes_and_allows_an_appearance_only_patch ... ok
+test duel_command_and_agent_intent_choose_action_unless_explicitly_overridden ... ok
+test reference_cannot_write_into_published_or_future_revision_directories ... ok
+test v03_receipts_without_a_level_remain_clay_and_retryable ... ok
+test invalid_or_ambiguous_selection_cannot_publish_or_overwrite ... ok
+test changing_only_level_inherits_restores_and_honors_request_ids ... ok
+test director_is_a_persistent_presentation_choice_with_no_change_to_the_shot ... ok
+test crossing_can_gain_an_opponent_with_camera_and_vehicle_locked ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+     Running tests/cli.rs (target/debug/build/eirru-cli/f8c12e95b2ba61ce/out/cli-f8c12e95b2ba61ce)
+
+running 6 tests
+test human_errors_are_written_to_stderr ... ok
+test invalid_scene_stops_before_writing_or_requesting_a_device ... ok
+test both_names_validate_without_an_adapter ... ok
+test cannot_replace_source_scene_with_png ... ok
+test no_adapter_is_reported_and_does_not_destroy_a_previous_frame ... ok
+test arguments_and_missing_files_have_distinct_exit_codes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mcp.rs (target/debug/build/eirru-cli/04e347423e4a5f66/out/mcp-04e347423e4a5f66)
+
+running 4 tests
+test invalid_messages_cannot_write_projects_and_do_not_break_the_next_request ... ok
+test discover_solve_and_inspect_without_publishing ... ok
+test agent_can_edit_and_restore_with_request_ids_and_locks ... ok
+test structured_agent_and_chinese_retime_produce_identical_scenes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/natural/main.rs (target/debug/build/eirru-cli/44db9cb2bb75b834/out/natural-44db9cb2bb75b834)
+
+running 5 tests
+test different_instruction_moves_only_the_table_and_its_dependents ... ignored, requires a working GPU and FFmpeg
+test door_instruction_and_followup_change_pixels_and_preserve_the_door ... ignored, requires a working GPU and FFmpeg
+test local_agent_can_build_review_and_move_only_one_object ... ignored, requires a working GPU and FFmpeg
+test video::crossing_followup_keeps_every_camera_and_actor_sample ... ignored, requires a working GPU, ffmpeg and ffprobe
+test video::mcp_exports_and_samples_a_new_walk_through_the_door ... ignored, requires a working GPU, ffmpeg and ffprobe
+
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project.rs (target/debug/build/eirru-cli/c9d461d84ca53c57/out/project-c9d461d84ca53c57)
+
+running 9 tests
+test existing_data_and_non_contiguous_revisions_are_protected ... ok
+test project_and_revision_links_cannot_redirect_reads_or_writes ... ok
+test follow_up_walk_adds_an_animation_to_the_static_take ... ok
+test prompts_and_agent_intents_round_trip_without_resetting_the_camera ... ok
+test add_remove_restore_never_reuses_deleted_object_ids ... ok
+test patch_commits_once_and_rejects_the_whole_batch_on_a_bad_change ... ok
+test retry_conflict_history_and_restore_are_append_only ... ok
+test failed_input_and_device_failure_do_not_publish_partial_revisions ... ok
+test locks_apply_to_indirect_changes_and_allow_turns_in_place ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/reference/main.rs (target/debug/build/eirru-cli/550cfaf8029cca3a/out/reference-550cfaf8029cca3a)
+
+running 11 tests
+test a_portable_page_embeds_exact_assets_without_scene_data_in_the_script ... ignored, requires headless GPU and FFmpeg
+test default_video_is_minimal_and_one_off_exports_leave_the_source_untouched ... ignored, requires headless GPU and FFmpeg
+test duel::paired_crossing_round_trips_as_a_movie_and_a_frame_addressable_six_mode_review ... ignored, requires headless GPU and FFmpeg
+test footing::slope_turn_movies_match_each_other_and_the_cpu_contact_review ... ignored, requires headless GPU and FFmpeg
+test mcp_preview_overrides_and_cached_movies_are_isolated_by_level ... ignored, requires headless GPU and FFmpeg
+test physical_occlusion_and_source_material_independence ... ignored, requires headless GPU
+test same_camera_six_modes_and_a_restorable_project_setting ... ignored, requires headless GPU
+test six_encodings_match_all_192_original_camera_pose_and_vehicle_samples ... ignored, requires headless GPU and FFmpeg
+test turn_orbit_frame_sequence_and_subframe_stills ... ignored, requires headless GPU and FFmpeg
+test walk::legacy_video_remains_immutable_and_mcp_uses_the_new_walk ... ignored, requires headless GPU and FFmpeg
+test walk::walking_movie_source_joints_match_single_frame_sampling_and_all_six_modes ... ignored, requires headless GPU and FFmpeg
+
+test result: ok. 0 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/video/main.rs (target/debug/build/eirru-cli/bf7c7ac6fe3d1301/out/video-bf7c7ac6fe3d1301)
+
+running 2 tests
+test crossing_delivery_and_decoded_motion ... ignored, requires a real renderer, ffmpeg (libx264) and ffprobe
+test recovery::sequences_and_preserved_previews ... ignored, requires a real renderer, ffmpeg and ffprobe
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/eirru-core/4621855b34594a17/out/eirru_core-4621855b34594a17)
+
+running 3 tests
+test animation::review::tests::segment_hits_thin_wall_between_two_clear_endpoints ... ok
+test appearance::tests::appearance_round_trips_without_changing_the_legacy_default ... ok
+test view_tests::reframing_preserves_animated_joints_and_validates_the_new_view ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/animation.rs (target/debug/build/eirru-core/a7672a1c94329b40/out/animation-a7672a1c94329b40)
+
+running 15 tests
+test scene_drives_motion_even_with_reordered_refs_and_nonstandard_ids ... ok
+test frame_clock_excludes_endpoint_and_seeks_are_stateless ... ok
+test rejects_unrepresentable_rig_and_wheel_scales ... ok
+test retime_respects_ramps_other_clips_and_camera_locks ... ok
+test box_motion_and_camera_only_shots_accept_non_default_timing ... ok
+test slow_car_delays_the_walk_and_infeasible_plans_fail ... ok
+test fixed_follow_dolly_and_orbit_obey_the_same_clock ... ok
+test gait_holds_each_support_foot_at_a_fixed_world_position ... ok
+test bad_timing_references_and_mixed_formats_have_specific_errors ... ok
+test clip_and_output_budgets_precede_any_expensive_work ... ok
+test turning_and_changing_heading_keep_planted_ankles_still ... ok
+test subject_waits_until_the_entire_vehicle_passes ... ok
+test varying_fps_preserves_world_positions_and_gait_at_shared_times ... ok
+test car_retiming_at_a_fixed_event_does_not_move_camera_or_person ... ok
+test full_review_detects_a_wall_between_frames_and_distinguishes_occlusion ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/duel.rs (target/debug/build/eirru-core/ada6766701f2bdc5/out/duel-ada6766701f2bdc5)
+
+running 6 tests
+test a_stationary_pair_does_not_need_dummy_walk_tracks ... ok
+test seeking_retiming_and_reopening_preserve_the_paired_performance ... ok
+test split_stance_is_planted_through_the_exchange_and_first_weight_transfer ... ok
+test invalid_pairs_unreachable_beats_and_forward_shuffles_fail_at_compile_time ... ok
+test all_frames_follow_archived_camera_traffic_and_forward_motion ... ok
+test six_blocks_and_two_clean_ducks_come_from_the_same_world_space_rig ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/footing.rs (target/debug/build/eirru-core/1548c92401a8bf4f/out/footing-1548c92401a8bf4f)
+
+running 11 tests
+test terrain_validation_rejects_bad_surfaces_and_unreachable_footprints ... ok
+test turn_shifts_weight_onto_the_still_leg_before_the_other_foot_moves ... ok
+test pressure_rolls_around_a_mat_edge_and_ignores_moving_boxes ... ok
+test unkeyed_actor_gaps_and_stationary_holds_are_grounded_too ... ok
+test reverse_pivot_and_diagonal_walk_on_a_rotated_ramp_have_no_locked_foot_drift ... ok
+test adjacent_walk_clips_turn_on_the_support_foot_without_an_idle_frame ... ok
+test changing_fps_reverse_seeking_and_reloading_keep_the_same_ik_solution ... ok
+test review_measures_loaded_contacts_and_limits_knee_snaps_at_24_fps ... ok
+test turn_up_across_and_downhill_holds_each_loaded_heel_and_toe ... ok
+test one_walk_follows_every_crease_and_counts_surface_distance_in_both_directions ... ok
+test all_fifteen_ramp_cases_keep_weight_bearing_and_smooth_leg_recovery ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.13s
+
+     Running tests/scene.rs (target/debug/build/eirru-core/720b3f01ef93333e/out/scene-720b3f01ef93333e)
+
+running 8 tests
+test independent_of_ids_order_and_object_count ... ok
+test right_handed_webgpu_clip_range ... ok
+test scene_round_trips_and_matches_doorway_dimensions ... ok
+test doorway_landmarks_and_lateral_motion ... ok
+test numerically_singular_cameras_fail_before_gpu_initialization ... ok
+test malformed_missing_extra_and_trailing_input ... ok
+test invalid_inputs_name_the_offending_field ... ok
+test scene_resource_limits_are_checked_before_rendering ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/walking.rs (target/debug/build/eirru-core/ca4072031f03127a/out/walking-ca4072031f03127a)
+
+running 6 tests
+test walk_eases_in_and_settles_to_the_exact_stationary_pose ... ok
+test evaluated_pose_seeks_match_at_any_frame_rate_and_after_reframing ... ok
+test stride_has_a_soft_knee_recovery_and_a_smooth_weight_transfer ... ok
+test a_slow_walk_shortens_the_step_and_softens_the_arm_swing ... ok
+test long_steps_release_the_trailing_foot_without_a_knee_snap ... ok
+test heel_to_toe_roll_has_no_slip_penetration_or_stretched_bones ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/build/eirru-direct/30c4a845c07841e4/out/eirru_direct-30c4a845c07841e4)
+
+running 3 tests
+test language::appearance::tests::conflicting_appearance_choices_do_not_silently_win ... ok
+test language::lex::tests::chinese_units ... ok
+test language::appearance::tests::only_whole_clauses_change_the_appearance ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/footing.rs (target/debug/build/eirru-direct/8df124d96fb0bc40/out/footing-8df124d96fb0bc40)
+
+running 5 tests
+test chinese_uphill_return_persists_a_real_ramp_turn_and_descent ... ok
+test downhill_grade_edits_keep_the_shot_and_travel_direction ... ok
+test quarter_turns_cross_the_slope_in_actor_space_and_preserve_distance ... ok
+test a_crest_is_a_continuous_walk_not_a_shortcut_between_endpoints ... ok
+test slope_and_turn_angles_are_distinct_and_unavailable_turns_are_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/intent.rs (target/debug/build/eirru-direct/009d1714a924617c/out/intent-009d1714a924617c)
+
+running 14 tests
+test cycle_missing_object_overlap_and_blocked_exit_rejected ... ok
+test screen_left_and_subject_left_are_different_constraints ... ok
+test duplicated_kinds_require_disambiguation ... ok
+test distance_units_and_relative_edits ... ok
+test direction_and_reference_are_independent_of_gender_words ... ok
+test door_and_camera_stay_put_when_chair_moves ... ok
+test tabletop_and_look_target_follow_a_changed_dependency ... ok
+test camera_truck_and_orbit_do_not_move_the_previous_prop ... ok
+test every_asset_compiles_and_legacy_inputs_keep_strict_fields ... ok
+test studio_furniture_pairs_and_tabletops_obey_counts_and_dimensions ... ok
+test travel_segments_check_door_height_path_clearance_and_hold ... ok
+test novel_shots_change_width_direction_timing_and_view ... ok
+test generic_motion_limits_and_cues_are_explicit ... ok
+test street_and_followup_keep_the_event_and_actors ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running unittests src/lib.rs (target/debug/build/eirru-render/3b4d3ae872d421fd/out/eirru_render-3b4d3ae872d421fd)
+
+running 20 tests
+test gpu::scene_variants::empty_single_pixel_and_box_only ... ignored, requires a headless hardware or software adapter
+test gpu::scene_variants::horizontal_facing_and_height_drive_rendered_geometry ... ignored, requires a headless hardware or software adapter
+test gpu::tests::real_device_round_trip ... ignored, requires a headless hardware or software adapter
+test frame::tests::padding_never_reaches_the_next_row ... ok
+test geometry::tests::scene_bounds_fit_the_shadow_volume ... ok
+test director::tests::cast_colors_survive_reordering_and_handle_collisions ... ok
+test director::tests::every_vertex_belongs_to_a_single_spherical_head_or_cylindrical_body ... ok
+test geometry::footing::rotated_terrain_and_measurement_marks_share_the_same_walkable_top ... ok
+test mesh::tests::unit_cube_has_full_edges_and_separate_face_normals ... ok
+test mannequin::reference::tests::changing_illumination_does_not_change_the_silhouette_mesh ... ok
+test mannequin::tests::head_and_both_soles_match_the_declared_landmarks ... ok
+test mesh::reference_tests::reference_primitives_have_outward_facing_surfaces ... ok
+test mesh::tests::meshes_have_consistent_winding_and_unit_normals ... ok
+test geometry::tests::director_follows_only_the_root_including_walk_stop_and_turn ... ok
+test geometry::tests::action_mesh_has_two_distinct_actors_and_spherical_fists_at_the_exported_wrist_positions ... ok
+test mannequin::tests::poses_keep_a_grounded_sole_without_penetration_or_bone_stretch ... ok
+test mannequin::reference::tests::every_turn_and_stride_keeps_the_clay_rigs_support_and_head_height ... ok
+test geometry::footing::turning_on_a_sharp_crest_or_valley_never_cuts_the_foot_through_the_fold ... ok
+test geometry::tests::walking_mesh_matches_the_exported_head_heels_and_toes_at_every_articulated_level ... ok
+test geometry::footing::every_articulated_appearance_touches_the_rendered_slope_crease_and_mat_without_clipping ... ok
+
+test result: ok. 17 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 12.60s
+
+   Doc-tests eirru_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests eirru_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests eirru_direct
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests eirru_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo build --release --locked --bins
+    Finished `release` profile [optimized] target(s) in 0.08s
+exit=0
+
+$ cargo test --release --locked -p eirru-cli --test acceptance -- --ignored --nocapture
+   Compiling eirru-cli v0.7.0 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 1.82s
+     Running tests/acceptance/main.rs (target/release/build/eirru-cli/ac88adc298933b70/out/acceptance-ac88adc298933b70)
+
+running 1 test
+{"args":["doctor","--json"],"exit":0,"program":"director","receipt":"doctor.json","stderr":"","wall_ms":234.722}
+{"args":["validate","scene.json","--json"],"exit":0,"program":"director","receipt":"check.json","stderr":"","wall_ms":5.698}
+{"args":["render","scene.json","--out","preview.png","--json"],"exit":0,"program":"director","receipt":"render.json","stderr":"","wall_ms":59.541}
+{"args":["render","scene.json","--out","repeat.png","--json"],"exit":0,"program":"director","receipt":"repeat.json","stderr":"","wall_ms":48.424}
+{"args":["render","shifted.json","--out","shifted.png","--json"],"exit":0,"program":"director","receipt":"render-shifted.json","stderr":"","wall_ms":45.41}
+{"args":["render","width-641.json","--out","width-641.png","--json"],"exit":0,"program":"director","receipt":"render-641.json","stderr":"","wall_ms":26.202}
+{"args":["render","staging.json","--out","staging.png","--json"],"exit":0,"program":"director","receipt":"render-staging.json","stderr":"","wall_ms":44.801}
+{"args":["render","occluded.json","--out","occluded.png","--json"],"exit":0,"program":"director","receipt":"render-occluded.json","stderr":"","wall_ms":22.839}
+{"args":["validate","invalid/duplicate.json","--json"],"exit":2,"program":"director","receipt":"invalid/duplicate.receipt.json","stderr":"","wall_ms":3.609}
+{"args":["validate","invalid/negative.json","--json"],"exit":2,"program":"director","receipt":"invalid/negative.receipt.json","stderr":"","wall_ms":2.48}
+{"args":["validate","invalid/fov.json","--json"],"exit":2,"program":"director","receipt":"invalid/fov.receipt.json","stderr":"","wall_ms":2.259}
+{"args":["validate","invalid/camera.json","--json"],"exit":2,"program":"director","receipt":"invalid/camera.receipt.json","stderr":"","wall_ms":2.008}
+{"args":["validate","invalid/schema.json","--json"],"exit":2,"program":"director","receipt":"invalid/schema.receipt.json","stderr":"","wall_ms":2.133}
+{"adapter":{"adapter":"Apple M6","backend":"Metal","device_type":"IntegratedGpu","driver":"","max_texture_dimension_2d":32768,"probe":{"height":2,"row_pitch_bytes":256,"verified":true,"width":3},"software":false,"texture_format":"Rgba8UnormSrgb"},"binary_bytes":9108976,"invalid_scenes_rejected":5,"ok":true,"pixels":{"changed_above_12":49970,"door_edges_x_after":[504,774],"door_edges_x_before":[504,774],"foreground_depth_test":true,"head_shift_x":112.0,"multi_actor_staging":true,"repeat_changed":0,"top_down_rgba8":true,"width_641_mean_abs_error":0.3113719353155973,"width_641_row_pitch":2816},"projection":{"after":{"feet_px":[748.0618286132812,575.6450805664062],"head_px":[750.9649658203125,182.84925842285156],"height_px":392.79583740234375,"id":"actor","in_frame":true},"before":{"feet_px":[640.0,575.6450805664062],"head_px":[640.0,182.84925842285156],"height_px":392.79583740234375,"id":"actor","in_frame":true},"feet_delta_px":[108.06182861328125,0.0],"head_delta_px":[110.9649658203125,0.0],"translation_m":[0.5,0.0,0.0]},"render_ms":{"device_and_probe":17.2,"draw_and_readback":11.851,"png_and_write":24.029,"total":53.413},"repeat_ms":{"device_and_probe":13.761,"draw_and_readback":6.836,"png_and_write":21.296,"total":42.117},"version":"0.7.0"}
+test doorway_acceptance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+exit=0
+
+$ cargo test --locked -p eirru-render --lib -- --ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/eirru-render/b27404e6625a0808/out/eirru_render-b27404e6625a0808)
+
+running 3 tests
+AdapterReport { backend: "Metal", adapter: "Apple M6", device_type: "IntegratedGpu", software: false, driver: "", max_texture_dimension_2d: 32768, texture_format: "Rgba8UnormSrgb", probe: Probe { width: 3, height: 2, row_pitch_bytes: 256, verified: true } }
+test gpu::tests::real_device_round_trip ... ok
+test gpu::scene_variants::empty_single_pixel_and_box_only ... ok
+test gpu::scene_variants::horizontal_facing_and_height_drive_rendered_geometry ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.07s
+
+exit=0
+
+Eirru acceptance passed. Details: ./run-doorway.Ixknlg/report.json

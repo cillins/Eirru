@@ -1,0 +1,130 @@
+{
+  "action": {
+    "colored_pixels": 131097,
+    "video": {
+      "decoded_mae": [
+        0.35486979166666666,
+        0.37097764756944446,
+        0.3973079427083333
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "clay": {
+    "dark_pixels": 205857,
+    "gray_levels": 227,
+    "horizontal_transitions": 29836,
+    "video": {
+      "decoded_mae": [
+        0.4551822916666667,
+        0.47338758680555554,
+        0.5132107204861112
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "director": {
+    "colored_pixels": 162115,
+    "video": {
+      "decoded_mae": [
+        0.33588216145833333,
+        0.33888346354166665,
+        0.35479383680555554
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "minimal": {
+    "dark_pixels": 51213,
+    "gray_levels": 146,
+    "horizontal_transitions": 9520,
+    "video": {
+      "decoded_mae": [
+        0.24704644097222223,
+        0.44527886284722223,
+        0.5003407118055555
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "pose": {
+    "dark_pixels": 22204,
+    "gray_levels": 146,
+    "horizontal_transitions": 10034,
+    "video": {
+      "decoded_mae": [
+        0.32450520833333335,
+        0.49761935763888887,
+        0.5663292100694445
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "structure": {
+    "dark_pixels": 56101,
+    "gray_levels": 206,
+    "horizontal_transitions": 15104,
+    "video": {
+      "decoded_mae": [
+        0.15197157118055554,
+        0.17021375868055555,
+        0.33123046875
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  }
+}

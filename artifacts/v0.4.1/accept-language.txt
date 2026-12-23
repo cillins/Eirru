@@ -1,0 +1,103 @@
+Run directory: ./out/run-language.oh987E
+2026-12-23T07:29:13Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+   Compiling eirru-direct v0.4.1 (./crates/eirru-direct)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (target/debug/build/eirru-direct/aa3eff9e8553245e/out/eirru_direct-aa3eff9e8553245e)
+
+running 3 tests
+test language::lex::tests::chinese_units ... ok
+test language::appearance::tests::conflicting_appearance_choices_do_not_silently_win ... ok
+test language::appearance::tests::only_whole_clauses_change_the_appearance ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/intent.rs (target/debug/build/eirru-direct/e267fe99911baefc/out/intent-e267fe99911baefc)
+
+running 14 tests
+test direction_and_reference_are_independent_of_gender_words ... ok
+test cycle_missing_object_overlap_and_blocked_exit_rejected ... ok
+test door_and_camera_stay_put_when_chair_moves ... ok
+test distance_units_and_relative_edits ... ok
+test duplicated_kinds_require_disambiguation ... ok
+test screen_left_and_subject_left_are_different_constraints ... ok
+test tabletop_and_look_target_follow_a_changed_dependency ... ok
+test studio_furniture_pairs_and_tabletops_obey_counts_and_dimensions ... ok
+test every_asset_compiles_and_legacy_inputs_keep_strict_fields ... ok
+test camera_truck_and_orbit_do_not_move_the_previous_prop ... ok
+test travel_segments_check_door_height_path_clearance_and_hold ... ok
+test novel_shots_change_width_direction_timing_and_view ... ok
+test generic_motion_limits_and_cues_are_explicit ... ok
+test street_and_followup_keep_the_event_and_actors ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests eirru_direct
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/mcp.rs (target/debug/build/eirru-cli/8efc355fb22c556c/out/mcp-8efc355fb22c556c)
+
+running 4 tests
+test invalid_messages_cannot_write_projects_and_do_not_break_the_next_request ... ok
+test discover_solve_and_inspect_without_publishing ... ok
+test agent_can_edit_and_restore_with_request_ids_and_locks ... ok
+test structured_agent_and_chinese_retime_produce_identical_scenes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+     Running tests/project.rs (target/debug/build/eirru-cli/8d2f0ef0bb5fd2da/out/project-8d2f0ef0bb5fd2da)
+
+running 9 tests
+test existing_data_and_non_contiguous_revisions_are_protected ... ok
+test project_and_revision_links_cannot_redirect_reads_or_writes ... ok
+test follow_up_walk_adds_an_animation_to_the_static_take ... ok
+test prompts_and_agent_intents_round_trip_without_resetting_the_camera ... ok
+test patch_commits_once_and_rejects_the_whole_batch_on_a_bad_change ... ok
+test add_remove_restore_never_reuses_deleted_object_ids ... ok
+test retry_conflict_history_and_restore_are_append_only ... ok
+test failed_input_and_device_failure_do_not_publish_partial_revisions ... ok
+test locks_apply_to_indirect_changes_and_allow_turns_in_place ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+   Compiling eirru-cli v0.4.1 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 2.03s
+     Running tests/natural/main.rs (target/release/build/eirru-cli/7cb312bbed43fa75/out/natural-7cb312bbed43fa75)
+
+running 5 tests
+test different_instruction_moves_only_the_table_and_its_dependents ... build 在门左侧摆一盆绿植，门右侧放一张书桌，桌上放一盏台灯和一个小盒子，让人物面向台灯 --name study --out study --request-id furnish → rev 1, changed ["actor","box","camera","center","door","lamp","plant","table","world"]
+edit study 把书桌往右挪三十厘米，门、相机和盆栽保持不变 --base-revision 1 --request-id shift --lock camera,door,plant,actor.position → rev 2, changed ["actor","box","lamp","table"]
+study-report.json → {"diff":{"appearance_changed":false,"camera_changed":false,"changed_ids":["actor","box","lamp","table"],"changes":[{"fields":["forward"],"id":"actor","op":"modified"},{"fields":["position"],"id":"box","op":"modified"},{"fields":["position"],"id":"lamp","op":"modified"},{"fields":["place","position"],"id":"table","op":"modified"}],"locked":["actor.position","camera","door","plant"],"previous_appearance":"clay","unchanged_ids":["camera","center","door","plant","world"]},"displacement_m":0.3,"support_checked":true,"unchanged":["door","camera","plant","actor.position"]}
+ok
+test door_instruction_and_followup_change_pixels_and_preserve_the_door ... build 在门左边放一把椅子，让人物面向它 --name doorway --out doorway --request-id open → rev 1, changed ["actor","camera","center","chair","door","world"]
+edit doorway 把椅子挪到右边，其他保持不变 --base-revision 1 --request-id switch --lock camera,door,actor.position → rev 2, changed ["actor","chair"]
+edit doorway 把椅子挪到右边，其他保持不变 --base-revision 1 --request-id switch --lock camera,door,actor.position → rev 2, changed ["actor","chair"]
+query doorway --history → rev 2, changed ["actor","chair"]
+render doorway/rev-000002/scene.json --out doorway-replay.png → rev 2, changed null
+doorway-report.json → {"byte_identical_replay":true,"camera_and_door_unchanged":true,"chair_x_m":[-1.4350000619888306,1.4350000619888306],"diff":{"appearance_changed":false,"camera_changed":false,"changed_ids":["actor","chair"],"changes":[{"fields":["forward"],"id":"actor","op":"modified"},{"fields":["place","position"],"id":"chair","op":"modified"}],"locked":["actor.position","camera","door"],"previous_appearance":"clay","unchanged_ids":["camera","center","door","world"]},"feet_m":[0.0,0.0,1.4800000190734863],"gpu":{"adapter":"Apple M6","backend":"Metal","device_type":"IntegratedGpu","driver":"","max_texture_dimension_2d":32768,"probe":{"height":2,"row_pitch_bytes":256,"verified":true,"width":3},"software":false,"texture_format":"Rgba8UnormSrgb"},"pixel_changes":{"body":15482,"door_top":0,"left":11524,"right":11062,"threshold_gray":8}}
+ok
+test local_agent_can_build_review_and_move_only_one_object ... studio-report.json → {"diff":{"appearance_changed":false,"camera_changed":false,"changed_ids":["cabinet"],"changes":[{"fields":["place","position"],"id":"cabinet","op":"modified"}],"locked":["camera","chair","lamp","table"],"previous_appearance":"clay","unchanged_ids":["camera","center","chair","lamp","table","world"]},"displacement_m":0.4,"unchanged_left_pixels":true,"verified_mcp_images":2}
+ok
+test video::crossing_followup_keeps_every_camera_and_actor_sample ... build 一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。摄影机从背后跟拍，八秒，一个连续镜头。 --name street --out street --request-id street-open --video → rev 1, changed ["actor","camera","car","center","exit","road","world"]
+edit street 车开快一点，其他都不变 --request-id faster --base-revision 1 --video --lock camera,actor → rev 2, changed ["car"]
+ffprobe {"avg_frame_rate":"24/1","codec_name":"h264","duration":"8.000000","height":720,"nb_read_frames":"192","width":1280}
+ffprobe {"avg_frame_rate":"24/1","codec_name":"h264","duration":"8.000000","height":720,"nb_read_frames":"192","width":1280}
+validate street/rev-000001/scene.json --time 2.8 → rev 1, changed null
+validate street/rev-000002/scene.json --time 2.8 → rev 2, changed null
+street-report.json → {"center_s":2.8,"diff":{"appearance_changed":false,"camera_changed":false,"changed_ids":["car"],"changes":[{"fields":["motion"],"id":"car","op":"modified"}],"locked":["actor","camera"],"previous_appearance":"clay","unchanged_ids":["actor","camera","center","exit","road","world"]},"fps":24,"seconds":8,"speed_m_s":[8.0,9.6],"unchanged_actor_and_camera_frames":192}
+ok
+test video::mcp_exports_and_samples_a_new_walk_through_the_door ... ffprobe {"avg_frame_rate":"24/1","codec_name":"h264","duration":"5.000000","height":720,"nb_read_frames":"120","width":1280}
+through-report.json → {"blocked_edit_rejected":true,"export_reused":true,"fps":24,"frames":120,"last_24_frames_stopped":true,"path_z_m":[-1.100000023841858,1.899999976158142]}
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.86s
+
+
+Eirru natural language acceptance passed. Projects and reports: ./out/run-language.oh987E

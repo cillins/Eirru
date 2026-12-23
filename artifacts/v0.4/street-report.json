@@ -1,0 +1,90 @@
+{
+  "clay": {
+    "dark_pixels": 207444,
+    "gray_levels": 227,
+    "horizontal_transitions": 28303,
+    "video": {
+      "decoded_mae": [
+        0.4470930989583333,
+        0.431767578125,
+        0.466259765625
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "minimal": {
+    "dark_pixels": 36776,
+    "gray_levels": 115,
+    "horizontal_transitions": 8037,
+    "video": {
+      "decoded_mae": [
+        0.2430078125,
+        0.43611436631944445,
+        0.4898177083333333
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "pose": {
+    "dark_pixels": 13316,
+    "gray_levels": 105,
+    "horizontal_transitions": 8196,
+    "video": {
+      "decoded_mae": [
+        0.3211273871527778,
+        0.4737272135416667,
+        0.5380696614583333
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  },
+  "structure": {
+    "dark_pixels": 41193,
+    "gray_levels": 204,
+    "horizontal_transitions": 13768,
+    "video": {
+      "decoded_mae": [
+        0.14194878472222222,
+        0.14920681423611112,
+        0.2908626302083333
+      ],
+      "probe": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "duration": "8.000000",
+        "height": 720,
+        "nb_read_frames": "192",
+        "pix_fmt": "yuv420p",
+        "width": 1280
+      },
+      "trajectory_rows": 192
+    }
+  }
+}

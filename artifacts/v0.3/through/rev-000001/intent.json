@@ -1,0 +1,107 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "through",
+  "revision": 1,
+  "seed": 42,
+  "world": {
+    "template": "doorway",
+    "door_width_m": 1.6,
+    "door_height_m": 2.25,
+    "road_width_m": 6.0,
+    "bar": false
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "door",
+        "side": "center",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.0,
+          -1.1
+        ]
+      },
+      "facing": "front"
+    },
+    {
+      "id": "chair",
+      "kind": "chair",
+      "place": {
+        "anchor": "door",
+        "side": "left",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "plant",
+      "kind": "plant",
+      "place": {
+        "anchor": "door",
+        "side": "right",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed",
+    "fov_y_deg": null,
+    "height_m": null,
+    "distance_m": null,
+    "orbit_deg": null,
+    "dolly_m": null,
+    "camera": {
+      "eye": [
+        0.0,
+        1.53,
+        6.05
+      ],
+      "target": [
+        0.0,
+        0.93599993,
+        0.39999998
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov_y_deg": 42.0,
+      "near": 0.05,
+      "far": 160.0
+    }
+  },
+  "sequence": {
+    "story": "traverse",
+    "subject": "actor",
+    "duration_s": 5.0,
+    "fps": 24,
+    "right_to_left": false,
+    "distance_m": 3.0,
+    "axis": "forward",
+    "stop_s": 1.0
+  },
+  "resolution": [
+    1280,
+    720
+  ],
+  "focus": "plant",
+  "counters": {
+    "actor": 1,
+    "chair": 1,
+    "plant": 1
+  }
+}

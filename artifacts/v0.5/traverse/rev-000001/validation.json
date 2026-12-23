@@ -1,0 +1,194 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": null,
+  "clips": [
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 3.374748508482315,
+      "from": [
+        -1.600000023841858,
+        0.0,
+        1.4500000476837158
+      ],
+      "from_forward": [
+        1.0,
+        0.0,
+        -4.371138828673793e-8
+      ],
+      "id": "travel",
+      "length_m": 3.2572481632232666,
+      "peak_speed_m_s": 1.076865792274475,
+      "ramp_s": 0.35,
+      "requested_start_s": 0.0,
+      "start_s": 0.0,
+      "target": "actor",
+      "to": [
+        1.600000023841858,
+        0.6079999804496765,
+        1.4500000476837158
+      ],
+      "to_forward": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 4.274748508482315,
+      "from": [
+        1.600000023841858,
+        0.6079999804496765,
+        1.4500000476837158
+      ],
+      "from_forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "id": "turn-across",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 3.374748508482315,
+      "start_s": 3.374748508482315,
+      "target": "actor",
+      "to": [
+        1.600000023841858,
+        0.6079999804496765,
+        1.4500000476837158
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 5.725251491517685,
+      "from": [
+        1.600000023841858,
+        0.6079999804496765,
+        1.4500000476837158
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "id": "across",
+      "length_m": 1.3999998569488525,
+      "peak_speed_m_s": 1.272145390510559,
+      "ramp_s": 0.35,
+      "requested_start_s": 4.274748508482315,
+      "start_s": 4.274748508482315,
+      "target": "actor",
+      "to": [
+        1.600000023841858,
+        0.6079999804496765,
+        2.8499999046325684
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "action": "turn",
+      "clearance_s": null,
+      "end_s": 6.625251491517686,
+      "from": [
+        1.600000023841858,
+        0.6079999804496765,
+        2.8499999046325684
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "id": "turn-back",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 5.725251491517685,
+      "start_s": 5.725251491517685,
+      "target": "actor",
+      "to": [
+        1.600000023841858,
+        0.6079999804496765,
+        2.8499999046325684
+      ],
+      "to_forward": [
+        -1.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 10.0,
+      "from": [
+        1.600000023841858,
+        0.6079999804496765,
+        2.8499999046325684
+      ],
+      "from_forward": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "id": "return",
+      "length_m": 3.2572481632232666,
+      "peak_speed_m_s": 1.076865792274475,
+      "ramp_s": 0.35,
+      "requested_start_s": 6.625251491517686,
+      "start_s": 6.625251491517686,
+      "target": "actor",
+      "to": [
+        -1.600000023841858,
+        0.0,
+        2.8499999046325684
+      ],
+      "to_forward": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "duration_s": 10.0,
+  "fps": 24,
+  "frame_count": 240,
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 240,
+      "max_height_px": 340.32379150390625,
+      "min_height_px": 251.0816650390625
+    }
+  },
+  "grounding": {
+    "actor": {
+      "double_support_frames": 30,
+      "locked_samples": 220,
+      "max_landmark_penetration_mm": 0.00011920928955078125,
+      "max_leg_length_error_mm": 0.0002086162567138672,
+      "max_locked_drift_mm": 0.00027314279577694833,
+      "max_support_error_mm": 0.00011920928955078125,
+      "supported_frames": 240
+    }
+  },
+  "placement": {
+    "door_clearance_checked": false,
+    "overlap": false,
+    "support": "checked"
+  },
+  "warnings": []
+}

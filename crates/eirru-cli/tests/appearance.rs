@@ -1,0 +1,406 @@
+//! Defaults, project persistence and error cases work without a graphics device.
+#[path = "support/protocol.rs"]
+mod protocol;
+use protocol::Client;
+use serde_json::{Value, json};
+use std::{fs, path::Path, process::Command};
+
+const DOOR: &str = "在门左边放一把椅子，让人物面向它";
+
+fn run(dir: &Path, args: &[&str], error: Option<&str>) -> Value {
+    let p = Command::new(env!("CARGO_BIN_EXE_eirru"))
+        .current_dir(dir)
+        .env("WGPU_BACKEND", "webgpu")
+        .arg("--json")
+        .args(args)
+        .output()
+        .unwrap();
+    let row: Value = serde_json::from_slice(&p.stdout).unwrap();
+    assert_eq!(row["op"], args[0], "{args:?}");
+    assert_eq!(row["ok"], error.is_none(), "{row}");
+    if let Some(code) = error {
+        assert_eq!(p.status.code(), Some(2));
+        assert_eq!(row["error"]["code"], code, "{row}");
+    }
+    row["result"].clone()
+}
+
+#[test]
+fn changing_only_level_inherits_restores_and_honors_request_ids() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let call = |a: &[&str]| run(dir, a, None);
+    let create = call(&["build", DOOR, "--out", "room", "--no-preview"]);
+    assert_eq!(create["appearance"], "director");
+    let edit = [
+        "edit",
+        "room",
+        "--detail",
+        "极简",
+        "--lock",
+        "actor,camera,chair",
+        "--no-preview",
+        "--request-id",
+        "minimal",
+    ];
+    let result = call(&edit);
+    assert_eq!(result["diff"]["changed_ids"], json!([]));
+    assert_eq!(result["diff"]["camera_changed"], false);
+    assert_eq!(result["diff"]["appearance_changed"], true);
+    assert_eq!(result["appearance"], "minimal");
+    assert_eq!(call(&edit), result);
+    let mut other = edit;
+    other[3] = "pose";
+    run(dir, &other, Some("REQUEST_CONFLICT"));
+    for file in ["intent.json", "layout.json", "scene.json"] {
+        let revision = |n| -> Value {
+            let file = dir.join(format!("room/rev-{n:06}/{file}"));
+            let mut v: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+            v.as_object_mut().unwrap().remove("revision");
+            v
+        };
+        assert_eq!(revision(1), revision(2), "{file}");
+    }
+    let change = call(&[
+        "edit",
+        "room",
+        "把椅子挪到右边，其他保持不变",
+        "--no-preview",
+    ]);
+    assert_eq!(change["appearance"], "minimal");
+    assert_eq!(change["diff"]["appearance_changed"], false);
+    let third = call(&["edit", "room", "切换成简化体块", "--no-preview"]);
+    assert_eq!(third["appearance"], "structure");
+    let undo = call(&["restore", "room", "2", "--no-preview"]);
+    assert_eq!(undo["appearance"], "minimal");
+    let result = call(&["query", "room", "--history"]);
+    assert_eq!(result["history"][3]["appearance"], "structure");
+    assert_eq!(result["history"].as_array().unwrap().len(), 5);
+}
+
+#[test]
+fn v03_receipts_without_a_level_remain_clay_and_retryable() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let request = [
+        "build",
+        DOOR,
+        "--out",
+        "room",
+        "--no-preview",
+        "--request-id",
+        "once",
+    ];
+    let mut original = run(dir, &request, None);
+    original.as_object_mut().unwrap().remove("appearance");
+    let file = dir.join("room/rev-000001/receipt.json");
+    fs::write(&file, serde_json::to_vec(&original).unwrap()).unwrap();
+    assert_eq!(run(dir, &request, None), original);
+    assert_eq!(run(dir, &["query", "room"], None)["appearance"], "clay");
+    let first = fs::read(&file).unwrap();
+    run(dir, &["edit", "room", "骨架模式", "--no-preview"], None);
+    assert_eq!(
+        run(dir, &["restore", "room", "1", "--no-preview"], None)["appearance"],
+        "clay"
+    );
+    assert_eq!(first, fs::read(&file).unwrap());
+}
+
+#[test]
+fn invalid_or_ambiguous_selection_cannot_publish_or_overwrite() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    fs::write(
+        dir.join("door.json"),
+        include_bytes!("../../../examples/doorway.json"),
+    )
+    .unwrap();
+    for args in [
+        vec!["reference", "door.json", "--out", "x", "--portable"],
+        vec![
+            "reference",
+            "door.json",
+            "--out",
+            "x",
+            "--all",
+            "--appearance",
+            "minimal",
+        ],
+        vec![
+            "reference",
+            "door.json",
+            "--out",
+            "x",
+            "--frame",
+            "2",
+            "--video",
+        ],
+        vec!["reference", "door.json", "--out", "x", "--revision", "2"],
+        vec!["render", "door.json", "--appearance", "real", "--out", "x"],
+        vec!["animate", "door.json", "--detail", "wrong", "--out", "x"],
+        vec!["build", "--out", "x", "--appearance", "pose"],
+        vec!["edit", "room"],
+    ] {
+        run(dir, &args, Some("INVALID_ARGUMENTS"));
+    }
+    run(
+        dir,
+        &["reference", "door.json", "--out", "x", "--video"],
+        Some("ANIMATION_REQUIRED"),
+    );
+    assert!(!dir.join("x").exists());
+    fs::create_dir(dir.join("x")).unwrap();
+    let marker = dir.join("x/keep");
+    fs::write(&marker, "safe").unwrap();
+    run(
+        dir,
+        &["reference", "door.json", "--out", "x"],
+        Some("OUTPUT_CONFLICT"),
+    );
+    assert_eq!(fs::read_to_string(marker).unwrap(), "safe");
+    run(dir, &["build", DOOR, "--no-preview", "--out", "room"], None);
+    run(
+        dir,
+        &[
+            "edit",
+            "room",
+            "切换成骨架模式",
+            "--appearance",
+            "minimal",
+            "--no-preview",
+        ],
+        Some("APPEARANCE_CONFLICT"),
+    );
+    assert!(!dir.join("room/rev-000002").exists());
+}
+
+#[test]
+fn stdio_advertises_six_modes_and_allows_an_appearance_only_patch() {
+    let root = tempfile::tempdir().unwrap();
+    let mut c = Client::start(root.path(), false);
+    let caps = c.call("capabilities", json!({}));
+    assert_eq!(caps["appearances"].as_array().unwrap().len(), 6);
+    assert_eq!(
+        caps["appearances"][5],
+        json!({"key":"action","label":"动作白模"})
+    );
+    assert_eq!(
+        caps["appearances"][4],
+        json!({"key":"director","label":"导演白模"})
+    );
+    let tools = c.request("tools/list", json!({}));
+    for name in [
+        "layout_solve",
+        "scene_create",
+        "scene_patch",
+        "scene_restore",
+        "preview_render",
+        "video_export",
+    ] {
+        let item = tools["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == name)
+            .unwrap();
+        assert_eq!(
+            item["inputSchema"]["properties"]["appearance"]["enum"],
+            json!(["pose", "minimal", "structure", "clay", "director", "action"])
+        );
+    }
+    let prompt = format!("极简参考模式，{DOOR}");
+    let preview = c.call("layout_solve", json!({"text":prompt}));
+    assert_eq!(preview["appearance"], "minimal");
+    let created = c.call(
+        "scene_create",
+        json!({"project":"demo","text":prompt,"no_preview":true,"request_id":"first"}),
+    );
+    assert_eq!(created["appearance"], "minimal");
+    let changed=c.call("scene_patch",json!({"project":"demo","base_revision":1,"appearance":"pose","locked":["camera","actor"],"no_preview":true,"request_id":"again"}));
+    assert_eq!(changed["appearance"], "pose");
+    assert_eq!(changed["diff"]["changed_ids"], json!([]));
+    for input in [
+        json!({"project":"demo","appearance":"unknown"}),
+        json!({"project":"demo","appearance":2}),
+    ] {
+        let invalid = c.request(
+            "tools/call",
+            json!({"name":"preview_render","arguments":input}),
+        );
+        assert_eq!(invalid["error"]["code"], -32602);
+    }
+    let undo=c.call("scene_restore",json!({"project":"demo","base_revision":2,"revision":1,"no_preview":true,"request_id":"restore"}));
+    assert_eq!(undo["appearance"], "minimal");
+    c.finish();
+}
+
+#[test]
+fn director_is_a_persistent_presentation_choice_with_no_change_to_the_shot() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let call = |args: &[&str]| run(root, args, None);
+    let street = include_str!("../../../examples/language/street.txt");
+    call(&[
+        "build",
+        street,
+        "--out",
+        "street",
+        "--appearance",
+        "clay",
+        "--no-preview",
+    ]);
+    let edit = call(&[
+        "edit",
+        "street",
+        "切换到导演白模模式",
+        "--lock",
+        "camera,actor,car",
+        "--no-preview",
+    ]);
+    assert_eq!(edit["appearance"], "director");
+    assert_eq!(edit["diff"]["changed_ids"], json!([]));
+    assert_eq!(edit["diff"]["camera_changed"], false);
+    assert_eq!(edit["diff"]["appearance_changed"], true);
+    assert_eq!(call(&["query", "street"])["appearance"], "director");
+    let scene = |n| {
+        let mut doc: Value = serde_json::from_slice(
+            &fs::read(root.join(format!("street/rev-{n:06}/scene.json"))).unwrap(),
+        )
+        .unwrap();
+        doc.as_object_mut().unwrap().remove("revision");
+        doc
+    };
+    assert_eq!(scene(1), scene(2));
+    run(
+        root,
+        &[
+            "edit",
+            "street",
+            "切回白模",
+            "--appearance",
+            "director",
+            "--no-preview",
+        ],
+        Some("APPEARANCE_CONFLICT"),
+    );
+    assert_eq!(
+        call(&["restore", "street", "1", "--no-preview"])["appearance"],
+        "clay"
+    );
+    assert_eq!(
+        call(&["restore", "street", "2", "--no-preview"])["appearance"],
+        "director"
+    );
+}
+
+#[test]
+fn reference_cannot_write_into_published_or_future_revision_directories() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    run(dir, &["build", DOOR, "--no-preview", "--out", "room"], None);
+    for destination in ["room/rev-000001/review", "room/rev-000002"] {
+        run(
+            dir,
+            &["reference", "room", "--out", destination],
+            Some("OUTPUT_CONFLICT"),
+        );
+        assert!(!dir.join(destination).exists());
+    }
+    assert_eq!(run(dir, &["query", "room"], None)["revision"], 1);
+}
+
+#[test]
+fn crossing_can_gain_an_opponent_with_camera_and_vehicle_locked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let ok = |args: &[&str]| run(root, args, None);
+    let street = include_str!("../../../examples/language/street.txt");
+    ok(&[
+        "build",
+        street,
+        "--name",
+        "street",
+        "--out",
+        "source",
+        "--appearance",
+        "director",
+        "--no-preview",
+    ]);
+    let first = root.join("source/rev-000001/scene.json");
+    let original = fs::read(&first).unwrap();
+    let change = ok(&[
+        "edit",
+        "source",
+        "双人近身打斗镜头，保留过街案例的机位和节奏，动作白模",
+        "--lock",
+        "camera,car",
+        "--no-preview",
+    ]);
+    assert_eq!(change["diff"]["camera_changed"], false);
+    assert_eq!(change["diff"]["changed_ids"], json!(["actor", "actor_2"]));
+    assert_eq!(change["appearance"], "action");
+    let saved = ok(&["query", "source", "--full"]);
+    assert_eq!(
+        saved["validation"]["duel"]["actors"],
+        json!(["actor", "actor_2"])
+    );
+    let edit = ok(&[
+        "edit",
+        "source",
+        "导演白模",
+        "--lock",
+        "camera,actor,actor_2,car",
+        "--no-preview",
+    ]);
+    assert_eq!(edit["appearance"], "director");
+    assert_eq!(edit["diff"]["changed_ids"], json!([]));
+    let restore = ok(&["restore", "source", "2", "--no-preview"]);
+    assert_eq!(restore["appearance"], "action");
+    assert!(fs::read(&first).unwrap() == original);
+    let mut intent = saved["intent"].clone();
+    intent["sequence"]["duration_s"] = json!(9.);
+    fs::write(root.join("longer.json"), intent.to_string()).unwrap();
+    run(
+        root,
+        &[
+            "edit",
+            "source",
+            "--intent",
+            "longer.json",
+            "--lock",
+            "camera",
+            "--no-preview",
+        ],
+        Some("LOCK_CONFLICT"),
+    );
+}
+
+#[test]
+fn duel_command_and_agent_intent_choose_director_unless_explicitly_overridden() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut client = Client::start(tmp.path(), false);
+    let solve = client.call(
+        "layout_solve",
+        json!({"text":"双人近身打斗，沿用过街案例的机位和节奏"}),
+    );
+    assert_eq!(solve["appearance"], "director");
+    assert!(solve["prompt"].as_str().unwrap().contains("乙先出拳"));
+    assert_eq!(solve["validation"]["frame_count"], 192);
+    assert_eq!(
+        solve["validation"]["duel"]["beats"]
+            .as_array()
+            .unwrap()
+            .len(),
+        8
+    );
+    let project = client.call(
+        "scene_create",
+        json!({"project":"duel","intent":solve["intent"],"no_preview":true,"request_id":"paired"}),
+    );
+    assert_eq!(project["appearance"], "director");
+    assert_eq!(project["prompt"], solve["prompt"]);
+    let other = client.call("layout_solve", json!({"text":"双人对打，动作白模"}));
+    assert_eq!(other["appearance"], "action");
+    assert_eq!(other["validation"]["duel"], solve["validation"]["duel"]);
+    client.finish();
+}

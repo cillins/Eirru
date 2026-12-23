@@ -1,0 +1,68 @@
+{
+  "duel": {
+    "frames": 192,
+    "fps": 24,
+    "duration_s": 8.0,
+    "opening": {
+      "actor": {
+        "position_px": [
+          493,
+          398
+        ],
+        "rgb": [
+          224,
+          84,
+          56
+        ],
+        "role": "甲"
+      },
+      "actor_2": {
+        "position_px": [
+          785,
+          324
+        ],
+        "rgb": [
+          169,
+          92,
+          186
+        ],
+        "role": "乙"
+      }
+    },
+    "stop_s": 2.0,
+    "vehicle_center_s": 2.8,
+    "cross_s": 3.7,
+    "first_cross_frame": 89,
+    "embedded_modes": 6,
+    "short_chars": 167,
+    "full_chars": 272,
+    "video_sha256": "604ed431db97c1f76ef9ba7d3bd994186c17439d0c6336f2170c18ba67c9719f"
+  },
+  "street": {
+    "frames": 192,
+    "fps": 24,
+    "duration_s": 8.0,
+    "opening": {
+      "actor": {
+        "position_px": [
+          586,
+          398
+        ],
+        "rgb": [
+          225,
+          86,
+          58
+        ],
+        "role": "主角"
+      }
+    },
+    "stop_s": 2.0,
+    "vehicle_center_s": 2.8,
+    "cross_s": 3.7,
+    "first_cross_frame": 89,
+    "embedded_modes": 6,
+    "short_chars": 116,
+    "full_chars": 218,
+    "video_sha256": "69507c0081d5e39e596d1799c5837ba5e129f8fc1f3d09bd5f0ccb8eb60f6a0d"
+  }
+}

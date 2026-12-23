@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Local environment variables
+.env
+.env.*
+!.env.example
+
+# Local Agent settings and aliases. The shared Skill lives in skills/.
+/.agents/
+/.claude/
+
+# Python authoring tools
+__pycache__/
+/.ruff_cache/
+
+# Logs
+*.log
+
+# Local toolchain and Cargo outputs
+/.tools/
+/target/
+
+# Local previews, acceptance runs and release archives
+/out/
+/dist/

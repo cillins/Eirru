@@ -1,0 +1,99 @@
+{
+  "assumptions": [],
+  "diff": {
+    "camera_changed": false,
+    "changed_ids": [
+      "actor",
+      "box",
+      "lamp",
+      "table"
+    ],
+    "changes": [
+      {
+        "fields": [
+          "forward"
+        ],
+        "id": "actor",
+        "op": "modified"
+      },
+      {
+        "fields": [
+          "position"
+        ],
+        "id": "box",
+        "op": "modified"
+      },
+      {
+        "fields": [
+          "position"
+        ],
+        "id": "lamp",
+        "op": "modified"
+      },
+      {
+        "fields": [
+          "place",
+          "position"
+        ],
+        "id": "table",
+        "op": "modified"
+      }
+    ],
+    "locked": [
+      "actor.position",
+      "camera",
+      "door",
+      "plant"
+    ],
+    "unchanged_ids": [
+      "camera",
+      "center",
+      "door",
+      "plant",
+      "world"
+    ]
+  },
+  "entity_ids": [
+    "plant",
+    "table",
+    "lamp",
+    "box",
+    "actor"
+  ],
+  "paths": {
+    "intent": "rev-000002/intent.json",
+    "layout": "rev-000002/layout.json",
+    "plan": "rev-000002/plan.png",
+    "preview": "rev-000002/preview.png",
+    "scene": "rev-000002/scene.json",
+    "validation": "rev-000002/validation.json",
+    "video": null
+  },
+  "render": {
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": null,
+    "primitives": 71
+  },
+  "request_id": "shift",
+  "revision": 2,
+  "scene_id": "study",
+  "seed": 42,
+  "template": "doorway",
+  "timeline": null,
+  "version": "0.3.0",
+  "warnings": []
+}

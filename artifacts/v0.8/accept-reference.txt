@@ -1,0 +1,225 @@
+Run directory: ./out/run-reference.SgxiZm
+2026-12-23T13:13:51Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/appearance.rs (target/debug/build/eirru-cli/78b9bd154d7bb1a6/out/appearance-78b9bd154d7bb1a6)
+
+running 8 tests
+test reference_cannot_write_into_published_or_future_revision_directories ... ok
+test stdio_advertises_six_modes_and_allows_an_appearance_only_patch ... ok
+test v03_receipts_without_a_level_remain_clay_and_retryable ... ok
+test invalid_or_ambiguous_selection_cannot_publish_or_overwrite ... ok
+test changing_only_level_inherits_restores_and_honors_request_ids ... ok
+test duel_command_and_agent_intent_choose_director_unless_explicitly_overridden ... ok
+test director_is_a_persistent_presentation_choice_with_no_change_to_the_shot ... ok
+test crossing_can_gain_an_opponent_with_camera_and_vehicle_locked ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+
+     Running tests/prompt.rs (target/debug/build/eirru-cli/455d9b5c20a3e638/out/prompt-455d9b5c20a3e638)
+
+running 11 tests
+test adjusted_wait_ends_when_the_car_has_actually_cleared_the_crossing ... ok
+test a_note_is_text_only_and_output_is_non_destructive ... ok
+test geometry_and_clips_drive_camera_turns_grades_and_pauses ... ok
+test a_lateral_slope_instruction_never_turns_into_a_pedestrian_crossing ... ok
+test no_vehicle_and_no_people_do_not_inherit_an_example_story ... ok
+test default_pair_keeps_story_order_and_offers_a_brief_without_pose_instructions ... ok
+test still_sampling_and_appearance_overrides_do_not_leak_the_full_timeline ... ok
+test direction_duration_and_actor_labels_come_from_the_scene_not_example_names ... ok
+test local_agent_can_plan_and_revise_creative_direction_without_rendering ... ok
+test versioned_edits_change_only_the_matching_prompt_and_use_resolved_car_timing ... ok
+test notes_follow_edits_and_restore_but_one_off_prompt_overrides_leave_history_untouched ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+
+   Compiling eirru-cli v0.8.0 (./crates/eirru-cli)
+    Finished `release` profile [optimized] target(s) in 6.88s
+     Running tests/reference/main.rs (target/release/build/eirru-cli/161bef97a460648f/out/reference-161bef97a460648f)
+
+running 11 tests
+test a_portable_page_embeds_exact_assets_without_scene_data_in_the_script ... reference portable.json --note 保留中文和 </script><test>、{{ARCHIVE}} 等原文 --out portable-still --all --portable · null
+reference portable.json --note 保留中文和 </script><test>、{{ARCHIVE}} 等原文 --out portable-clip --all --portable --video · null
+ok
+test default_video_is_director_and_one_off_exports_leave_the_source_untouched ... reference short.json --video --out default-movie · "director"
+render short.json --frame 9 --appearance director --out independent.png · "director"
+ok
+test duel::paired_crossing_round_trips_as_a_movie_and_a_frame_addressable_six_mode_review ... build 双人近身打斗，保留酒吧过街案例的机位和节奏，汽车从左往右驶过。
+摄影机从背后跟拍，八秒，一个连续镜头，动作白模。
+ --out duel-project --name duel · "action"
+reference duel-project --out duel --video --all --portable · null
+PNG {"action":{"colored_pixels":131097},"clay":{"dark_pixels":205857,"gray_levels":227,"horizontal_transitions":29836},"director":{"colored_pixels":162115},"minimal":{"dark_pixels":51213,"gray_levels":146,"horizontal_transitions":9520},"pose":{"dark_pixels":22204,"gray_levels":146,"horizontal_transitions":10034},"structure":{"dark_pixels":56101,"gray_levels":206,"horizontal_transitions":15104}}
+"pose" · decoded first/preview/last MAE [0.32450520833333335, 0.49761935763888887, 0.5663292100694445]
+"minimal" · decoded first/preview/last MAE [0.24704644097222223, 0.44527886284722223, 0.5003407118055555]
+"structure" · decoded first/preview/last MAE [0.15197157118055554, 0.17021375868055555, 0.33123046875]
+"clay" · decoded first/preview/last MAE [0.4551822916666667, 0.47338758680555554, 0.5132107204861112]
+"director" · decoded first/preview/last MAE [0.33588216145833333, 0.33888346354166665, 0.35479383680555554]
+"action" · decoded first/preview/last MAE [0.35486979166666666, 0.37097764756944446, 0.3973079427083333]
+reference duel-project --out duel-still · "action"
+render duel/action/resolved.json --appearance action --frame 67 --out duel-replay.png · "action"
+ok
+test footing::slope_turn_movies_match_each_other_and_the_cpu_contact_review ... validate ./crates/eirru-cli/../../examples/footing-turn.json --all-frames · null
+reference ./crates/eirru-cli/../../examples/footing-turn.json --video --all --portable --out footing · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 24 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 84 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 111 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 150 · null
+validate ./crates/eirru-cli/../../examples/footing-turn.json --frame 188 · null
+ok
+test mcp_preview_overrides_and_cached_movies_are_isolated_by_level ... ok
+test physical_occlusion_and_source_material_independence ... render screen.json --out open-minimal.png --appearance minimal · "minimal"
+render screen.json --out open-pose.png --appearance pose · "pose"
+render screen.json --out open-structure.png --appearance structure · "structure"
+render screen.json --out open-director.png --appearance director · "director"
+render screen.json --out open-action.png --appearance action · "action"
+render screen.json --out renamed.png --appearance minimal · "minimal"
+render screen.json --out closed-minimal.png --appearance minimal · "minimal"
+render screen.json --out closed-pose.png --appearance pose · "pose"
+render screen.json --out closed-structure.png --appearance structure · "structure"
+render screen.json --out closed-director.png --appearance director · "director"
+render screen.json --out closed-action.png --appearance action · "action"
+ok
+test same_camera_six_modes_and_a_restorable_project_setting ... build 在门左边放一把椅子，让人物面向它，极简参考模式 --name room --out room · "minimal"
+edit room --appearance pose --lock door,camera,actor,chair · "pose"
+restore room 1 · "minimal"
+reference room --revision 1 --out doorway --all · null
+PNG {"action":{"colored_pixels":15726},"clay":{"dark_pixels":6691,"gray_levels":195,"horizontal_transitions":13305},"director":{"colored_pixels":26203},"minimal":{"dark_pixels":14507,"gray_levels":81,"horizontal_transitions":6131},"pose":{"dark_pixels":6167,"gray_levels":77,"horizontal_transitions":6405},"structure":{"dark_pixels":14507,"gray_levels":141,"horizontal_transitions":8598}}
+render room/rev-000001/scene.json --appearance clay --out unchanged.png · "clay"
+reference room --out current · "minimal"
+query room · "minimal"
+ok
+test six_encodings_match_all_192_original_camera_pose_and_vehicle_samples ... build 一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。
+摄影机从背后跟拍，八秒，一个连续镜头。
+ --out source --name street --no-preview · "director"
+reference source --out street --all --video · null
+PNG {"action":{"colored_pixels":110031},"clay":{"dark_pixels":207496,"gray_levels":227,"horizontal_transitions":28406},"director":{"colored_pixels":126501},"minimal":{"dark_pixels":37034,"gray_levels":117,"horizontal_transitions":8109},"pose":{"dark_pixels":13883,"gray_levels":108,"horizontal_transitions":8311},"structure":{"dark_pixels":41442,"gray_levels":203,"horizontal_transitions":13840}}
+"pose" · decoded first/preview/last MAE [0.32251953125, 0.47293402777777777, 0.5360720486111111]
+"minimal" · decoded first/preview/last MAE [0.245458984375, 0.4378656684027778, 0.4929513888888889]
+"structure" · decoded first/preview/last MAE [0.13995985243055556, 0.14817925347222222, 0.2889583333333333]
+"clay" · decoded first/preview/last MAE [0.4482769097222222, 0.4296603732638889, 0.4667328559027778]
+"director" · decoded first/preview/last MAE [0.3333463541666667, 0.3298155381944444, 0.3340386284722222]
+"action" · decoded first/preview/last MAE [0.3469748263888889, 0.3537478298611111, 0.35116319444444444]
+reference source --revision 1 --appearance 导演白模 --out blocking-frame · "director"
+query source · "director"
+reference source --out crossing-frame · "director"
+render source/rev-000001/scene.json --detail 极简 --frame 67 --out sample.png · "minimal"
+ok
+test turn_orbit_frame_sequence_and_subframe_stills ... animate orbit.json --appearance minimal --out orbit --keep-frames · "minimal"
+render orbit.json --appearance minimal --frame 0 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 27 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 60 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 72 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 79 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 85 --out orbit-preview.png · "minimal"
+render orbit.json --appearance minimal --frame 119 --out orbit-preview.png · "minimal"
+reference orbit.json --all --time 3.136 --out turn · null
+PNG {"action":{"colored_pixels":37566},"clay":{"dark_pixels":0,"gray_levels":156,"horizontal_transitions":4570},"director":{"colored_pixels":54844},"minimal":{"dark_pixels":34737,"gray_levels":44,"horizontal_transitions":3401},"pose":{"dark_pixels":13211,"gray_levels":45,"horizontal_transitions":3817},"structure":{"dark_pixels":34737,"gray_levels":97,"horizontal_transitions":3314}}
+ok
+test walk::legacy_video_remains_immutable_and_mcp_uses_the_new_walk ... ok
+test walk::walking_movie_source_joints_match_single_frame_sampling_and_all_six_modes ... reference ./crates/eirru-cli/../../examples/walk-profile.json --all --video --out profile · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 0 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 16 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 29 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 30 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 54 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 125 · null
+validate ./crates/eirru-cli/../../examples/walk-profile.json --frame 143 · null
+render ./crates/eirru-cli/../../examples/walk-profile.json --appearance minimal --frame 54 --out profile.png · "minimal"
+ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.36s
+
+{
+  "decoded_frames": 192,
+  "fps": 24,
+  "duration_s": 8.0,
+  "identical_to_v0_6": [
+    "camera",
+    "vehicle_motion",
+    "actor_yz",
+    "actor_speed"
+  ],
+  "stopped_frames_inclusive": [
+    48,
+    88
+  ],
+  "crossing_start_frame": 89,
+  "visible_head_frames": {
+    "actor": 192,
+    "actor_2": 192
+  },
+  "block_surface_error_mm": {
+    "58": 0.000173,
+    "67": 2e-05,
+    "104": 0.000443,
+    "121": 0.00013,
+    "155": 0.000371,
+    "171": 0.000114
+  },
+  "duck_vertical_gap_mm": {
+    "79": 91.94,
+    "136": 118.93
+  },
+  "max_arm_segment_length_error_mm": 0.000478,
+  "grounding": {
+    "actor": {
+      "double_support_frames": 50,
+      "locked_samples": 209,
+      "max_landmark_penetration_mm": 3.864988684654236e-05,
+      "max_leg_length_error_mm": 0.0002682209014892578,
+      "max_locked_drift_mm": 0.00023946401779539883,
+      "max_support_error_mm": 5.3551048040390015e-05,
+      "supported_frames": 192
+    },
+    "actor_2": {
+      "double_support_frames": 72,
+      "locked_samples": 237,
+      "max_landmark_penetration_mm": 4.3213363824179396e-05,
+      "max_leg_length_error_mm": 0.0002384185791015625,
+      "max_locked_drift_mm": 0.00011967404134338722,
+      "max_support_error_mm": 2.2351741790771484e-05,
+      "supported_frames": 192
+    }
+  }
+}
+{
+  "decoded_frames": 192,
+  "fps": 24,
+  "duration_s": 8,
+  "identical_to_v0_5_sha256": {
+    "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+    "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+    "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+    "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+    "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+  },
+  "stopped_frames_inclusive": [
+    48,
+    88
+  ],
+  "crossing_start_frame": 89,
+  "look_offset_px": {
+    "60": -10,
+    "77": 8
+  },
+  "visible_car_center_px": {
+    "0": null,
+    "56": 215,
+    "67": 607,
+    "80": 1083,
+    "191": null
+  },
+  "column_width_range_px": [
+    118,
+    124
+  ]
+}
+WebKit 320px · standard · still image switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed
+WebKit 1080px · standard · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed
+WebKit 320px · standard · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed
+WebKit 1080px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed
+WebKit 320px · duel / beat and foot review · playback, seeking, frame stepping and switching · 6 modes, paths, width, prompt edits, TXT, clipboard stub and fallback passed
+
+Eirru reference acceptance passed. Open ./out/run-reference.SgxiZm/duel/compare.html

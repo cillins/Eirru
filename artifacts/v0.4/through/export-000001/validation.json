@@ -1,0 +1,98 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": null,
+  "decoded_stream": {
+    "avg_frame_rate": "24/1",
+    "codec_name": "h264",
+    "duration": "5.000000",
+    "height": 720,
+    "nb_read_frames": "120",
+    "pix_fmt": "yuv420p",
+    "width": 1280
+  },
+  "delayed_clips": [],
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 120,
+      "max_height_px": 398.6474304199219,
+      "min_height_px": 234.3855743408203
+    }
+  },
+  "landmarks": "Head and feet projections; occlusion warnings use rays to the tracked subject and box or car bounds.",
+  "timeline": {
+    "camera_mode": "fixed",
+    "clips": [
+      {
+        "action": "walk",
+        "clearance_s": null,
+        "end_s": 4.0,
+        "from": [
+          0.0,
+          0.0,
+          -1.100000023841858
+        ],
+        "from_forward": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "id": "travel",
+        "length_m": 3.0,
+        "peak_speed_m_s": 0.7894737124443054,
+        "ramp_s": 0.2,
+        "requested_start_s": 0.0,
+        "start_s": 0.0,
+        "target": "actor",
+        "to": [
+          0.0,
+          0.0,
+          1.899999976158142
+        ],
+        "to_forward": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "action": "stop",
+        "clearance_s": null,
+        "end_s": 5.0,
+        "from": [
+          0.0,
+          0.0,
+          1.899999976158142
+        ],
+        "from_forward": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "id": "stop",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 4.0,
+        "start_s": 4.0,
+        "target": "actor",
+        "to": [
+          0.0,
+          0.0,
+          1.899999976158142
+        ],
+        "to_forward": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "duration_s": 5.0,
+    "fps": 24,
+    "frame_count": 120,
+    "preview_frame": 60
+  },
+  "video_verified": true,
+  "warnings": []
+}

@@ -1,0 +1,86 @@
+{
+  "appearance": "minimal",
+  "assumptions": [
+    "沿前进方向的初始坡度为 18.0%，距离以水平投影计算，折返时为单程距离"
+  ],
+  "diff": {
+    "appearance_changed": false,
+    "camera_changed": true,
+    "changed_ids": [
+      "actor",
+      "camera",
+      "center",
+      "world"
+    ],
+    "changes": [
+      {
+        "fields": [],
+        "id": "actor",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "camera",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "center",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "world",
+        "op": "added"
+      }
+    ],
+    "locked": [],
+    "previous_appearance": null,
+    "unchanged_ids": []
+  },
+  "entity_ids": [
+    "actor"
+  ],
+  "paths": {
+    "intent": "rev-000001/intent.json",
+    "layout": "rev-000001/layout.json",
+    "plan": "rev-000001/plan.png",
+    "preview": "rev-000001/preview.png",
+    "scene": "rev-000001/scene.json",
+    "validation": "rev-000001/validation.json",
+    "video": "rev-000001/video/reference.mp4"
+  },
+  "render": {
+    "appearance": "minimal",
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": 96,
+    "primitives": 1
+  },
+  "request_id": null,
+  "revision": 1,
+  "scene_id": "ramp",
+  "seed": 42,
+  "template": "studio",
+  "timeline": {
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "story": "traverse"
+  },
+  "version": "0.5.0",
+  "warnings": []
+}

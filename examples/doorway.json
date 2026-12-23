@@ -1,0 +1,23 @@
+{
+  "schema": "director.scene/0.1",
+  "id": "doorway",
+  "revision": 1,
+  "seed": 42,
+  "objects": [
+    {"id":"floor","kind":"box","size":[10,0.1,12],
+     "center":[0,-0.05,0]},
+    {"id":"wall_l","kind":"box","size":[2.4,3,0.2],
+     "center":[-2,1.5,0]},
+    {"id":"wall_r","kind":"box","size":[2.4,3,0.2],
+     "center":[2,1.5,0]},
+    {"id":"lintel","kind":"box","size":[1.6,0.8,0.2],
+     "center":[0,2.6,0]},
+    {"id":"actor","kind":"mannequin","height":1.8,
+     "feet":[0,0,1.5],"forward":[0,0,1]}
+  ],
+  "camera": {
+    "eye":[0,1.3,6],"target":[0,1,1.5],"up":[0,1,0],
+    "fov_y_deg":40,"near":0.05,"far":100
+  },
+  "output": {"width":1280,"height":720,"pass":"clay"}
+}

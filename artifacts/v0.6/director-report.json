@@ -1,0 +1,32 @@
+{
+  "decoded_frames": 192,
+  "fps": 24,
+  "duration_s": 8,
+  "identical_to_v0_5_sha256": {
+    "scene.json": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88",
+    "resolved.json": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95",
+    "trajectory.jsonl": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9",
+    "poses.jsonl": "2699b94a5f730f092ec4d2f171c1bfa448fc7e2d283e5bd2344b7b5319167048",
+    "validation.json": "8ccfbbca0878d2abb8dba6beb10d97e544e5f4ba44714aae495ebbac9ee98f0a"
+  },
+  "stopped_frames_inclusive": [
+    48,
+    88
+  ],
+  "crossing_start_frame": 89,
+  "look_offset_px": {
+    "60": -10,
+    "77": 8
+  },
+  "visible_car_center_px": {
+    "0": null,
+    "56": 215,
+    "67": 607,
+    "80": 1083,
+    "191": null
+  },
+  "column_width_range_px": [
+    118,
+    124
+  ]
+}

@@ -1,0 +1,529 @@
+{
+  "baseline_passed": 79,
+  "baseline_missing": [],
+  "new_passed": 20,
+  "total_passed": 99,
+  "failed": 0,
+  "original_tests": [
+    "add_remove_restore_never_reuses_deleted_object_ids",
+    "agent_can_edit_and_restore_with_request_ids_and_locks",
+    "animation::review::tests::segment_hits_thin_wall_between_two_clear_endpoints",
+    "arguments_and_missing_files_have_distinct_exit_codes",
+    "bad_timing_references_and_mixed_formats_have_specific_errors",
+    "both_names_validate_without_an_adapter",
+    "box_motion_and_camera_only_shots_accept_non_default_timing",
+    "camera_truck_and_orbit_do_not_move_the_previous_prop",
+    "cannot_replace_source_scene_with_png",
+    "car_retiming_at_a_fixed_event_does_not_move_camera_or_person",
+    "clip_and_output_budgets_precede_any_expensive_work",
+    "cpu_sample_receipts_distinguish_frames_from_continuous_time",
+    "crossing_delivery_and_decoded_motion",
+    "cycle_missing_object_overlap_and_blocked_exit_rejected",
+    "different_instruction_moves_only_the_table_and_its_dependents",
+    "direction_and_reference_are_independent_of_gender_words",
+    "discover_solve_and_inspect_without_publishing",
+    "distance_units_and_relative_edits",
+    "door_and_camera_stay_put_when_chair_moves",
+    "door_instruction_and_followup_change_pixels_and_preserve_the_door",
+    "doorway_acceptance",
+    "doorway_landmarks_and_lateral_motion",
+    "duplicated_kinds_require_disambiguation",
+    "every_asset_compiles_and_legacy_inputs_keep_strict_fields",
+    "existing_data_and_non_contiguous_revisions_are_protected",
+    "failed_input_and_device_failure_do_not_publish_partial_revisions",
+    "fixed_follow_dolly_and_orbit_obey_the_same_clock",
+    "follow_up_walk_adds_an_animation_to_the_static_take",
+    "frame::tests::padding_never_reaches_the_next_row",
+    "frame_clock_excludes_endpoint_and_seeks_are_stateless",
+    "full_review_detects_a_wall_between_frames_and_distinguishes_occlusion",
+    "gait_holds_each_support_foot_at_a_fixed_world_position",
+    "generic_motion_limits_and_cues_are_explicit",
+    "geometry::tests::scene_bounds_fit_the_shadow_volume",
+    "gpu::scene_variants::empty_single_pixel_and_box_only",
+    "gpu::scene_variants::horizontal_facing_and_height_drive_rendered_geometry",
+    "gpu::tests::real_device_round_trip",
+    "human_errors_are_written_to_stderr",
+    "independent_of_ids_order_and_object_count",
+    "invalid_inputs_name_the_offending_field",
+    "invalid_messages_cannot_write_projects_and_do_not_break_the_next_request",
+    "invalid_scene_stops_before_writing_or_requesting_a_device",
+    "invalid_selection_or_output_does_not_open_a_device_or_overwrite_a_shot",
+    "language::lex::tests::chinese_units",
+    "local_agent_can_build_review_and_move_only_one_object",
+    "locks_apply_to_indirect_changes_and_allow_turns_in_place",
+    "malformed_missing_extra_and_trailing_input",
+    "mannequin::tests::head_and_both_soles_match_the_declared_landmarks",
+    "mannequin::tests::poses_keep_a_grounded_sole_without_penetration_or_bone_stretch",
+    "mesh::tests::meshes_have_consistent_winding_and_unit_normals",
+    "mesh::tests::unit_cube_has_full_edges_and_separate_face_normals",
+    "no_adapter_is_reported_and_does_not_destroy_a_previous_frame",
+    "novel_shots_change_width_direction_timing_and_view",
+    "numerically_singular_cameras_fail_before_gpu_initialization",
+    "odd_dimensions_are_a_video_constraint_only",
+    "patch_commits_once_and_rejects_the_whole_batch_on_a_bad_change",
+    "project_and_revision_links_cannot_redirect_reads_or_writes",
+    "prompts_and_agent_intents_round_trip_without_resetting_the_camera",
+    "recovery::sequences_and_preserved_previews",
+    "rejects_unrepresentable_rig_and_wheel_scales",
+    "retime_respects_ramps_other_clips_and_camera_locks",
+    "retime_writes_a_new_valid_input_without_touching_the_original",
+    "retry_conflict_history_and_restore_are_append_only",
+    "right_handed_webgpu_clip_range",
+    "scene_drives_motion_even_with_reordered_refs_and_nonstandard_ids",
+    "scene_resource_limits_are_checked_before_rendering",
+    "scene_round_trips_and_matches_doorway_dimensions",
+    "screen_left_and_subject_left_are_different_constraints",
+    "slow_car_delays_the_walk_and_infeasible_plans_fail",
+    "street_and_followup_keep_the_event_and_actors",
+    "structured_agent_and_chinese_retime_produce_identical_scenes",
+    "studio_furniture_pairs_and_tabletops_obey_counts_and_dimensions",
+    "subject_waits_until_the_entire_vehicle_passes",
+    "tabletop_and_look_target_follow_a_changed_dependency",
+    "travel_segments_check_door_height_path_clearance_and_hold",
+    "turning_and_changing_heading_keep_planted_ankles_still",
+    "varying_fps_preserves_world_positions_and_gait_at_shared_times",
+    "video::crossing_followup_keeps_every_camera_and_actor_sample",
+    "video::mcp_exports_and_samples_a_new_walk_through_the_door"
+  ],
+  "additional_tests": [
+    "a_portable_page_embeds_exact_assets_without_scene_data_in_the_script",
+    "appearance::tests::appearance_round_trips_without_changing_the_legacy_default",
+    "changing_only_level_inherits_restores_and_honors_request_ids",
+    "default_video_is_minimal_and_one_off_exports_leave_the_source_untouched",
+    "four_encodings_match_all_192_original_camera_pose_and_vehicle_samples",
+    "invalid_or_ambiguous_selection_cannot_publish_or_overwrite",
+    "language::appearance::tests::conflicting_appearance_choices_do_not_silently_win",
+    "language::appearance::tests::only_whole_clauses_change_the_appearance",
+    "mannequin::reference::tests::changing_illumination_does_not_change_the_silhouette_mesh",
+    "mannequin::reference::tests::every_turn_and_stride_keeps_the_clay_rigs_support_and_head_height",
+    "mcp_preview_overrides_and_cached_movies_are_isolated_by_level",
+    "mesh::reference_tests::reference_primitives_have_outward_facing_surfaces",
+    "physical_occlusion_and_source_material_independence",
+    "reference::tests::sheet_keeps_partial_edge_tiles_and_never_downsamples_a_source_in_place",
+    "reference_cannot_write_into_published_or_future_revision_directories",
+    "same_camera_four_levels_and_a_restorable_project_setting",
+    "stdio_advertises_four_levels_and_allows_an_appearance_only_patch",
+    "turn_orbit_frame_sequence_and_subframe_stills",
+    "v03_receipts_without_a_level_remain_clay_and_retryable",
+    "view_tests::reframing_preserves_animated_joints_and_validates_the_new_view"
+  ],
+  "baseline_current_archive_identical": 104,
+  "verified_files": [
+    {
+      "path": "v0.1/preview.png",
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    {
+      "path": "v0.1/shifted.png",
+      "sha256": "e61f580655218693a7fae7d013f092178ac3bd3477195e72950cb453bae319ce"
+    },
+    {
+      "path": "v0.1/repeat.png",
+      "sha256": "39ae993762ab5dabf9acc9a0416ea1e493fce3cd0a80b104c34dd94e9fe45cd4"
+    },
+    {
+      "path": "v0.1/width-641.png",
+      "sha256": "0e939111e8cd30e896cc2348718c4246fc87a1f9c2c4ab1913aadc96205f20bb"
+    },
+    {
+      "path": "v0.1/occluded.png",
+      "sha256": "e5fd498436b5abbd87ad343c96c3149e6d000d8a3b5cd6fd1c044568e0bb36b9"
+    },
+    {
+      "path": "v0.1/staging.png",
+      "sha256": "3660c0f8612ce436e462e20303a067b24ad50aae7815a22e82bc09d60e46ac63"
+    },
+    {
+      "path": "v0.2/crossing/first.png",
+      "sha256": "6a9fab6a266e76a3d6395570ff5576a1eced5c14c31e8f3c8f3b4b0fad2e33e7"
+    },
+    {
+      "path": "v0.2/crossing/preview.png",
+      "sha256": "3269efe3f8e7801c6c16a2096934550b3d0525a3657e2dd1cd79780d6db3fa5b"
+    },
+    {
+      "path": "v0.2/crossing/last.png",
+      "sha256": "78438f40ac61c80baffcdba3e59ec6834a60f244db9f365ad8bda7532a788222"
+    },
+    {
+      "path": "v0.2/crossing/trajectory.jsonl",
+      "sha256": "4ad3397d1594063c74e0b4a9b6c53944dced542dabcd5f0c5fe21adc53e0a444"
+    },
+    {
+      "path": "v0.2/crossing/scene.json",
+      "sha256": "01b9f054903bab49262921765a4362a51d85656fa140baa4ae53844afa1e6611"
+    },
+    {
+      "path": "v0.2/crossing/resolved.json",
+      "sha256": "382b5374a335cf4f586ba7f2a10a232907a13a7529d3fa277ec3c907bb1b926d"
+    },
+    {
+      "path": "v0.2/crossing/validation.json",
+      "sha256": "2aef7c97f29e8e92105719748c6fa7bed7903bcf643b8ee002b32610726a4462"
+    },
+    {
+      "path": "v0.2/faster/first.png",
+      "sha256": "6a9fab6a266e76a3d6395570ff5576a1eced5c14c31e8f3c8f3b4b0fad2e33e7"
+    },
+    {
+      "path": "v0.2/faster/preview.png",
+      "sha256": "578a1748d3eed40c27e650a3eba317f1b2184a3c4389700b77dbdd492062ee57"
+    },
+    {
+      "path": "v0.2/faster/last.png",
+      "sha256": "78438f40ac61c80baffcdba3e59ec6834a60f244db9f365ad8bda7532a788222"
+    },
+    {
+      "path": "v0.2/faster/trajectory.jsonl",
+      "sha256": "52314555b2f9a2f03e8945938246fdaf33a4eec33dd16b2ef3cfc83e71030d0c"
+    },
+    {
+      "path": "v0.2/faster/scene.json",
+      "sha256": "324ce9d769b2710900704940a8a56dd476b1760618456d0bf7a9b07171cde976"
+    },
+    {
+      "path": "v0.2/faster/resolved.json",
+      "sha256": "4c0fac1bf133bfb87836bb9d28f503565a9d134dde487211b7460fa033e2d75f"
+    },
+    {
+      "path": "v0.2/faster/validation.json",
+      "sha256": "abde388cbcd066c71d1db4fcdcf3fdb24760e4d8d2b5b806cd22c85371d3c872"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/preview.png",
+      "sha256": "7a22280ae6fdad14d802a36c13a3816f567eac386198389bf8425f4800214f11"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/plan.png",
+      "sha256": "d2e1921ac599f8a5d8b3535f33432e8fcd43a85223164a06679d4b702f8b3a96"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/intent.json",
+      "sha256": "d00fa1a1b742ff248108587d9ce32718500e550b13f9fdf8ec4f25969cd92faf"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/layout.json",
+      "sha256": "6789403a54555558fb49c67f879d90f968ac9a387042d503a1b51e758b002c1d"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/scene.json",
+      "sha256": "2d79b016ef690448faf7a45dd1f33b827062afb0c2af9ca8900d424c4b3909b5"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/validation.json",
+      "sha256": "d970cef63c60c704a0f52a490b38bafb78ec10b34727762b436d2dc18b1d43f7"
+    },
+    {
+      "path": "v0.3/doorway/rev-000001/request.json",
+      "sha256": "54a2a44135001f0a1514e376887e99aa1521ff5fd18ad3464922ff49d7b33e48"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/preview.png",
+      "sha256": "61aec4744afc32c7cd743a36256c5e035763c4b5350ef4dc56728fbe76660644"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/plan.png",
+      "sha256": "0fef7a706f410c03a5a5068deda59f6bd47b3adbf9079762c0e0935ae99e562c"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/intent.json",
+      "sha256": "2d176ae2239088c270f858c5b2f81e641140b614651a82babec4bce24a6a6306"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/layout.json",
+      "sha256": "0080c471ad01c30d6b14347cf52788d65a9a2759347e4a65d03a5cc8f1674cb0"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/scene.json",
+      "sha256": "4e040771b046e53746f6f5329b260655a2f65fe7792f8f9b6388317b0e771f51"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/validation.json",
+      "sha256": "d970cef63c60c704a0f52a490b38bafb78ec10b34727762b436d2dc18b1d43f7"
+    },
+    {
+      "path": "v0.3/doorway/rev-000002/request.json",
+      "sha256": "866428338b7f265bc116e0a63137ec366950543ef5d02aedfdc4861a0172e6db"
+    },
+    {
+      "path": "v0.3/study/rev-000001/preview.png",
+      "sha256": "d8321feedafc88e04f01111d604921712c7ff7fb7ee881e9da25bb25b8dab1e8"
+    },
+    {
+      "path": "v0.3/study/rev-000001/plan.png",
+      "sha256": "33ae647f5e4625785d55c62a5e84651da34c079f704f58a88e3bb8616016cd2a"
+    },
+    {
+      "path": "v0.3/study/rev-000001/intent.json",
+      "sha256": "1e0a8015ee7db9c40ed814367388163b06426ede9cb2048439492db5ed7b8ac2"
+    },
+    {
+      "path": "v0.3/study/rev-000001/layout.json",
+      "sha256": "7add11abc6af0ed62143d3dd0423085ea3228412d18c86c482c13e80849730b5"
+    },
+    {
+      "path": "v0.3/study/rev-000001/scene.json",
+      "sha256": "0b49c0703a258e32ad1a429fa799058019e16ed4814a69439ec3d643107fcb70"
+    },
+    {
+      "path": "v0.3/study/rev-000001/validation.json",
+      "sha256": "d970cef63c60c704a0f52a490b38bafb78ec10b34727762b436d2dc18b1d43f7"
+    },
+    {
+      "path": "v0.3/study/rev-000001/request.json",
+      "sha256": "161569f567a5296c6d565360805fedc5638d0dfbec6457f49c5f3b42c49f27e0"
+    },
+    {
+      "path": "v0.3/study/rev-000002/preview.png",
+      "sha256": "c6e125814e0e14afe4a4b3ed1c85d628c9e2e4189e119234980726c698b6b72a"
+    },
+    {
+      "path": "v0.3/study/rev-000002/plan.png",
+      "sha256": "e8299543b7efd6239c4a74cdcdff7fd7d596d41ac49db4e1a881faf1f3ce0529"
+    },
+    {
+      "path": "v0.3/study/rev-000002/intent.json",
+      "sha256": "c1c399a90f6fb62c5a8a1c9b71d07bead5be18d40029ae0c6d5e0cbf3193ac52"
+    },
+    {
+      "path": "v0.3/study/rev-000002/layout.json",
+      "sha256": "17429311dfc0bf610ba8a5dd96442e0f9f12be2b5167a1e1c721bd15f7613251"
+    },
+    {
+      "path": "v0.3/study/rev-000002/scene.json",
+      "sha256": "dc8d47aa8b2ba106784695d65c9a601591b6f69b01208674d4fbcd470ac83b49"
+    },
+    {
+      "path": "v0.3/study/rev-000002/validation.json",
+      "sha256": "d970cef63c60c704a0f52a490b38bafb78ec10b34727762b436d2dc18b1d43f7"
+    },
+    {
+      "path": "v0.3/study/rev-000002/request.json",
+      "sha256": "45f56eaa1510d50ec192bd3a53946d41cddaf4305408dde77ff21c94fa390478"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/preview.png",
+      "sha256": "08fc91607c92573d46543844627d31b7d4e6b641f06bb811c16dded3629dbb62"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/plan.png",
+      "sha256": "b553cd47b01ee885b500e0668ef1a98af7422d8dd62ddb40bbf652fba625b3dd"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/intent.json",
+      "sha256": "a65b884c673ee98fda846991e159f882b73bfa84ef3467daa19a5ff96e7b41ea"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/layout.json",
+      "sha256": "1c8bf93da03509c810f2466de5bead93875d19d409b3c278dcea4537cde18e3c"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/scene.json",
+      "sha256": "7354ebcc9c56924dc25522b847ca8b54fc984553ef0cdedfd96b3e5ef3de2275"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/validation.json",
+      "sha256": "930a30dbf3f608c9e6864801ab3c9c98fa94008106c3631870da69dd42feae6c"
+    },
+    {
+      "path": "v0.3/studio/rev-000001/request.json",
+      "sha256": "ca0d75415850fbe6084728a6100ad28a4d5705ff28ebf964c0c240cb9169fe94"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/preview.png",
+      "sha256": "d6defe31152c81489f65e18b3465736d68843b49a8018636347cc25acb9b82e2"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/plan.png",
+      "sha256": "490498910e0a9da7bfbea56e4772db5951ae643c53299b277c5a886f722d6aa4"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/intent.json",
+      "sha256": "ecf55d781aace9af3feb5eebf6de7d1c4797a2aadf01745d7a9ab229b198bc72"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/layout.json",
+      "sha256": "b3e652212088ee917c346d82711502529493ef83709f9107d828c90b5825e140"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/scene.json",
+      "sha256": "5fdf9cc9ffafaa3e4f11b3960172ef49242ccf81c5e0d8898905ef8f13ab154a"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/validation.json",
+      "sha256": "930a30dbf3f608c9e6864801ab3c9c98fa94008106c3631870da69dd42feae6c"
+    },
+    {
+      "path": "v0.3/studio/rev-000002/request.json",
+      "sha256": "5be8627523a8764ddb1a35e14c6b4d98965e2056979a08b289fe898ea952655b"
+    },
+    {
+      "path": "v0.3/street/rev-000001/preview.png",
+      "sha256": "b383dd0beaad7c0101acad6dcc5fd03daa4aeda45b99c28741fd6dc488091035"
+    },
+    {
+      "path": "v0.3/street/rev-000001/plan.png",
+      "sha256": "a3c8d801178c9177f91d53b69819d59eb67e6a467cc549f9dd44edb255ac63d9"
+    },
+    {
+      "path": "v0.3/street/rev-000001/intent.json",
+      "sha256": "dcbdf90ddeadce711bb570d85b3a91fc657b0ca9db6b3529a3d4c29c7f624495"
+    },
+    {
+      "path": "v0.3/street/rev-000001/layout.json",
+      "sha256": "9d582359f426503ca91c243f99174cf747f90a596fd986acc6bb0167d1c35db7"
+    },
+    {
+      "path": "v0.3/street/rev-000001/scene.json",
+      "sha256": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88"
+    },
+    {
+      "path": "v0.3/street/rev-000001/validation.json",
+      "sha256": "4bb831a4f9330675975bf5b51cfb38775691c8a987556b6820eab64329c27fca"
+    },
+    {
+      "path": "v0.3/street/rev-000001/request.json",
+      "sha256": "2ce7a59acfbfec853a680c70527c71e3b0f9b5e39f77efd2e297accd9ad57709"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/first.png",
+      "sha256": "bc4414dd4a8b404138e6069fe8d7e70a042f2e9b85e0d26f1973f0e7ab535456"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/preview.png",
+      "sha256": "b383dd0beaad7c0101acad6dcc5fd03daa4aeda45b99c28741fd6dc488091035"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/last.png",
+      "sha256": "2861153f4c5d52ddefe4a6472ea385ae3fc066d5cb83ae13accdc7984a7dea88"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/trajectory.jsonl",
+      "sha256": "9f14e289d50e6e0549b8a6d66e9b4661c33d4784f9a31cbe672a5ce50ef222d9"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/resolved.json",
+      "sha256": "1d40ec2f3afd6baff03df561166889d03680c519c9d9c98a8caa36c4f22a7e95"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/scene.json",
+      "sha256": "36351f00c551b9f725474df79d4811b11c0c94e756c0b178d01c7ec40b1b1a88"
+    },
+    {
+      "path": "v0.3/street/rev-000001/video/validation.json",
+      "sha256": "c06a84bfb93e7da2c1ae855420b353a05c8309004f64e034ad5f664360b549dd"
+    },
+    {
+      "path": "v0.3/street/rev-000002/preview.png",
+      "sha256": "13d5d04c0046eb6cf147df2ca4e67e08b602e725879e855095e6c966ccd152e8"
+    },
+    {
+      "path": "v0.3/street/rev-000002/plan.png",
+      "sha256": "0137c180d9f5e9506cd875a2ccce63a4610f2043b8eb1d9b026383b261f7a1d1"
+    },
+    {
+      "path": "v0.3/street/rev-000002/intent.json",
+      "sha256": "b9a15adc531cc8a68426071cc461eb549bc434e30cf8cc5e4ee2684282d7cd35"
+    },
+    {
+      "path": "v0.3/street/rev-000002/layout.json",
+      "sha256": "704c48488de4b205767e7cc74880998c94d1ca4805048b5cd4f69c29bdfbbea6"
+    },
+    {
+      "path": "v0.3/street/rev-000002/scene.json",
+      "sha256": "984425b745d1b7063c3dddd767bb5510cd2f0ead88e0af06ead2567103aa9ee5"
+    },
+    {
+      "path": "v0.3/street/rev-000002/validation.json",
+      "sha256": "23081057826e73cac0f1d610ee3dbd184ed674de2f6070b1adbc9400fe3ffaca"
+    },
+    {
+      "path": "v0.3/street/rev-000002/request.json",
+      "sha256": "907a47cafdf0b8aa0264c3ea1a4254c4b7d0526bfe705e348a92a604a9c85220"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/first.png",
+      "sha256": "bc4414dd4a8b404138e6069fe8d7e70a042f2e9b85e0d26f1973f0e7ab535456"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/preview.png",
+      "sha256": "13d5d04c0046eb6cf147df2ca4e67e08b602e725879e855095e6c966ccd152e8"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/last.png",
+      "sha256": "2861153f4c5d52ddefe4a6472ea385ae3fc066d5cb83ae13accdc7984a7dea88"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/trajectory.jsonl",
+      "sha256": "27974e8b5c61d6b307001c9bc5d36cd940b0be10e7763623c445cd1ecb6d321c"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/resolved.json",
+      "sha256": "8740b532161dad2343952f779bb0ad8c1fab6306bc1791d604bc63b2d8894280"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/scene.json",
+      "sha256": "984425b745d1b7063c3dddd767bb5510cd2f0ead88e0af06ead2567103aa9ee5"
+    },
+    {
+      "path": "v0.3/street/rev-000002/video/validation.json",
+      "sha256": "7c89acdbd41a82bdc719763757a84c404a0a993ffcda1a9fa28022059fb1a40d"
+    },
+    {
+      "path": "v0.3/through/rev-000001/preview.png",
+      "sha256": "03bc7db3044175f7dad6623efd7d6dd13cec5bbd08fde3bba059607ffec2aeb7"
+    },
+    {
+      "path": "v0.3/through/rev-000001/plan.png",
+      "sha256": "63a2639cf9cb870ef9d4d02e08ab9f30fe51edf112c58e5eef200a7aa68cdecc"
+    },
+    {
+      "path": "v0.3/through/rev-000001/intent.json",
+      "sha256": "09d7914bb2a4d37d2b3e95d72a964f3b84e4f58c54288e426d464ad3d4636c58"
+    },
+    {
+      "path": "v0.3/through/rev-000001/layout.json",
+      "sha256": "4958c60097069d2642d7cc1c866f3334576de29f96fd73776804c9ce6b394da0"
+    },
+    {
+      "path": "v0.3/through/rev-000001/scene.json",
+      "sha256": "2b15823323118b63ea4df1f0b018161d1aef305c6c4adb6a03aada53f0121ba7"
+    },
+    {
+      "path": "v0.3/through/rev-000001/validation.json",
+      "sha256": "b8e0fa899e7f30816ee7439aebb722253205128eecac07d7085d6bf33c26ecfd"
+    },
+    {
+      "path": "v0.3/through/rev-000001/request.json",
+      "sha256": "4041407baa406b86917c38efd06480dd10b886a1cc9a21bb1f3199cf95b6a85e"
+    },
+    {
+      "path": "v0.3/through/export-000001/first.png",
+      "sha256": "150f4d3cf652ff48ab2354682bd15d4b61e17048170453d41ed297f508286357"
+    },
+    {
+      "path": "v0.3/through/export-000001/preview.png",
+      "sha256": "03bc7db3044175f7dad6623efd7d6dd13cec5bbd08fde3bba059607ffec2aeb7"
+    },
+    {
+      "path": "v0.3/through/export-000001/last.png",
+      "sha256": "5b280e49e74e418b5018355503c64ca9d0a57a07c7397be0edf1ff77fb46d6b1"
+    },
+    {
+      "path": "v0.3/through/export-000001/trajectory.jsonl",
+      "sha256": "95d9071eeb259e12d79c49188e964f55487df33b3f926c6b2ceb5ccbf1aab2f6"
+    },
+    {
+      "path": "v0.3/through/export-000001/resolved.json",
+      "sha256": "7db96b7017b50d554f13f555a5aae5e9c8128bc86f6923492fce4ea23170da66"
+    },
+    {
+      "path": "v0.3/through/export-000001/scene.json",
+      "sha256": "2b15823323118b63ea4df1f0b018161d1aef305c6c4adb6a03aada53f0121ba7"
+    },
+    {
+      "path": "v0.3/through/export-000001/validation.json",
+      "sha256": "e97efcb4915ae679b9d7fb40200d6e98ef0ab07625b065884e29382ad4a602a7"
+    }
+  ]
+}

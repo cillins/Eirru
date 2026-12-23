@@ -1,0 +1,100 @@
+{
+  "assumptions": [],
+  "diff": {
+    "camera_changed": true,
+    "changed_ids": [
+      "actor",
+      "camera",
+      "center",
+      "chair",
+      "door",
+      "plant",
+      "world"
+    ],
+    "changes": [
+      {
+        "fields": [],
+        "id": "actor",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "camera",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "center",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "chair",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "door",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "plant",
+        "op": "added"
+      },
+      {
+        "fields": [],
+        "id": "world",
+        "op": "added"
+      }
+    ],
+    "locked": [],
+    "unchanged_ids": []
+  },
+  "entity_ids": [
+    "actor",
+    "chair",
+    "plant"
+  ],
+  "paths": {
+    "intent": "rev-000001/intent.json",
+    "layout": "rev-000001/layout.json",
+    "plan": "rev-000001/plan.png",
+    "preview": "rev-000001/preview.png",
+    "scene": "rev-000001/scene.json",
+    "validation": "rev-000001/validation.json",
+    "video": null
+  },
+  "render": {
+    "gpu": {
+      "adapter": "Apple M6",
+      "backend": "Metal",
+      "device_type": "IntegratedGpu",
+      "driver": "",
+      "max_texture_dimension_2d": 32768,
+      "probe": {
+        "height": 2,
+        "row_pitch_bytes": 256,
+        "verified": true,
+        "width": 3
+      },
+      "software": false,
+      "texture_format": "Rgba8UnormSrgb"
+    },
+    "preview_frame": 60,
+    "primitives": 70
+  },
+  "request_id": "walk",
+  "revision": 1,
+  "scene_id": "through",
+  "seed": 42,
+  "template": "doorway",
+  "timeline": {
+    "duration_s": 5.0,
+    "fps": 24,
+    "frame_count": 120,
+    "story": "traverse"
+  },
+  "version": "0.3.0",
+  "warnings": []
+}

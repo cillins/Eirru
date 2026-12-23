@@ -1,0 +1,63 @@
+{
+  "appearance": null,
+  "comparison": "comparison.png",
+  "duration_s": 8.0,
+  "fps": 24,
+  "frame_count": 192,
+  "guidance": "各档共享构图、机位、运镜、走位、时序和遮挡。导演白模用纯色标识角色，步态和外观由视频模型生成。其余四档可参考关节动作和脚底接触。",
+  "height": 720,
+  "outputs": [
+    {
+      "appearance": "pose",
+      "label": "骨架",
+      "manifest": "pose/manifest.json",
+      "poses": "pose/poses.jsonl",
+      "preview": "pose/preview.png",
+      "video": "pose/reference.mp4"
+    },
+    {
+      "appearance": "minimal",
+      "label": "极简剪影",
+      "manifest": "minimal/manifest.json",
+      "poses": "minimal/poses.jsonl",
+      "preview": "minimal/preview.png",
+      "video": "minimal/reference.mp4"
+    },
+    {
+      "appearance": "structure",
+      "label": "简化体块",
+      "manifest": "structure/manifest.json",
+      "poses": "structure/poses.jsonl",
+      "preview": "structure/preview.png",
+      "video": "structure/reference.mp4"
+    },
+    {
+      "appearance": "clay",
+      "label": "白模",
+      "manifest": "clay/manifest.json",
+      "poses": "clay/poses.jsonl",
+      "preview": "clay/preview.png",
+      "video": "clay/reference.mp4"
+    },
+    {
+      "appearance": "director",
+      "label": "导演白模",
+      "manifest": "director/manifest.json",
+      "poses": "director/poses.jsonl",
+      "preview": "director/preview.png",
+      "video": "director/reference.mp4"
+    }
+  ],
+  "portable": true,
+  "preview_frame": 67,
+  "revision": 1,
+  "scene_id": "street",
+  "schema": "eirru.reference/0.4",
+  "source_crc32": "edce37ad",
+  "time_s": 2.7916666666666665,
+  "version": "0.6.0",
+  "video": true,
+  "viewer": "compare.html",
+  "walk_model": "grounded-v2",
+  "width": 1280
+}

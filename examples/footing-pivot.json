@@ -1,0 +1,25 @@
+{
+  "schema":"director.animation/0.2",
+  "id":"footing-pivot",
+  "revision":1,
+  "seed":42,
+  "objects":[
+    {"id":"walker","kind":"mannequin","feet":[-1.25,0,0],"height":1.8,"forward":[1,0,0]},
+    {"id":"floor","kind":"box","center":[0,-0.1,0],"size":[12,0.2,8],"tone":0.48},
+    {"id":"inlay","kind":"box","center":[0.94,0.005,0],"size":[1.7,0.01,1.6],"tone":0.34}
+  ],
+  "camera":{
+    "eye":[-1.1,1.55,4.18],"target":[0,0.92,0],"up":[0,1,0],
+    "fov_y_deg":34,"near":0.05,"far":100
+  },
+  "output":{"width":1280,"height":720,"pass":"clay"},
+  "timeline":{
+    "fps":24,"duration_s":6,"preview_s":2.625,
+    "camera":{"mode":"fixed"},
+    "clips":[
+      {"id":"enter","target":"walker","action":"walk","start_s":0.2,"end_s":2.15,"to":[0.95,0,0],"ramp_s":0.34},
+      {"id":"look-back","target":"walker","action":"turn","start_s":2.15,"end_s":3.75,"forward":[-1,0,0]},
+      {"id":"leave","target":"walker","action":"walk","start_s":3.75,"end_s":5.75,"to":[-1.25,0,0],"ramp_s":0.34}
+    ]
+  }
+}

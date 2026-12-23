@@ -1,0 +1,5 @@
+{
+  "code": "ENCODE_FAILED",
+  "message": "Broken pipe (os error 32) ",
+  "path": "encoder-exit/reference.mp4"
+}

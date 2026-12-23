@@ -1,0 +1,3 @@
+WebKit 320px • default clean, projected dots within 1 CSS px, both turns, all phases, frame seeking, half speed, four levels, clean download, decoded return-frame pixels and resize passed
+WebKit 1080px • default clean, projected dots within 1 CSS px, both turns, all phases, frame seeking, half speed, four levels, clean download, decoded return-frame pixels and resize passed
+WebKit 1440px • default clean, projected dots within 1 CSS px, both turns, all phases, frame seeking, half speed, four levels, clean download, decoded return-frame pixels and resize passed

@@ -1,0 +1,70 @@
+{
+  "appearance": "minimal",
+  "camera": {
+    "eye": [
+      0.0,
+      1.5299999713897705,
+      6.699999809265137
+    ],
+    "far": 160.0,
+    "fov_y_deg": 42.0,
+    "near": 0.05000000074505806,
+    "target": [
+      0.0,
+      1.0399999618530273,
+      1.0499999523162842
+    ],
+    "up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "gpu": {
+    "adapter": "Apple M6",
+    "backend": "Metal",
+    "device_type": "IntegratedGpu",
+    "driver": "",
+    "max_texture_dimension_2d": 32768,
+    "probe": {
+      "height": 2,
+      "row_pitch_bytes": 256,
+      "verified": true,
+      "width": 3
+    },
+    "software": false,
+    "texture_format": "Rgba8UnormSrgb"
+  },
+  "msaa_samples": 4,
+  "object_count": 51,
+  "output": {
+    "height": 720,
+    "pass": "clay",
+    "width": 1280
+  },
+  "paths": {
+    "preview": "preview.png",
+    "scene": "scene.json"
+  },
+  "projections": [
+    {
+      "feet_px": [
+        640.0,
+        548.749755859375
+      ],
+      "head_px": [
+        640.0,
+        229.572265625
+      ],
+      "height_px": 319.177490234375,
+      "id": "actor",
+      "in_frame": true
+    }
+  ],
+  "revision": 1,
+  "scene_id": "room",
+  "schema": "director.scene/0.3",
+  "seed": 42,
+  "source_crc32": "7b6c79a8",
+  "version": "0.4.0"
+}

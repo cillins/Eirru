@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "双人近身打斗，保留酒吧过街案例的机位和节奏，汽车从左往右驶过。\n摄影机从背后跟拍，八秒，一个连续镜头，动作白模。\n"
+  },
+  "seed": 42,
+  "scene_id": "duel",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": null,
+    "no_preview": false,
+    "video": false
+  }
+}

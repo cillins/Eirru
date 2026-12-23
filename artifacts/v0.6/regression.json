@@ -1,0 +1,55 @@
+{
+  "total_rust_tests": 133,
+  "workspace_tests": 112,
+  "device_tests": {
+    "accept": 4,
+    "accept-animation": 2,
+    "accept-language": 5,
+    "accept-reference": 10
+  },
+  "historical_motion_checks": {
+    "walk": [
+      "profile/minimal",
+      "street/minimal",
+      "orbit",
+      "through"
+    ],
+    "footing": [
+      "pivot",
+      "turn",
+      "hill/minimal",
+      "ramp/rev-000001/video",
+      "traverse/rev-000001/video",
+      "street/minimal",
+      "profile/minimal",
+      "through",
+      "orbit"
+    ]
+  },
+  "identical_to_v0_5_media_sha256": {
+    "pose": {
+      "first.png": "cff5d1c6d249e2c3927b9a27a51d12e1544b2ad24c6785df1a352ec464408dc8",
+      "preview.png": "93a938ce34cd706323539675cded9e8919311e82dd3c04b75eac3ec1feebe2a0",
+      "last.png": "e3f5645a45e65c1745d0cdfbea887201b4f5c98abd45e149a7a3806465b42707",
+      "reference.mp4": "a9ff3877334a855589a137318ca2279efaba48454688b43639703b2477076338"
+    },
+    "minimal": {
+      "first.png": "52949675e519e5328eef06b9e2ae2055f84b3bda17ef3e39fd72907aba29d36a",
+      "preview.png": "53607a02028cc050a6ff7aa7f7906712012c022d3a4da31e037937598327058b",
+      "last.png": "bb07ade6ca9167a29940bac463ef3f5a8d7f130bee99b7bf57f80e2adce56b84",
+      "reference.mp4": "9926aa6d85e961e10964f75bab2598d6bfc887503919dd2059101b1c7e4f12d3"
+    },
+    "structure": {
+      "first.png": "86ad91f6545477a7ecedf9a0b290064056ce938edd56c35817bb8e351e58cd1c",
+      "preview.png": "08841b2ff288f77eefd0cde25ac89cce8946972c72a6f98901f449a9cc87f02b",
+      "last.png": "050222ce7196074d8190698bc47a4e3cdbee8eede66de7e30a55c92a3f9e26cb",
+      "reference.mp4": "a309db1eff53ef1c6abdb6736e937f70b2637657b496435bd3fa7a316251ac5b"
+    },
+    "clay": {
+      "first.png": "b70702444b5a62206065283f7885e31b78075cac8c3a3136a0b411c8da9e0e26",
+      "preview.png": "36cae372f7fa048f6b7c1f74177cea697fccdad7f4ffd190ccc1d38d7251de99",
+      "last.png": "df300ecc3735e1eb4376ef85b06603f3c35542cad397f4a97556d4717cb2c680",
+      "reference.mp4": "8dfb673f89b7aee9b361cc3a589045c7de08e37240792c8d3a07a6614aeacac5"
+    }
+  }
+}

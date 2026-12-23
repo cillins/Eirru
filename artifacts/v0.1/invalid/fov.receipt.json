@@ -1,0 +1,1 @@
+{"error":{"code":"INVALID_FOV","message":"vertical FOV must be strictly between 0 and 180 degrees","path":"camera.fov_y_deg"},"ok":false,"op":"validate","version":"0.1.0"}

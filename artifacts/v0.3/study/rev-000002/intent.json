@@ -1,0 +1,137 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "study",
+  "revision": 2,
+  "seed": 42,
+  "world": {
+    "template": "doorway",
+    "door_width_m": 1.6,
+    "door_height_m": 2.25,
+    "road_width_m": 6.0,
+    "bar": false
+  },
+  "entities": [
+    {
+      "id": "plant",
+      "kind": "plant",
+      "place": {
+        "anchor": "door",
+        "side": "left",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "table",
+      "kind": "table",
+      "place": {
+        "anchor": "door",
+        "side": "right",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.3,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "kind": "lamp",
+      "place": {
+        "anchor": "table",
+        "side": "on",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          -0.16999997,
+          0.0
+        ]
+      },
+      "size_m": [
+        0.27,
+        0.45,
+        0.27
+      ]
+    },
+    {
+      "id": "box",
+      "kind": "box",
+      "place": {
+        "anchor": "table",
+        "side": "on",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.17500004,
+          0.0
+        ]
+      },
+      "size_m": [
+        0.26,
+        0.22,
+        0.26
+      ]
+    },
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "door",
+        "side": "front",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "facing": "lamp"
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed",
+    "fov_y_deg": null,
+    "height_m": null,
+    "distance_m": null,
+    "orbit_deg": null,
+    "dolly_m": null,
+    "camera": {
+      "eye": [
+        0.0,
+        1.53,
+        6.7
+      ],
+      "target": [
+        0.0,
+        1.04,
+        1.05
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov_y_deg": 42.0,
+      "near": 0.05,
+      "far": 160.0
+    }
+  },
+  "resolution": [
+    1280,
+    720
+  ],
+  "focus": "table",
+  "counters": {
+    "actor": 1,
+    "box": 1,
+    "lamp": 1,
+    "plant": 1,
+    "table": 1
+  }
+}

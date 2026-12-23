@@ -1,0 +1,87 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": null,
+  "clips": [
+    {
+      "action": "walk",
+      "clearance_s": null,
+      "end_s": 4.0,
+      "from": [
+        0.0,
+        0.0,
+        -1.100000023841858
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "id": "travel",
+      "length_m": 3.0,
+      "peak_speed_m_s": 0.7894737124443054,
+      "ramp_s": 0.2,
+      "requested_start_s": 0.0,
+      "start_s": 0.0,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        1.899999976158142
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "action": "stop",
+      "clearance_s": null,
+      "end_s": 5.0,
+      "from": [
+        0.0,
+        0.0,
+        1.899999976158142
+      ],
+      "from_forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "id": "stop",
+      "length_m": 0.0,
+      "peak_speed_m_s": 0.0,
+      "ramp_s": 0.0,
+      "requested_start_s": 4.0,
+      "start_s": 4.0,
+      "target": "actor",
+      "to": [
+        0.0,
+        0.0,
+        1.899999976158142
+      ],
+      "to_forward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "duration_s": 5.0,
+  "fps": 24,
+  "frame_count": 120,
+  "framing": {
+    "actor": {
+      "first_outside_frame": null,
+      "in_frame_count": 120,
+      "max_height_px": 398.6474304199219,
+      "min_height_px": 234.3855743408203
+    }
+  },
+  "placement": {
+    "door_clearance_checked": true,
+    "overlap": false,
+    "support": "checked"
+  },
+  "warnings": []
+}

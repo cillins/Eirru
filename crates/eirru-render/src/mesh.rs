@@ -1,0 +1,252 @@
+//! Shared primitive meshes and transforms for articulated geometry.
+use bytemuck::{Pod, Zeroable};
+use glam::{Quat, Vec3, vec3};
+use std::f32::consts::{FRAC_PI_2, TAU};
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+pub(crate) struct Vertex {
+    pub position: [f32; 3],
+    normal: [f32; 3],
+    albedo: f32,
+}
+
+impl Vertex {
+    pub const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
+        array_stride: size_of::<Self>() as u64,
+        step_mode: wgpu::VertexStepMode::Vertex,
+        attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32],
+    };
+}
+
+#[derive(Default)]
+pub(crate) struct Mesh {
+    pub vertices: Vec<Vertex>,
+    pub indices: Vec<u32>,
+}
+
+impl Mesh {
+    pub(super) fn vertex(&mut self, position: Vec3, normal: Vec3, albedo: f32) {
+        self.vertices.push(Vertex {
+            position: position.to_array(),
+            normal: normal.to_array(),
+            albedo,
+        });
+    }
+
+    /// Rigid transform of the most recently built limb, including its normals.
+    pub(super) fn transform_since(
+        &mut self,
+        first: usize,
+        pivot: Vec3,
+        rotation: Quat,
+        shift: Vec3,
+    ) {
+        if rotation == Quat::IDENTITY && shift == Vec3::ZERO {
+            return;
+        }
+        for v in &mut self.vertices[first..] {
+            v.position = (pivot + rotation * (Vec3::from(v.position) - pivot) + shift).to_array();
+            v.normal = (rotation * Vec3::from(v.normal)).to_array();
+        }
+    }
+
+    pub fn cube() -> Self {
+        let mut mesh = Mesh::default();
+        for n in [Vec3::X, -Vec3::X, Vec3::Y, -Vec3::Y, Vec3::Z, -Vec3::Z] {
+            let u = if n.y.abs() > 0.5 { Vec3::X } else { Vec3::Y };
+            let v = n.cross(u);
+            let i = mesh.vertices.len() as u32;
+            for offset in [-u - v, u - v, u + v, -u + v] {
+                mesh.vertex((n + offset) * 0.5, n, 0.62);
+            }
+            mesh.indices.extend([i, i + 1, i + 2, i, i + 2, i + 3]);
+        }
+        mesh
+    }
+
+    pub fn gray_cube(tone: f32) -> Self {
+        let mut mesh = Self::cube();
+        for v in &mut mesh.vertices {
+            v.albedo = tone;
+        }
+        mesh
+    }
+
+    pub fn prop(profile: Option<eirru_core::Profile>, tone: f32) -> Self {
+        use eirru_core::Profile;
+        let Some(profile) = profile else {
+            return Self::gray_cube(tone);
+        };
+        let mut mesh = Self::default();
+        if profile == Profile::Leaf {
+            mesh.loft(
+                Vec3::ZERO,
+                Quat::IDENTITY,
+                &[
+                    [-0.50, 0., 0., -0.49],
+                    [-0.40, 0.085, 0.036, -0.46],
+                    [-0.21, 0.34, 0.064, -0.38],
+                    [0.02, 0.50, 0.078, -0.24],
+                    [0.23, 0.435, 0.061, -0.026],
+                    [0.39, 0.25, 0.048, 0.196],
+                    [0.5, 0., 0., 0.49],
+                ],
+                tone,
+            );
+        } else {
+            let a = if profile == Profile::NarrowBase {
+                0.37
+            } else {
+                0.50
+            };
+            let b = if profile == Profile::NarrowTop {
+                0.32
+            } else {
+                0.50
+            };
+            mesh.loft(
+                Vec3::ZERO,
+                Quat::IDENTITY,
+                &[
+                    [-0.5, 0., 0., 0.],
+                    [-0.5, a - 0.015, a - 0.015, 0.],
+                    [-0.485, a, a, 0.],
+                    [0.485, b, b, 0.],
+                    [0.5, b - 0.015, b - 0.015, 0.],
+                    [0.5, 0., 0., 0.],
+                ],
+                tone,
+            );
+        }
+        mesh
+    }
+
+    // Join horizontal, elliptical sections. Rows are [y, x radius, z radius, z offset]
+    // ordered from bottom to top. End caps are single geometric poles.
+    pub(super) fn loft(&mut self, origin: Vec3, rotation: Quat, rows: &[[f32; 4]], albedo: f32) {
+        self.loft_with_sides::<32>(origin, rotation, rows, albedo);
+    }
+
+    pub(super) fn loft_with_sides<const SIDES: u32>(
+        &mut self,
+        origin: Vec3,
+        rotation: Quat,
+        rows: &[[f32; 4]],
+        albedo: f32,
+    ) {
+        let base = self.vertices.len() as u32;
+        for (row, &[_, rx, rz, _]) in rows.iter().enumerate() {
+            for col in 0..SIDES {
+                let (s, c) = (TAU * col as f32 / SIDES as f32).sin_cos();
+                let point = |i: usize| {
+                    let [y, x, z, offset] = rows[i];
+                    vec3(x * c, y, offset + z * s)
+                };
+                let p = point(row);
+                let n = if row == 0 {
+                    -Vec3::Y
+                } else if row == rows.len() - 1 {
+                    Vec3::Y
+                } else {
+                    let up = (p - point(row - 1)).normalize() + (point(row + 1) - p).normalize();
+                    let around = vec3(-rx * s, 0.0, rz * c);
+                    up.cross(around).normalize()
+                };
+                self.vertex(origin + rotation * p, rotation * n, albedo);
+                if row > 0 {
+                    let low = base + (row as u32 - 1) * SIDES;
+                    let a = low + col;
+                    let b = low + (col + 1) % SIDES;
+                    if row > 1 {
+                        self.indices.extend([a, a + SIDES, b]);
+                    }
+                    if row + 1 < rows.len() {
+                        self.indices.extend([b, a + SIDES, b + SIDES]);
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn oval(&mut self, center: Vec3, radii: Vec3, albedo: f32) {
+        self.oval_with_segments::<15, 32>(center, radii, albedo);
+    }
+
+    pub(super) fn oval_with_segments<const ROWS: usize, const SIDES: u32>(
+        &mut self,
+        center: Vec3,
+        radii: Vec3,
+        albedo: f32,
+    ) {
+        let rows: [[f32; 4]; ROWS] = std::array::from_fn(|i| {
+            let (y, r) = ((i as f32 / ((ROWS - 1) as f32 * 0.5) - 1.0) * FRAC_PI_2).sin_cos();
+            let r = if i == 0 || i == ROWS - 1 { 0.0 } else { r };
+            [radii.y * y, radii.x * r, radii.z * r, 0.0]
+        });
+        self.loft_with_sides::<SIDES>(center, Quat::IDENTITY, &rows, albedo);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn meshes_have_consistent_winding_and_unit_normals() {
+        for mesh in [Mesh::cube(), Mesh::mannequin(), Mesh::car(1.17)] {
+            for vertex in &mesh.vertices {
+                assert!(Vec3::from(vertex.position).is_finite());
+                assert!((Vec3::from(vertex.normal).length() - 1.0).abs() < 1e-4);
+            }
+            for tri in mesh.indices.as_chunks::<3>().0 {
+                let [a, b, c] = tri.map(|i| mesh.vertices[i as usize]);
+                let pos = |v: Vertex| Vec3::from(v.position);
+                let n = (pos(b) - pos(a)).cross(pos(c) - pos(a));
+                let normal = Vec3::from(a.normal) + Vec3::from(b.normal) + Vec3::from(c.normal);
+                assert!(
+                    n.dot(normal) > 0.0,
+                    "flipped or degenerate triangle {tri:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit_cube_has_full_edges_and_separate_face_normals() {
+        let mesh = Mesh::cube();
+        assert_eq!(mesh.vertices.len(), 24);
+        assert_eq!(mesh.indices.len(), 36);
+        for v in mesh.vertices {
+            assert_eq!(Vec3::from(v.position).abs(), Vec3::splat(0.5));
+        }
+    }
+}
+
+#[cfg(test)]
+mod reference_tests {
+    use super::*;
+    use eirru_core::Appearance;
+
+    #[test]
+    fn reference_primitives_have_outward_facing_surfaces() {
+        for mesh in [
+            Mesh::reference_car(0.185),
+            Mesh::director_figure(),
+            Mesh::action_figure(None, 1.8),
+            Mesh::reference_figure(None, 1.8, Appearance::Minimal, 0.037),
+            Mesh::reference_figure(None, 1.8, Appearance::Pose, 0.037),
+        ] {
+            for vertex in &mesh.vertices {
+                assert!((Vec3::from(vertex.normal).length() - 1.0).abs() < 1e-4);
+            }
+            for tri in mesh.indices.as_chunks::<3>().0 {
+                let [a, b, c] = tri.map(|i| mesh.vertices[i as usize]);
+                let p = |v: Vertex| Vec3::from(v.position);
+                let n = (p(b) - p(a)).cross(p(c) - p(a));
+                let smooth = Vec3::from(a.normal) + Vec3::from(b.normal) + Vec3::from(c.normal);
+                assert!(n.dot(smooth) > 0.0, "invalid winding at {tri:?}");
+            }
+        }
+    }
+}

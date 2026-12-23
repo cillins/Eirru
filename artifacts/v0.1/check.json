@@ -1,0 +1,1 @@
+{"ok":true,"op":"validate","result":{"object_count":5,"output":{"height":720,"pass":"clay","width":1280},"projections":[{"feet_px":[640.0,575.6450805664062],"head_px":[640.0,182.84925842285156],"height_px":392.79583740234375,"id":"actor","in_frame":true}],"revision":1,"scene_id":"doorway","schema":"director.scene/0.1","seed":42},"version":"0.1.0"}

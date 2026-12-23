@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "一位行人向右走上坡3.2米，转身后原路下坡。坡度18%，固定机位，8秒，极简剪影。\n"
+  },
+  "seed": 42,
+  "scene_id": "ramp",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": null,
+    "no_preview": false,
+    "video": true
+  }
+}

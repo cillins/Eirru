@@ -1,0 +1,141 @@
+{
+  "all_landmarks_in_frame": true,
+  "camera_subject": "walker",
+  "decoded_stream": {
+    "avg_frame_rate": "24/1",
+    "codec_name": "h264",
+    "duration": "8.000000",
+    "height": 720,
+    "nb_read_frames": "192",
+    "pix_fmt": "yuv420p",
+    "width": 1280
+  },
+  "delayed_clips": [],
+  "framing": {
+    "walker": {
+      "first_outside_frame": null,
+      "in_frame_count": 192,
+      "max_height_px": 532.94189453125,
+      "min_height_px": 507.08441162109375
+    }
+  },
+  "grounding": {
+    "walker": {
+      "double_support_frames": 30,
+      "locked_samples": 169,
+      "max_landmark_penetration_mm": 0.00011920928955078125,
+      "max_leg_length_error_mm": 0.0002086162567138672,
+      "max_locked_drift_mm": 0.00047689536586403847,
+      "max_support_error_mm": 0.000059604644775390625,
+      "supported_frames": 192
+    }
+  },
+  "landmarks": "Head and feet projections; occlusion warnings use rays to the tracked subject and box or car bounds.",
+  "timeline": {
+    "camera_mode": "follow",
+    "clips": [
+      {
+        "action": "idle",
+        "clearance_s": null,
+        "end_s": 0.25,
+        "from": [
+          -4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ],
+        "id": "ready",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 0.0,
+        "start_s": 0.0,
+        "target": "walker",
+        "to": [
+          -4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ]
+      },
+      {
+        "action": "walk",
+        "clearance_s": null,
+        "end_s": 7.7,
+        "from": [
+          -4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          -4.371138828673793e-8
+        ],
+        "id": "over-hill",
+        "length_m": 9.730705261230469,
+        "peak_speed_m_s": 1.370521903038025,
+        "ramp_s": 0.35,
+        "requested_start_s": 0.25,
+        "start_s": 0.25,
+        "target": "walker",
+        "to": [
+          4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "action": "stop",
+        "clearance_s": null,
+        "end_s": 8.0,
+        "from": [
+          4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "from_forward": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "id": "rest",
+        "length_m": 0.0,
+        "peak_speed_m_s": 0.0,
+        "ramp_s": 0.0,
+        "requested_start_s": 7.7,
+        "start_s": 7.7,
+        "target": "walker",
+        "to": [
+          4.800000190734863,
+          0.0,
+          0.0
+        ],
+        "to_forward": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "duration_s": 8.0,
+    "fps": 24,
+    "frame_count": 192,
+    "preview_frame": 54
+  },
+  "video_verified": true,
+  "warnings": []
+}

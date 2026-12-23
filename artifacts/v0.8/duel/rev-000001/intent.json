@@ -1,0 +1,114 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "duel",
+  "revision": 1,
+  "seed": 42,
+  "world": {
+    "template": "street",
+    "door_width_m": 2.06,
+    "door_height_m": 2.55,
+    "road_width_m": 6.0,
+    "bar": true
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "exit",
+        "side": "center",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          -0.36,
+          0.0
+        ]
+      },
+      "facing": "back"
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "place": {
+        "anchor": "exit",
+        "side": "center",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          1.17,
+          -3.11
+        ]
+      },
+      "size_m": [
+        0.6380001,
+        1.74,
+        0.3866667
+      ],
+      "facing": "left"
+    },
+    {
+      "id": "car",
+      "kind": "car",
+      "place": {
+        "anchor": "road",
+        "side": "center",
+        "space": "world",
+        "gap_m": null,
+        "offset_m": [
+          -12.0,
+          0.0
+        ]
+      },
+      "facing": "right"
+    }
+  ],
+  "shot": {
+    "view": "behind",
+    "movement": "follow",
+    "fov_y_deg": null,
+    "height_m": null,
+    "distance_m": null,
+    "orbit_deg": null,
+    "dolly_m": null,
+    "camera": {
+      "eye": [
+        0.28997606,
+        1.55,
+        6.798962
+      ],
+      "target": [
+        0.2,
+        1.0,
+        2.9
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov_y_deg": 42.0,
+      "near": 0.05,
+      "far": 160.0
+    }
+  },
+  "sequence": {
+    "story": "crossing",
+    "subject": "actor",
+    "opponent": "actor_2",
+    "duration_s": 8.0,
+    "fps": 24,
+    "right_to_left": false,
+    "distance_m": 4.0,
+    "axis": "horizontal",
+    "stop_s": 0.0
+  },
+  "resolution": [
+    1280,
+    720
+  ],
+  "focus": "actor",
+  "counters": {
+    "actor": 2,
+    "car": 1
+  }
+}

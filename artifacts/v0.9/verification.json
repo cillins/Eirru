@@ -1,0 +1,28 @@
+{
+  "eirru": "Eirru 0.9.0",
+  "story": "qiao",
+  "versions": [
+    1,
+    2
+  ],
+  "verified_frames": 1080,
+  "continuous_cuts": 10,
+  "parts": [
+    156,
+    84
+  ],
+  "motion_tracks_per_boat": 1,
+  "boat_prompt_segments_per_shot_06": 1,
+  "same_trajectories": true,
+  "standalone_replay_matches_original": true,
+  "source_checked_out": true,
+  "replayed_shots_per_version": 11,
+  "movie_sha256": [
+    "38136eeaca0602c4637d48c940f8ec3399d6f290007077a979e95c9f499c5d22",
+    "998ba86b452d95ce9b044db2e8b9aff239e85fb2df6491474ee729a69aef0a1a"
+  ],
+  "mp4_sha256": [
+    "e5f14c156cfdb195f4312411d1656d14afc71be2f441d7032c758c3200b8daaa",
+    "19dc70955d5dc49f39050507a2eb69d1517dddd025bdc36e1e757d8b7eea48e5"
+  ]
+}

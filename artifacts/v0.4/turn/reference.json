@@ -1,0 +1,50 @@
+{
+  "appearance": null,
+  "comparison": "comparison.png",
+  "duration_s": null,
+  "fps": null,
+  "frame_count": null,
+  "guidance": "请参考构图、机位、运镜、动作节奏、脚底接触和前后遮挡。人物身份、服装、材质、配色与光照请按创作要求重新设计。",
+  "height": 720,
+  "outputs": [
+    {
+      "appearance": "pose",
+      "label": "骨架",
+      "manifest": "pose/manifest.json",
+      "preview": "pose/preview.png",
+      "video": null
+    },
+    {
+      "appearance": "minimal",
+      "label": "极简剪影",
+      "manifest": "minimal/manifest.json",
+      "preview": "minimal/preview.png",
+      "video": null
+    },
+    {
+      "appearance": "structure",
+      "label": "简化体块",
+      "manifest": "structure/manifest.json",
+      "preview": "structure/preview.png",
+      "video": null
+    },
+    {
+      "appearance": "clay",
+      "label": "白模",
+      "manifest": "clay/manifest.json",
+      "preview": "clay/preview.png",
+      "video": null
+    }
+  ],
+  "portable": false,
+  "preview_frame": null,
+  "revision": 1,
+  "scene_id": "motion-study",
+  "schema": "eirru.reference/0.4",
+  "source_crc32": "2ae2789b",
+  "time_s": 3.136,
+  "version": "0.4.0",
+  "video": false,
+  "viewer": "compare.html",
+  "width": 1280
+}

@@ -1,0 +1,31 @@
+[package]
+name = "eirru-cli"
+description = "Headless Eirru clay scene and animation export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "eirru"
+
+[[bin]]
+name = "eirru"
+path = "src/main.rs"
+
+[[bin]]
+name = "director"
+path = "src/director.rs"
+
+[dependencies]
+eirru-core.workspace = true
+eirru-direct.workspace = true
+eirru-render.workspace = true
+base64.workspace = true
+clap.workspace = true
+glam.workspace = true
+crc32fast.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+png.workspace = true

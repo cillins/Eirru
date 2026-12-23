@@ -1,0 +1,21 @@
+{
+  "op": "edit",
+  "source": {
+    "text": "把椅子挪到右边，其他保持不变"
+  },
+  "seed": 0,
+  "scene_id": "",
+  "guard": {
+    "base_revision": 1,
+    "locked": [
+      "camera",
+      "door",
+      "actor.position"
+    ]
+  },
+  "options": {
+    "request_id": "switch",
+    "no_preview": false,
+    "video": false
+  }
+}

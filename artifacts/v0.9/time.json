@@ -1,0 +1,31 @@
+{
+  "build_props_s": 0.005252,
+  "setup_s": 0.03896,
+  "shots_s": [
+    1.0262,
+    0.99046,
+    0.96931,
+    1.53306,
+    1.23732,
+    0.76187,
+    0.96377,
+    1.46078,
+    1.3172,
+    0.92791,
+    1.06055
+  ],
+  "render_export_s": 12.24879,
+  "concat_s": 0.08815,
+  "until_mp4_s": 12.3759,
+  "verify_s": 1.34487,
+  "total_s": 13.72077,
+  "fixed_objects": 2727,
+  "stream": {
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "duration": "45.000000",
+    "nb_read_frames": "1080"
+  }
+}

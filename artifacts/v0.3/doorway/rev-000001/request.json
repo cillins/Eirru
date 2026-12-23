@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "在门左边放一把椅子，让人物面向它"
+  },
+  "seed": 42,
+  "scene_id": "doorway",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": "open",
+    "no_preview": false,
+    "video": false
+  }
+}

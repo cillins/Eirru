@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/eirru-core", "crates/eirru-direct", "crates/eirru-render", "crates/eirru-cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.9.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+eirru-core = { path = "crates/eirru-core" }
+eirru-direct = { path = "crates/eirru-direct" }
+eirru-render = { path = "crates/eirru-render" }
+base64 = "0.22"
+bytemuck = { version = "1", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"] }
+crc32fast = "1"
+glam = "0.34"
+png = "0.18"
+pollster = "0.4"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
+tempfile = "3"
+thiserror = "2"
+wgpu = { version = "31", default-features = false, features = ["std", "metal", "vulkan", "dx12", "gles", "wgsl"] }
+
+[profile.release]
+strip = "debuginfo"
+lto = "thin"

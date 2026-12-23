@@ -1,0 +1,25 @@
+{
+  "schema": "director.animation/0.2",
+  "id": "motion-study",
+  "revision": 1,
+  "seed": 42,
+  "objects": [
+    {"id":"walker","kind":"mannequin","feet":[-1.65,0,0],"height":1.8,"forward":[1,0,0]},
+    {"id":"stage","kind":"box","center":[0,-0.1,0],"size":[12,0.2,12],"tone":0.44}
+  ],
+  "camera": {
+    "eye":[-3.35,1.27,3.21],"target":[-1.65,0.93,0],"up":[0,1,0],
+    "fov_y_deg":42,"near":0.05,"far":100
+  },
+  "output": {"width":1280,"height":720,"pass":"clay"},
+  "timeline": {
+    "fps": 24, "duration_s": 5, "preview_s": 1.125,
+    "camera": {"mode":"orbit","subject":"walker","degrees":65},
+    "clips": [
+      {"id":"stride","target":"walker","action":"walk","start_s":0,"end_s":2.5,"to":[1.65,0,0]},
+      {"id":"rest","target":"walker","action":"stop","start_s":2.5,"end_s":2.85},
+      {"id":"face_camera","target":"walker","action":"turn","start_s":2.85,"end_s":3.55,"forward":[0,0,1]},
+      {"id":"breathe","target":"walker","action":"idle","start_s":3.55,"end_s":5}
+    ]
+  }
+}

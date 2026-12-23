@@ -1,0 +1,149 @@
+{
+  "appearance": null,
+  "cast_linear_rgb": [
+    [
+      0.8500000238418579,
+      0.10499999672174454,
+      0.04800000041723251
+    ],
+    [
+      0.4300000071525574,
+      0.11500000208616257,
+      0.5400000214576721
+    ]
+  ],
+  "comparison": "comparison.png",
+  "duel": {
+    "actors": [
+      "actor",
+      "actor_2"
+    ],
+    "beats": [
+      {
+        "at_s": 2.4166666666666665,
+        "attacker": "actor_2",
+        "hand": "left",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 2.7916666666666665,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 3.2916666666666665,
+        "attacker": "actor_2",
+        "hand": "right",
+        "response": "duck",
+        "target": "high"
+      },
+      {
+        "at_s": 4.333333333333333,
+        "attacker": "actor",
+        "hand": "left",
+        "response": "block",
+        "target": "body"
+      },
+      {
+        "at_s": 5.041666666666667,
+        "attacker": "actor_2",
+        "hand": "left",
+        "response": "block",
+        "target": "high"
+      },
+      {
+        "at_s": 5.666666666666667,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "duck",
+        "target": "high"
+      },
+      {
+        "at_s": 6.458333333333333,
+        "attacker": "actor_2",
+        "hand": "right",
+        "response": "block",
+        "target": "body"
+      },
+      {
+        "at_s": 7.125,
+        "attacker": "actor",
+        "hand": "right",
+        "response": "block",
+        "target": "high"
+      }
+    ],
+    "end_s": 8.0,
+    "start_s": 1.38
+  },
+  "duration_s": 8.0,
+  "fps": 24,
+  "frame_count": 192,
+  "guidance": "六档共享构图、机位、运镜、走位和时序。导演白模只标示走位，动作白模区分人物并保留关节、接触和闪避。白模配色仅用于区分角色。",
+  "height": 720,
+  "outputs": [
+    {
+      "appearance": "pose",
+      "label": "骨架",
+      "manifest": "pose/manifest.json",
+      "poses": "pose/poses.jsonl",
+      "preview": "pose/preview.png",
+      "video": "pose/reference.mp4"
+    },
+    {
+      "appearance": "minimal",
+      "label": "极简剪影",
+      "manifest": "minimal/manifest.json",
+      "poses": "minimal/poses.jsonl",
+      "preview": "minimal/preview.png",
+      "video": "minimal/reference.mp4"
+    },
+    {
+      "appearance": "structure",
+      "label": "简化体块",
+      "manifest": "structure/manifest.json",
+      "poses": "structure/poses.jsonl",
+      "preview": "structure/preview.png",
+      "video": "structure/reference.mp4"
+    },
+    {
+      "appearance": "clay",
+      "label": "白模",
+      "manifest": "clay/manifest.json",
+      "poses": "clay/poses.jsonl",
+      "preview": "clay/preview.png",
+      "video": "clay/reference.mp4"
+    },
+    {
+      "appearance": "director",
+      "label": "导演白模",
+      "manifest": "director/manifest.json",
+      "poses": "director/poses.jsonl",
+      "preview": "director/preview.png",
+      "video": "director/reference.mp4"
+    },
+    {
+      "appearance": "action",
+      "label": "动作白模",
+      "manifest": "action/manifest.json",
+      "poses": "action/poses.jsonl",
+      "preview": "action/preview.png",
+      "video": "action/reference.mp4"
+    }
+  ],
+  "portable": true,
+  "preview_frame": 67,
+  "revision": 1,
+  "scene_id": "duel",
+  "schema": "eirru.reference/0.4",
+  "source_crc32": "d216ecdb",
+  "time_s": 2.7916666666666665,
+  "version": "0.7.0",
+  "video": true,
+  "viewer": "compare.html",
+  "walk_model": "grounded-v2",
+  "width": 1280
+}

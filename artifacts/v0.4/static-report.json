@@ -1,0 +1,92 @@
+{
+  "adapter": {
+    "adapter": "Apple M6",
+    "backend": "Metal",
+    "device_type": "IntegratedGpu",
+    "driver": "",
+    "max_texture_dimension_2d": 32768,
+    "probe": {
+      "height": 2,
+      "row_pitch_bytes": 256,
+      "verified": true,
+      "width": 3
+    },
+    "software": false,
+    "texture_format": "Rgba8UnormSrgb"
+  },
+  "binary_bytes": 8635536,
+  "invalid_scenes_rejected": 5,
+  "ok": true,
+  "pixels": {
+    "changed_above_12": 49970,
+    "door_edges_x_after": [
+      504,
+      774
+    ],
+    "door_edges_x_before": [
+      504,
+      774
+    ],
+    "foreground_depth_test": true,
+    "head_shift_x": 112.0,
+    "multi_actor_staging": true,
+    "repeat_changed": 0,
+    "top_down_rgba8": true,
+    "width_641_mean_abs_error": 0.3113719353155973,
+    "width_641_row_pitch": 2816
+  },
+  "projection": {
+    "after": {
+      "feet_px": [
+        748.0618286132812,
+        575.6450805664062
+      ],
+      "head_px": [
+        750.9649658203125,
+        182.84925842285156
+      ],
+      "height_px": 392.79583740234375,
+      "id": "actor",
+      "in_frame": true
+    },
+    "before": {
+      "feet_px": [
+        640.0,
+        575.6450805664062
+      ],
+      "head_px": [
+        640.0,
+        182.84925842285156
+      ],
+      "height_px": 392.79583740234375,
+      "id": "actor",
+      "in_frame": true
+    },
+    "feet_delta_px": [
+      108.06182861328125,
+      0.0
+    ],
+    "head_delta_px": [
+      110.9649658203125,
+      0.0
+    ],
+    "translation_m": [
+      0.5,
+      0.0,
+      0.0
+    ]
+  },
+  "render_ms": {
+    "device_and_probe": 15.841,
+    "draw_and_readback": 6.054,
+    "png_and_write": 22.399,
+    "total": 44.608
+  },
+  "repeat_ms": {
+    "device_and_probe": 16.1,
+    "draw_and_readback": 6.236,
+    "png_and_write": 21.85,
+    "total": 44.398
+  },
+  "version": "0.4.0"
+}

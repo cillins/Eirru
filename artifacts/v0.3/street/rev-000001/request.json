@@ -1,0 +1,17 @@
+{
+  "op": "build",
+  "source": {
+    "text": "一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。摄影机从背后跟拍，八秒，一个连续镜头。"
+  },
+  "seed": 42,
+  "scene_id": "street",
+  "guard": {
+    "base_revision": null,
+    "locked": []
+  },
+  "options": {
+    "request_id": "street-open",
+    "no_preview": false,
+    "video": true
+  }
+}
