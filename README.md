@@ -1,8 +1,10 @@
 # Eirru
 
-Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用白模搭景、排走位、试机位，输出供视频模型参考的图片、短片和提示词。
+[![Eirru 1.0.0 正式版](https://img.shields.io/badge/release-v1.0.0-16835D?style=flat-square&logo=github)](https://github.com/cillins/Eirru/releases/tag/v1.0.0)
 
-**[1.0.0 正式版](https://github.com/cillins/Eirru/releases/tag/v1.0.0)** · Apple Silicon Mac [便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) / [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) · [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) · [更新记录](CHANGELOG.md)
+**下载 1.0.0** · Apple Silicon Mac [Agent 便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) / [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) · [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) · [安装与校验](#下载与本地运行) · [更新记录](CHANGELOG.md)
+
+Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用白模搭景、排走位、试机位，输出供视频模型参考的图片、短片和提示词。
 
 ## 复制一句话给你的 Agent
 
