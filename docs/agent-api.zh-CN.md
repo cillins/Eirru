@@ -1,4 +1,4 @@
-# Eirru 0.9 · Agent 建模 API
+# Eirru 1.0.0 · Agent 建模 API
 
 **用 Python 生成几何，用 CLI 校验、预览和导出。** 简单静帧直接编辑 JSON。一次提交整个场景，几千个部件也只需一次 `render`。已有明确坐标时跳过 `build`、MCP 和资产入库。
 
@@ -34,7 +34,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。程序版本 0.9 与文件协议分别编号。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。程序版本 1.0.0 沿用原有文件协议。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
 | `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。 |

@@ -46,6 +46,7 @@ if agent:
 else:
     files = ('.editorconfig', '.gitignore', 'README.md', 'AGENTS.md', 'Cargo.toml', 'Cargo.lock')
 items = {name: Path(name) for name in files}
+items['CHANGELOG.md'] = Path('CHANGELOG.md')
 items['LICENSE'] = Path('LICENSE')
 for name in ('SKILL.md', 'init.py', 'agents/openai.yaml'):
     source = skill / name

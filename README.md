@@ -2,12 +2,14 @@
 
 Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用白模搭景、排走位、试机位，输出供视频模型参考的图片、短片和提示词。
 
+**[1.0.0 正式版](https://github.com/cillins/Eirru/releases/tag/v1.0.0)** · Apple Silicon Mac [便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) / [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) · [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) · [更新记录](CHANGELOG.md)
+
 ## 复制一句话给你的 Agent
 
-用能运行本地命令的 Agent 打开 Eirru 目录，或把仓库链接和下面这句话一起发给它。
+把下面这句话发给能下载文件、运行本地命令的 Agent。已有 Eirru 目录时，直接在该目录里发给它。
 
 ```text
-请按 skills/SKILL.md 初始化 Eirru，把白模预览图和可编辑场景发给我。
+请按 https://github.com/cillins/Eirru/releases/tag/v1.0.0 的说明初始化 Eirru，把白模预览图和可编辑场景发给我。
 ```
 
 Agent 会搭建一个 4 秒的柱廊跟拍场景，校验全部 96 帧，返回中间帧预览图 `preview.png` 和可编辑场景 `shot.json`。
@@ -29,14 +31,19 @@ Agent 会搭建一个 4 秒的柱廊跟拍场景，校验全部 96 帧，返回�
 | 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [可选 MCP](docs/natural-language.zh-CN.md#本地-mcp) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
-## 本地运行
+## 下载与本地运行
 
-初始化脚本只用 Python 3.10 及以上版本的标准库。预编译包自带 CLI，源码版首次运行需要 [Rust 工具链](#从源码构建)。导出视频还需 FFmpeg 和 ffprobe。
+两个预编译包都适用于 **Apple Silicon Mac（arm64）**，内含 CLI。只想让 Agent 搭景，选便携包。要运行全部示例和验收脚本，选完整包。
 
-| 使用方式 | 运行位置 | 初始化命令 |
-| --- | --- | --- |
-| 源码仓库或完整发行包 | 项目根目录 | `python3 skills/init.py` |
-| Apple Silicon Mac 独立便携包 | 解压后的 `eirru-model/` | `python3 init.py` |
+| 1.0.0 下载 | 校验文件 | 解压后进入 | 初始化命令 |
+| --- | --- | --- | --- |
+| [Agent 便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip.sha256) | `eirru-model/` | `python3 init.py` |
+| [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip.sha256) | `Eirru/` | `python3 skills/init.py` |
+| [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) | [对应标签](https://github.com/cillins/Eirru/tree/v1.0.0) | `Eirru-1.0.0/` | `python3 skills/init.py` |
+
+Mac 预编译程序使用临时签名（ad hoc），未经 Apple 公证。将 ZIP 和对应的校验文件放在同一目录，运行 `shasum -a 256 -c Eirru-1.0.0-agent-macos-arm64.zip.sha256` 校验便携包，输出应以 `OK` 结尾。
+
+初始化需要 Python 3.10 或更高版本，只用标准库。源码版首次运行需要 [Rust 工具链](#从源码构建)。导出视频还需 FFmpeg 和 ffprobe。
 
 仓库的 [AGENTS.md](AGENTS.md) 指向 [skills/SKILL.md](skills/SKILL.md)。便携包里的 `SKILL.md` 与 `init.py` 在同一目录。初始化不会改动 Agent 的全局设置。
 
@@ -72,7 +79,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 | `dist/` | 本地交付包与样片。历史发行文件按版本存入 `dist/archive/` |
 | `target/` · `.tools/` | Cargo 构建目录和可选的本地工具链 |
 
-[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [当前版验收](docs/verification/v0.9.zh-CN.md)
+[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.0.0 验收](docs/verification/v1.0.0.zh-CN.md)
 
 ## 从源码构建
 
@@ -158,7 +165,7 @@ python3 scripts/verify-prompts.py
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
 
-V0.2 提供动画，V0.3 提供中文搭建和局部修改，V0.4 提供设计文档第 09 节的参考素材和外观控制。V0.5 加入脚底 IK，V0.6 加入导演白模，V0.7 加入动作白模与双人交锋，V0.8 加入导演白模优先的提示词生成和离线编辑，V0.9 加入程序化资产和剧本归档。保留旧 JSON 输入协议，V0.3 新增 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+1.0.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 
