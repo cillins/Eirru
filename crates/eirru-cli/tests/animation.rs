@@ -137,3 +137,42 @@ fn retime_writes_a_new_valid_input_without_touching_the_original() {
     assert_eq!(fs::read(&updated).unwrap(), prior);
     assert_eq!(fs::read(&original).unwrap(), fs::read(CROSSING).unwrap());
 }
+
+#[test]
+fn keyframed_camera_and_visibility_reach_cli_schedule_projection_and_prompt() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("rig.json");
+    let shot = path.to_str().unwrap();
+    let mut doc: Value = serde_json::from_slice(&fs::read(CROSSING).unwrap()).unwrap();
+    doc["schema"] = json!("director.animation/0.3");
+    doc["timeline"] = json!({"fps":24, "duration_s":2,
+        "transforms":[{"target":"sedan","keys":[
+            {"time_s":0,"visible":false},{"time_s":1,"at":[0,0,-3],"rotation_deg":[0,0,30]}
+        ]}],
+        "camera":{"mode":"keyframes","keys":[
+            {"time_s":0,"eye":[-9,3,5],"target":[0,1,-3]},
+            {"time_s":1,"eye":[9,3,5],"target":[0,1,-3],"cut":true}
+        ]}
+    });
+    fs::write(shot, serde_json::to_vec(&doc).unwrap()).unwrap();
+    let before = cli(&["validate", shot, "--frame", "23"], 0);
+    assert_eq!(before["timeline"]["transform_targets"], json!(["sedan"]));
+    assert_eq!(before["timeline"]["camera_key_count"], 2);
+    assert_eq!(before["timeline"]["cuts_s"], json!([1.0]));
+    assert_eq!(
+        before["sample"]["motions"][0]["transform"]["visible"],
+        false
+    );
+    assert!(before["sample"]["motions"][0]["screen_center_px"].is_null());
+    let after = cli(&["validate", shot, "--time", "1"], 0);
+    let car = &after["sample"]["motions"][0];
+    assert_eq!(car["action"], "transform");
+    assert_eq!(car["transform"]["visible"], true);
+    assert!(car["screen_center_px"].is_array());
+    assert_eq!(after["sample"]["camera"]["eye"][0], 9.0);
+    let prompt = cli(&["prompt", shot], 0);
+    for key in ["text", "short_text"] {
+        let message = prompt[key].as_str().unwrap();
+        assert!(message.contains("2 个镜头") && !message.contains("一镜到底"));
+    }
+}

@@ -166,7 +166,15 @@ impl Prompt {
         let direction = composition::guidance(scene, appearance, &roles, a);
         let segments = a.map(|a| events::describe(a, &roles)).unwrap_or_default();
         let intro = if let Some(anim) = a {
-            format!("{} 秒，一镜到底。{camera}。", number(anim.duration_s()))
+            let views = anim.camera_cuts().count() + 1;
+            if views > 1 {
+                format!(
+                    "{} 秒，{views} 个镜头。{camera}。",
+                    number(anim.duration_s())
+                )
+            } else {
+                format!("{} 秒，一镜到底。{camera}。", number(anim.duration_s()))
+            }
         } else {
             format!("以参考图为构图依据，{camera}。")
         };

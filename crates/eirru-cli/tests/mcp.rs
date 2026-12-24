@@ -16,6 +16,21 @@ fn discover_solve_and_inspect_without_publishing() {
     assert!(offered.iter().all(|t| t["inputSchema"]["type"] == "object"));
     let caps = c.call("capabilities", json!({}));
     assert_eq!(caps["assets"].as_array().unwrap().len(), 12);
+    assert_eq!(caps["keyframes"]["schema"], "director.animation/0.3");
+    assert_eq!(caps["keyframes"]["camera"]["mode"], "keyframes");
+    assert_eq!(caps["autorig"]["field"], "timeline.rigs");
+    assert_eq!(caps["autorig"]["rider_bones"], 15);
+    assert!(
+        caps["autorig"]["drive_fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|field| field == "bank_deg")
+    );
+    assert_eq!(
+        caps["autorig"]["vehicle_kinds"],
+        json!(["motorcycle", "car"])
+    );
     let table = c.call("asset_search", json!({"query":"桌"}));
     assert_eq!(table["assets"][0]["kind"], "table");
     let solved = c.call("layout_solve", json!({"text":CREATE}));

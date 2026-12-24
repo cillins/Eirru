@@ -1,4 +1,4 @@
-# Eirru 1.0.0 · Agent 建模 API
+# Eirru · Agent 建模 API
 
 **用 Python 生成几何，用 CLI 校验、预览和导出。** 简单静帧直接编辑 JSON。一次提交整个场景，几千个部件也只需一次 `render`。已有明确坐标时跳过 `build`、MCP 和资产入库。
 
@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
 | 造重复结构、控制人物和镜头 | [柱廊生成器](../examples/agent/colonnade.py) → `validate --all-frames` → `animate` | 动画 JSON、逐帧轨迹、参考片 |
+| 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画，需新版源码 |
+| 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物，需新版源码 |
 | 根据文字或物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent` 或 MCP `layout_solve` | 布局、约束检查、项目版本 |
 
 ## 初始化环境
@@ -37,7 +39,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 | `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。程序版本 1.0.0 沿用原有文件协议。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
-| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。 |
+| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。新版源码也支持 `rotation_deg`、`tint`。 |
 | `kind="mannequin"` | 必填 `feet`、`height`、`forward`。分别为双脚中点、正身高、朝向向量。 |
 | `kind="car"` | 必填 `ground`、`size`、`forward`。分别为车底中心的地面投影、[宽,高,长]、车头朝向。人物和车辆的朝向都须有非零水平分量。 |
 | `instances` | 可选数组，放置程序化组合体。每项含 `id`、`asset`、`at`，可选 `yaw_deg`、正数 `scale` 和 `label`。 |
@@ -64,6 +66,7 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 | --- | --- |
 | `@eirru.asset(id, label=..., version=1, tags=())` | 装饰 `def portal(b, *, span=4.6): ...`。调用 `portal()` 获取含参数和几何的 `eirru.asset/1` 字典。参数支持数值、字符串和布尔值。 |
 | `b.box(center, size, id=..., yaw_deg=0, profile=..., tone=...)` | 加入局部部件。`id` 可自动生成，省略不用的参数。`b.extend(boxes)` 可复用局部盒体。 |
+| `b.rod(start, end, diameter, id=..., tone=..., tint=...)` | 新版源码。连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
 | `b.anchor(name, position, yaw_deg=0)` | 定义局部锚点及朝向。 |
 | `eirru.instance(asset, id, at=(0,0,0), yaw_deg=0, scale=1, label=None, anchor=None)` | 返回放入 `instances` 的独立快照。指定 `anchor` 会让该点落在 `at`。生成后的 JSON 中 `at` 是反算出的实例原点。 |
 | `eirru.write(path, document)`、`eirru.read_asset(path)` | 写入新 JSON 文件，或读取局部资产。读取后仍用 CLI 做完整校验。 |
@@ -72,10 +75,10 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 
 ## 动画与导出
 
-`timeline` 用 `fps`、`duration_s`、`clips`，可加 `camera`、`preview_s`。`clips` 中每项要有唯一 `id`、`target`、`action`、`start_s`、`end_s`。同一目标的片段可首尾相接，不能重叠。时间单位为秒。
+`timeline` 必填 `fps`、`duration_s`，可加 `clips`、`camera`、`preview_s`。有动作、物体关键帧或移动摄影机时才可导出动画。`clips` 中每项要有唯一 `id`、`target`、`action`、`start_s`、`end_s`。同一目标的片段可首尾相接，不能重叠。时间单位为秒。
 
 - 人偶用 `walk`、`shuffle` 加绝对终点 `to`，`turn` 加新 `forward`，`stop` 或 `idle` 原地停留。
-- 盒子、车、组合实例用 `move` 加绝对终点 `to`。车沿车头方向水平行驶。组合实例取根 ID，整组平移到新原点，旋转和缩放在放置时确定。
+- 盒子、车、组合实例用 `move` 加绝对终点 `to`。车沿车头方向水平行驶。组合实例取根 ID，整组平移到新原点。要在同一段中改变朝向、高度或缩放，可用下方的 `transforms`。
 - 顶层 `camera` 决定初始构图。`timeline.camera` 可省略或选 `{"mode":"fixed"}`、`{"mode":"follow","subject":"actor","lag_s":0.1}`、`{"mode":"dolly","distance_m":1}`、`{"mode":"orbit","degrees":45}`。纯推拉或环绕可用空 `clips`。
 - `--frame` 从 0 开始，与 `--time` 互斥。示例为 4 秒 × 24 fps，编码帧为 0 至 95。用 `--time 4` 单独检查精确终点。
 
@@ -85,6 +88,94 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 ```
 
 `result.directory` 下的 `reference.mp4` 是原速片，`prompt-short.txt` 是配套提示词，`trajectory.jsonl` 记录逐帧轨迹。MP4 需要偶数宽高、支持 libx264 的 FFmpeg 和 ffprobe。只需帧序列可加 `--frames-only`。只检查构图时用 `render` 即可。
+
+## 关键帧与切镜
+
+**当前源码新增，已发布的 1.0.0 安装包不包含此功能。** 从源码构建 CLI，使用同一份源码里的 Python 模块。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。先跑 3 秒的活动桥面、栏杆和飞车示例，沿用上面的 `BIN` 和 `RUN`。
+
+```sh
+PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
+"$BIN" --json validate "$RUN/lift.json" --all-frames --frame 27 > "$RUN/lift-check.json"
+"$BIN" --json animate "$RUN/lift.json" --appearance clay --out "$RUN/lift"
+```
+
+预期 `result.timeline.frame_count=72`，`cuts_s=[1.125]`。第 27 帧切到第二个机位。原始场景和完整生成器见 [keyframes.py](../examples/agent/keyframes.py)。
+
+下面以两个盒体示意如何在 `director.animation/0.3` 中给桥面和栏杆写轨道。假设顶层已定义相机、输出与其他场景字段。桥面从原点沿 −Z 伸出，栏杆底座在桥面的局部坐标中。
+
+```python
+from eirru import camera_key, key, track
+
+scene["objects"] = [
+    {"kind": "box", "id": "deck", "center": [0, -0.1, -3], "size": [5, 0.2, 6]},
+    {"kind": "box", "id": "bar", "center": [-1, 0.45, -5], "size": [2, 0.1, 0.1]},
+]
+scene["timeline"] = {
+    "fps": 24, "duration_s": 3,
+    "transforms": [
+        track("deck", [key(0), key(2, rotation_deg=[22, 0, 0])], pivot=[0, 0, 0]),
+        track("bar", [key(0, interpolation="smooth"), key(1, rotation_deg=[0, 0, 90])],
+              parent="deck", pivot=[-2, 0.45, -5]),
+    ],
+    "camera": {"mode": "keyframes", "keys": [
+        camera_key(0, [9, 4, 1], [0, 0, -4]),
+        camera_key(1, [7, 2, -3], [0, 0.6, -5]),
+        camera_key(1.125, [-5, 2.3, -11], [0, 1, -5], cut=True, fov_y_deg=38),
+    ]},
+}
+```
+
+- **对象与层级**　`track(target, keys, parent=..., pivot=...)` 生成 `timeline.transforms` 的一项。目标可用盒子、车或整个实例的 ID。一个目标只写一条轨道，不能同时绑定 `clips`。父级可以是其他轨道或已绑定的骨骼实例，顺序不限，不能成环。`track("child", parent="root")` 会补一帧静止的局部姿态。需要独立动作的部件拆成不同实例。内置人偶继续用动作片段和脚底 IK。
+- **转轴与坐标**　`pivot` 指定初始转轴所在的点，默认取 `center`、`ground` 或实例 `at`。`key(time_s, at=..., rotation_deg=..., scale=1, visible=True)` 的 `at` 指定该点的新位置。根轨道在世界空间，子轨道在父级转轴为原点的局部空间，继承父级旋转、缩放和显隐。每一帧关键姿态独立，省略 `at` 回到初始转轴位置，省略角度回到零增量，缩放为正数且各轴相同。
+- **角度与形体**　`rotation_deg=[俯仰X, 偏航Y, 滚转Z]` 遵循右手系，按 Z、X、Y 的顺序作用。角度逐分量插值，0 到 720 会转两圈。轨道变换作用于原有形体。静态 `box` 和 `b.box` 也可指定 `rotation_deg`，再叠加 `yaw_deg`。`profile="sphere"` 以三轴尺寸为直径创建球或椭球。`tint=[r,g,b]` 为 0 到 1 的线性乘色，在 `clay`、`director`、`action` 中生效。
+- **时钟与切镜**　每条轨道至少一个关键帧，时间严格递增，可从 0 到 `duration_s`，首尾之外保持最近姿态。左侧关键帧的 `interpolation` 控制下一段，支持 `linear`、`smooth`、`step`。显隐到点切换。摄影机用 `camera_key(time_s, eye, target, up=..., fov_y_deg=..., cut=True)`，缺省的上向量和视场角取顶层相机。新机位设置 `cut=True` 时，前一个机位一直保持到切点，视线不会扫过两个机位之间的空间。剪辑点、闪光等短事件推荐按零基帧号除以帧率生成。
+- **检查**　`result.timeline` 给出 `transform_targets`，关键帧摄影机另有 `camera_key_count` 和 `cuts_s`。读取 `sample.motions[]` 或 `trajectory.jsonl` 中的 `position`（对象原点）和 `transform`（世界转轴、相对初始姿态的四元数 `rotation_xyzw`、缩放倍数和可见性）。隐藏时 `screen_center_px` 为 `null`。轨迹密集时用 `eirru.write(path, scene, compact=True)` 减小文件。
+
+## 车辆与骑手自动骨骼
+
+先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。使用配套的 `sdk/python/eirru.py` 和 `eirru_rig.py`。已发布的 1.0.0 尚未包含这项能力。可以先跑 [6 秒双车示例](../examples/agent/autorig.py)，每辆车只写 7 个路径点。
+
+```sh
+PYTHONPATH=sdk/python python3 -B examples/agent/autorig.py "$RUN/bend.json"
+"$BIN" --json validate "$RUN/bend.json" --frame 56 --all-frames > "$RUN/bend-check.json"
+"$BIN" --json animate "$RUN/bend.json" --appearance clay --out "$RUN/bend"
+```
+
+在已有的 `director.animation/0.3` 场景中调用一次 `autorig`，它会写入 `instances` 和 `timeline.rigs`，同时返回各部件的实例 ID。下例需要至少 3 秒的时间线。
+
+```python
+import eirru as e
+
+ids = e.autorig(
+    scene, "bike", kind="motorcycle",
+    path=[e.drive_key(0, [0, 0, 0]),
+          e.drive_key(1.5, [-1.2, 0, -12]),
+          e.drive_key(3, [0, 0, -24])],
+    controls=[e.rider_key(0), e.rider_key(1, look_deg=-55),
+              e.rider_key(2, tuck=0.6), e.rider_key(3)],
+)
+# 如已有名为 bag 的实例，可把它固定到后座。
+# scene["timeline"].setdefault("transforms", []).append(
+#     e.track("bag", [e.key(0, at=[0, 1.05, 0.78])], parent=ids["body"]))
+```
+
+| 要做的事 | 传入的参数 |
+| --- | --- |
+| 换成汽车或只要车 | `kind="car"` 或 `kind="motorcycle"`。默认有一个身高 1.8 米的乘员。用 `height_m=None` 去掉乘员，并省略 `controls`。 |
+| 安排行驶 | `drive_key(time_s, at)` 以米指定两轴之间的路面参考点。车头朝局部 −Z，右侧为 +X，上方为 +Y。通常自动推断朝向和坡度。倒车、漂移或跨坡可逐点指定 `yaw_deg`、`pitch_deg`。每个可选角度须全程提供或全程省略。 |
+| 保留指定侧倾 | 先看 `capabilities` 的 `result.autorig.drive_fields` 是否包含 `bank_deg`。例如 `drive_key(0, [0, 0, 0], bank_deg=-12)` 让车身向右倾 12°。绕本地 +Z 旋转，正值朝左。角度须在 −90° 和 90° 之间，不含端点，每个路径点都要给出。整条路径省略此字段时按转弯自动侧倾。转向、悬挂和四肢仍由引擎求解。 |
+| 飞跃和慢动作 | 自行给出轨迹高度。离地段的每个点加 `airborne=True`，到着地点改回默认值。升格可给每个点加递增的 `motion_s` 表示实际运动时间，例如播放 1 秒对应运动 0.2 秒。切镜和人物提示仍用播放时间 `time_s`。 |
+| 回头、趴低、躲闪 | `rider_key(time_s, look_deg=0, tuck=0, duck=0)` 为完整姿态提示，默认平滑插值。视线左右各 180°，正值向左。骑手俯身用 0 到 1，侧避用 −1 到 1，正值向右。首个动作前先放一个中性提示。 |
+| 单手离把再握回 | 在某个提示中加 `right_hand=e.hand_goal([0.42, 1.24, 0.18], rotation_deg=[0, -45, 0])`。坐标相对车架，`weight` 从 0（跟随握把）到 1（跟随目标）。下一提示省略该手就会重新握把。左手同理。用 `parent=ids["palm_r"]` 绑定道具。 |
+| 换模型与调整坐姿 | `parts` 用部件名映射到 `eirru.asset/1` 字典，`names` 可替换生成的子实例 ID。`mounts` 用车身局部坐标覆盖 `seat`、`steering`、`grip_l/r`、`foot_l/r`、车轮轮心和摩托车的 `rear_pivot`。例如 `mounts={"seat": [0, 0.97, 0.28]}`。 |
+
+**查结果。** `result.timeline.rigs` 给出绑定表。`result.poses.rigs` 和导出的 `poses.jsonl` 给出世界坐标关节、车速、侧倾角、轮角、接触点、悬挂压缩量与乘员数据。离地时 `wheels[].contact` 为 `null`。`rider.grip_weight` 的 1 表示手锁在握把上。手脚数据按左、右排列。残差超过 5 毫米时，`validate --all-frames` 的 `result.review.warnings` 会报告 `RIG_HAND_OUT_OF_REACH` 或 `RIG_FOOT_OUT_OF_REACH`。优先调整坐垫、脚踏、握把和手势目标，引擎保持骨长不变。
+
+**自定义刚性部件。** `target` 是车身 ID，`bones` 将其余骨骼名映射到实例 ID。所有绑定实例以原点、单位缩放和零偏航建模。两类车都有 `steering`。摩托车有 `front_wheel`、`rear_wheel`，可配 `front_fork` 和 `swingarm`。汽车有 `front_left`、`front_right`、`rear_left`、`rear_right`。车轮以 X 为轴，轮心锚点的 Y 值为半径。人物有 `pelvis`、`torso`、`head` 和左右各一组 `upper_arm`、`forearm`、`palm`、`thigh`、`shin`、`boot`，左右后缀分别为 `_l` 与 `_r`。四肢长段沿局部 +Y 从 0 建到 1，由引擎缩放到骨长。每个实例只能由一种控制器驱动。
+
+此功能适用于分件白模。道路、坡面与飞跃路线由场景作者给定，暂不提供任意网格蒙皮、地形碰撞检测或交通模拟。
+
+两套 30 秒工程都能直接交给 `validate --all-frames` 和 `animate`。[20 镜工程](../examples/canal-chase/canal-run.json) 以路线计算侧倾，可用 `--frame 563` 观察飞跃。[15 镜工程](../examples/canal-chase/undertow.json) 沿用 Blender 机位和摩托车侧倾曲线，用 `--frame 259` 看右手脱把、`--frame 544` 看过船。命令行从第 0 帧计数。两套场景均可用 [check.py](../examples/canal-chase/check.py) 检查原始调度的导出目录。
 
 ## 让 Agent 判断结果
 

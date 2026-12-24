@@ -40,6 +40,9 @@ impl Animation {
     }
 
     pub(super) fn position(&self, index: usize, t: f64) -> Vec3 {
+        if let Some(at) = self.transforms.position(self, index, t) {
+            return at;
+        }
         let Some(clip) = self.latest(index, t) else {
             return self.base.pivot(index);
         };
@@ -59,6 +62,7 @@ impl Animation {
             pose: None,
             performed: None,
             wheel_angle_rad: None,
+            transform: None,
         };
         let mut performance = None;
         let mut stagger = 0.;
@@ -166,11 +170,13 @@ impl Animation {
             }
             scene.motions.insert(index, motion);
         }
+        let rigs = self.transforms.apply(self, &mut scene, t)?;
         if let (Some(duel), Some(pair)) = (self.duel(), self.pair) {
             duel.apply(&mut scene, pair, t, self.duration_s())?;
         }
         Ok(Sample {
             scene,
+            rigs,
             frame,
             time_s: t,
         })

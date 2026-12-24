@@ -259,6 +259,53 @@ mod scene_variants {
 
     #[test]
     #[ignore = "requires a headless hardware or software adapter"]
+    fn keyframed_arm_rotates_its_tinted_lamp_and_hides_the_whole_assembly() {
+        use eirru_core::Document;
+        let gpu = Renderer::new().unwrap();
+        let data = json!({
+            "schema":"director.animation/0.3","id":"hinge","revision":1,"seed":1,
+            "camera":{"eye":[0,0,7],"target":[0,0,0],"up":[0,1,0],
+                      "fov_y_deg":50,"near":0.1,"far":40},
+            "output":{"pass":"clay","width":320,"height":240},
+            "objects":[
+                {"id":"arm","kind":"box","center":[1,0,0],"size":[2,0.4,0.4]},
+                {"id":"lamp","kind":"box","profile":"sphere","center":[2,0,0],
+                 "size":[0.8,0.8,0.8],"tint":[1,0,0]}
+            ],
+            "timeline":{"fps":24,"duration_s":3,"transforms":[
+                {"target":"lamp","parent":"arm","keys":[{"time_s":0}]},
+                {"target":"arm","pivot":[0,0,0],"keys":[{"time_s":0},
+                  {"time_s":1,"rotation_deg":[0,0,90]},{"time_s":2,"visible":false}]}
+            ]}
+        });
+        let Document::Animated(a) = Document::parse(&serde_json::to_vec(&data).unwrap()).unwrap()
+        else {
+            panic!("expected animation")
+        };
+        let draw = |i| gpu.render(&a.sample_frame(i).unwrap().scene).unwrap();
+        let right = draw(0);
+        let top = draw(24);
+        let empty = draw(48);
+        let lamp = |frame: &Frame, x: usize, y: usize| {
+            let i = (320 * y + x) * 4;
+            frame.rgba[i] > frame.rgba[i + 1].saturating_add(60)
+        };
+        assert!(lamp(&right, 234, 120) && !lamp(&right, 160, 46));
+        assert!(lamp(&top, 160, 46) && !lamp(&top, 234, 120));
+        assert!(different(&right, &top) > 1300);
+        assert!(
+            empty
+                .rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .all(|p| p[0].abs_diff(125) < 3)
+        );
+        assert_eq!(right.rgba, draw(0).rgba);
+    }
+
+    #[test]
+    #[ignore = "requires a headless hardware or software adapter"]
     fn horizontal_facing_and_height_drive_rendered_geometry() {
         let gpu = Renderer::new().unwrap();
         let mut data: Value =

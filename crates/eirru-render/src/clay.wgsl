@@ -17,6 +17,7 @@ struct Input {
     @location(3) origin_sin: vec4f,
     @location(4) scale_cos: vec4f,
     @location(5) tint: vec3f,
+    @location(6) rotation_xyzw: vec4f,
 }
 struct Surface {
     @builtin(position) clip: vec4f,
@@ -30,8 +31,16 @@ fn rotate_y(v: vec3f, s: f32, c: f32) -> vec3f {
     return vec3f(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
 }
 
+// The same local-to-world orientation is used by light, depth and colour passes.
+fn orient(v: Input, local: vec3f) -> vec3f {
+    let p = rotate_y(local, v.origin_sin.w, v.scale_cos.w);
+    let q = v.rotation_xyzw;
+    let t = 2.0 * cross(q.xyz, p);
+    return p + q.w * t + cross(q.xyz, t);
+}
+
 fn position(v: Input) -> vec3f {
-    return rotate_y(v.position * v.scale_cos.xyz, v.origin_sin.w, v.scale_cos.w) + v.origin_sin.xyz;
+    return orient(v, v.position * v.scale_cos.xyz) + v.origin_sin.xyz;
 }
 
 @vertex
@@ -49,7 +58,7 @@ fn clay_vertex(v: Input) -> Surface {
     var out: Surface;
     out.world = position(v);
     out.clip = scene.camera * vec4f(out.world, 1.0);
-    out.normal = normalize(rotate_y(v.normal / v.scale_cos.xyz, v.origin_sin.w, v.scale_cos.w));
+    out.normal = normalize(orient(v, v.normal / v.scale_cos.xyz));
     out.albedo = v.albedo;
     out.tint = v.tint;
     return out;
@@ -108,7 +117,7 @@ fn clay_fragment(v: Surface) -> @location(0) vec4f {
     let ambient = (0.33 + 0.115 * n.y) * (1.0 - occlusion * 1.85);
     let rim = 0.065 * pow(1.0 - clamp(dot(n, view), 0.0, 1.0), 3.0);
     let value = v.albedo * (ambient + 0.77 * key * light_visibility(v.world, n)) + rim;
-    return vec4f(vec3f(value * (1.0 - 0.74 * occlusion)), 1.0);
+    return vec4f(v.tint * (value * (1.0 - 0.74 * occlusion)), 1.0);
 }
 
 // Solid per-actor colours with soft diffuse modelling. Ground contact comes

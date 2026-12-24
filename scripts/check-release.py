@@ -34,18 +34,48 @@ def archive_files(path):
             yield entry.filename.encode(), bundle.read(entry)
 
 
+def blend_contents(data):
+    """Scan Blender metadata even when the project is stored as Zstandard frames."""
+    if data.startswith(b"\x28\xb5\x2f\xfd"):
+        try:
+            from compression import zstd
+        except ImportError:
+            try:
+                data = subprocess.check_output(["zstd", "-qdc"], input=data)
+            except FileNotFoundError as error:
+                raise ValueError("install zstd or use Python with compression.zstd") from error
+            except subprocess.CalledProcessError as error:
+                raise ValueError("invalid Zstandard data") from error
+        else:
+            try:
+                data = zstd.decompress(data)
+            except zstd.ZstdError as error:
+                raise ValueError("invalid Zstandard data") from error
+    if not data.startswith(b"BLENDER"):
+        raise ValueError("unrecognized Blender project")
+    return data
+
+
 def check(label, files):
     hits = 0
     count = 0
+    unreadable = 0
     for name, data in files:
         count += 1
+        if name.lower().endswith(b".blend"):
+            try:
+                data = blend_contents(data)
+            except ValueError as error:
+                print(f"{label}: cannot check {os.fsdecode(name)}: {error}", file=sys.stderr)
+                unreadable += 1
+                continue
         for value in (name, data):
             if LOCAL_PATH.search(value) or any(prefix in value for prefix in LOCAL_DIRS):
                 print(f"{label}: local path in {os.fsdecode(name)}", file=sys.stderr)
                 hits += 1
                 break
     print(f"{label}: {count} files checked, {hits} with local paths")
-    return hits == 0 and count > 0
+    return hits == 0 and unreadable == 0 and count > 0
 
 
 if __name__ == "__main__":

@@ -79,7 +79,14 @@ impl Mesh {
             return Self::gray_cube(tone);
         };
         let mut mesh = Self::default();
-        if profile == Profile::Leaf {
+        if profile == Profile::Sphere {
+            let rows: [[f32; 4]; 17] = std::array::from_fn(|i| {
+                let (s, c) = (std::f32::consts::PI * i as f32 / 16.).sin_cos();
+                let r = if i == 0 || i == 16 { 0. } else { s * 0.5 };
+                [-0.5 * c, r, r, 0.]
+            });
+            mesh.loft(Vec3::ZERO, Quat::IDENTITY, &rows, tone);
+        } else if profile == Profile::Leaf {
             mesh.loft(
                 Vec3::ZERO,
                 Quat::IDENTITY,

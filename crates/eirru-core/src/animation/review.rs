@@ -67,7 +67,13 @@ impl Animation {
         let mut warnings = BTreeMap::new();
         let mut grounding = BTreeMap::new();
         let subject = self.subject.map(|i| self.base.target_name(i));
-        let mut previous = None;
+        let vehicle = self
+            .transforms
+            .rigs
+            .iter()
+            .find(|r| Some(r.description.target.as_str()) == subject);
+        let mut previous_local = vec![None; self.base.objects.len()];
+        let mut previous_time = 0.;
         for frame in 0..self.frame_count() {
             let sample = self.sample_frame(frame)?;
             let scene = sample.scene;
@@ -86,6 +92,18 @@ impl Animation {
                     })
                     .affected_frames += 1;
             };
+            for rig in &sample.rigs {
+                if let Some(rider) = &rig.rider {
+                    for (errors, code) in [
+                        (rider.hand_error_m, "RIG_HAND_OUT_OF_REACH"),
+                        (rider.foot_error_m, "RIG_FOOT_OUT_OF_REACH"),
+                    ] {
+                        if errors.iter().any(|&error| error > 0.005) {
+                            warn(code, &rig.target, None);
+                        }
+                    }
+                }
+            }
             for actor in scene.projections() {
                 let entry = framing.entry(actor.id.to_owned()).or_default();
                 if actor.in_frame {
@@ -102,8 +120,12 @@ impl Animation {
                 }
             }
             let eye = Vec3::from(scene.camera.eye);
-            let previous_eye = previous.unwrap_or(eye);
-            let rays = self.subject.map(|i| {
+            // A hard cut never traverses the wall between the two cameras.
+            if frame > 0 && self.camera_jump((frame - 1) as f64 / self.fps() as f64, sample.time_s)
+            {
+                previous_local.fill(None);
+            }
+            let rays = self.subject.filter(|&i| scene.visible(i)).map(|i| {
                 let actor = &scene.objects[i];
                 let origin = scene.pivot(i);
                 match actor {
@@ -124,40 +146,57 @@ impl Animation {
                             origin + crown - Vec3::Y * (*height * 0.05),
                         ]
                     }
+                    Object::Box { .. } if vehicle.is_some() => {
+                        // A vehicle's origin touches the road. Aim at its body,
+                        // keeping the tyre contact plane out of this ray test.
+                        let point = origin + scene.orientation(i) * Vec3::Y * 0.65;
+                        [point; 3]
+                    }
                     Object::Box { .. } => [origin; 3],
-                    Object::Car { size, .. } => [origin + Vec3::Y * (size[1] * 0.5); 3],
+                    Object::Car { size, .. } => {
+                        [origin + scene.orientation(i) * Vec3::Y * (size[1] * 0.5); 3]
+                    }
                 }
             });
             for (index, object) in scene.objects.iter().enumerate() {
-                let (half, rotation, offset) = match object {
-                    Object::Box { size, yaw_deg, .. } => (
-                        Vec3::from(*size) * 0.5,
-                        Quat::from_rotation_y(-yaw_deg.unwrap_or_default().to_radians()),
-                        Vec3::ZERO,
-                    ),
-                    Object::Car { size, forward, .. } => (
-                        Vec3::from(*size) * 0.5,
-                        Quat::from_rotation_y(-forward[0].atan2(forward[2])),
-                        Vec3::Y * (size[1] * 0.5),
-                    ),
+                if !scene.visible(index) {
+                    previous_local[index] = None;
+                    continue;
+                }
+                let (size, offset) = match object {
+                    Object::Box { size, .. } => (*size, Vec3::ZERO),
+                    Object::Car { size, .. } => (*size, Vec3::Y * (size[1] * 0.5)),
                     Object::Mannequin { .. } => continue,
                 };
-                let center = object.origin() + offset;
-                let from = if frame > 0 && scene.motion(index).is_some() {
-                    self.position(
-                        scene.controller(index),
-                        (frame - 1) as f64 / self.fps() as f64,
-                    ) + (object.origin() - scene.pivot(index))
-                        + offset
-                } else {
-                    center
-                };
+                let half = Vec3::from(size) * 0.5;
+                let orientation = scene.orientation(index);
+                let center = object.origin() + orientation * offset;
+                let rotation = orientation.conjugate();
                 let local_eye = rotation * (eye - center);
-                if intersects(rotation * (previous_eye - from), local_eye, half) {
+                // Store the prior eye in box-local units. This also handles
+                // off-centre hinges, inherited motion and a change of scale.
+                let relative = local_eye / half;
+                if scene
+                    .transform(index)
+                    .is_some_and(|p| p.last_jump_s > previous_time)
+                {
+                    previous_local[index] = None;
+                }
+                // Rotating a local coordinate frame by 180 degrees can make
+                // a distant stationary eye appear to cross the object. First
+                // bound the relative sweep in world axes, independent of spin.
+                let now = (relative, eye - center, half.length());
+                let (from, old_delta, old_radius) =
+                    previous_local[index].replace(now).unwrap_or(now);
+                let radius = Vec3::splat(half.length().max(old_radius));
+                if intersects(old_delta, eye - center, radius)
+                    && intersects(from, relative, Vec3::ONE)
+                {
                     warn("CAMERA_INTERSECTION", "camera", Some(object.id()));
                 }
                 if let (Some(points), Some(id)) = (rays, subject)
                     && Some(scene.controller(index)) != self.subject
+                    && !vehicle.is_some_and(|r| r.slots.contains(&scene.controller(index)))
                     && points
                         .iter()
                         .any(|&p| intersects(local_eye, rotation * (p - center), half))
@@ -165,7 +204,7 @@ impl Animation {
                     warn("POSSIBLE_OCCLUSION", id, Some(object.id()));
                 }
             }
-            previous = Some(eye);
+            previous_time = sample.time_s;
         }
         Ok(Review {
             frame_count: self.frame_count(),

@@ -17,13 +17,14 @@ pub(crate) struct Instance {
     origin_sin: [f32; 4],
     scale_cos: [f32; 4],
     tint: [f32; 3],
+    rotation_xyzw: [f32; 4],
 }
 
 impl Instance {
     pub const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
         array_stride: size_of::<Self>() as u64,
         step_mode: wgpu::VertexStepMode::Instance,
-        attributes: &wgpu::vertex_attr_array![3 => Float32x4, 4 => Float32x4, 5 => Float32x3],
+        attributes: &wgpu::vertex_attr_array![3 => Float32x4, 4 => Float32x4, 5 => Float32x3, 6 => Float32x4],
     };
 
     fn new(origin: Vec3, scale: Vec3, yaw: f32) -> Self {
@@ -32,6 +33,7 @@ impl Instance {
             origin_sin: origin.extend(s).to_array(),
             scale_cos: scale.extend(c).to_array(),
             tint: [1.; 3],
+            rotation_xyzw: Quat::IDENTITY.to_array(),
         }
     }
 }
@@ -118,16 +120,32 @@ impl Geometry {
         };
         for (index, object) in scene.objects().iter().enumerate() {
             let motion = scene.motion(index);
+            let transform = motion.and_then(|m| m.transform.as_ref());
+            if transform.is_some_and(|p| !p.visible) {
+                continue;
+            }
             let (center, half) = match object {
                 Object::Box {
                     center,
                     size,
                     tone,
+                    tint,
+                    rotation_deg,
                     profile,
                     yaw_deg,
                     ..
                 } => {
-                    let half = eirru_core::box_half_extents(*size, *yaw_deg);
+                    let full = rotation_deg.is_some() || transform.is_some();
+                    let rotation = if full {
+                        scene.orientation(index)
+                    } else {
+                        Quat::IDENTITY
+                    };
+                    let half = if full {
+                        glam::Mat3::from_quat(rotation).abs() * (Vec3::from(*size) * 0.5)
+                    } else {
+                        eirru_core::box_half_extents(*size, *yaw_deg)
+                    };
                     let (center, size) = (Vec3::from(*center), Vec3::from(*size));
                     let tone = match level {
                         Appearance::Clay => tone.unwrap_or(0.62),
@@ -136,14 +154,26 @@ impl Geometry {
                         }
                         _ => reference_tone(level, size, center.y, motion.is_some()),
                     };
+                    let mut instance = Instance::new(
+                        center,
+                        size,
+                        if full {
+                            0.
+                        } else {
+                            yaw_deg.unwrap_or_default().to_radians()
+                        },
+                    );
+                    instance.rotation_xyzw = rotation.to_array();
+                    if matches!(
+                        level,
+                        Appearance::Clay | Appearance::Action | Appearance::Director
+                    ) {
+                        instance.tint = tint.unwrap_or([1.; 3]);
+                    }
                     g.boxes
                         .entry((*profile, tone.to_bits()))
                         .or_default()
-                        .push(Instance::new(
-                            center,
-                            size,
-                            yaw_deg.unwrap_or_default().to_radians(),
-                        ));
+                        .push(instance);
                     (center, half)
                 }
                 Object::Car {
@@ -157,6 +187,9 @@ impl Geometry {
                     let yaw = forward[0].atan2(forward[2]);
                     let roll = motion.and_then(|m| m.wheel_angle_rad).unwrap_or_default();
                     let mut instance = Instance::new(ground, size / crate::car::SIZE, yaw);
+                    if let Some(pose) = transform {
+                        instance.rotation_xyzw = pose.rotation_xyzw;
+                    }
                     if level == Appearance::Clay {
                         g.posed.push((Mesh::car(roll), instance));
                     } else if cast.is_some() {
@@ -170,11 +203,19 @@ impl Geometry {
                         g.vehicles.entry(tone.to_bits()).or_default().push(instance);
                         vehicle_index += 1;
                     }
-                    let radius = size.x.hypot(size.z) * 0.5;
-                    (
-                        ground + Vec3::Y * size.y * 0.5,
-                        vec3(radius, size.y * 0.5, radius),
-                    )
+                    if transform.is_some() {
+                        let q = scene.orientation(index);
+                        (
+                            ground + q * Vec3::Y * (size.y * 0.5),
+                            glam::Mat3::from_quat(q).abs() * (size * 0.5),
+                        )
+                    } else {
+                        let radius = size.x.hypot(size.z) * 0.5;
+                        (
+                            ground + Vec3::Y * size.y * 0.5,
+                            vec3(radius, size.y * 0.5, radius),
+                        )
+                    }
                 }
                 Object::Mannequin {
                     id,
@@ -280,12 +321,13 @@ impl Geometry {
                 }
                 continue;
             }
-            let on_floor = scene.objects().iter().any(|obj| {
+            let on_floor = scene.objects().iter().enumerate().any(|(index, obj)| {
+                if scene.transform(index).is_some() || !obj.horizontal_box() {
+                    return false;
+                }
                 let Object::Box {
                     center: origin,
                     size,
-                    profile: None,
-                    yaw_deg,
                     ..
                 } = obj
                 else {
@@ -295,8 +337,7 @@ impl Geometry {
                 if (top - feet.y).abs() > 0.0035 {
                     return false;
                 }
-                let d = Quat::from_rotation_y(-yaw_deg.unwrap_or_default().to_radians())
-                    * (center - Vec3::from(*origin));
+                let d = obj.orientation().conjugate() * (center - Vec3::from(*origin));
                 d.x.abs() + 0.075 * scale < size[0] * 0.5
                     && d.z.abs() + 0.075 * scale < size[2] * 0.5
             });

@@ -17,22 +17,22 @@ struct Pad {
 pub(super) struct Floor(Vec<Pad>);
 
 impl Floor {
-    pub fn from_scene(scene: &Scene, tracks: &BTreeMap<usize, Vec<usize>>) -> Self {
+    pub(super) fn from_scene(
+        scene: &Scene,
+        tracks: &BTreeMap<usize, Vec<usize>>,
+        transforms: &super::transform::Plan,
+    ) -> Self {
         let mut pads = Vec::new();
         for (i, obj) in scene.objects().iter().enumerate() {
-            if let Object::Box {
-                center,
-                size,
-                yaw_deg,
-                profile: None,
-                ..
-            } = obj
+            if let Object::Box { center, size, .. } = obj
+                && obj.horizontal_box()
                 && !tracks.contains_key(&scene.controller(i))
+                && !transforms.contains(scene.controller(i))
             {
                 pads.push(Pad {
                     center: Vec3::from(*center),
                     half: Vec3::from(*size) * 0.5,
-                    inverse: Quat::from_rotation_y(-yaw_deg.unwrap_or_default().to_radians()),
+                    inverse: obj.orientation().conjugate(),
                 });
             }
         }

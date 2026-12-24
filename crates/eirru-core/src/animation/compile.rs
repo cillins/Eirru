@@ -57,8 +57,13 @@ impl Timeline {
             ));
         }
         if self.clips.is_empty()
+            && self.transforms.is_empty()
+            && self.rigs.is_empty()
             && self.duel.is_none()
-            && !matches!(self.camera.mode, CameraMode::Dolly | CameraMode::Orbit)
+            && !matches!(
+                self.camera.mode,
+                CameraMode::Dolly | CameraMode::Orbit | CameraMode::Keyframes
+            )
         {
             return Err(SceneError::new(
                 "EMPTY_TIMELINE",
@@ -227,8 +232,25 @@ impl Clip {
 }
 
 impl Animation {
-    pub(crate) fn compile(mut base: Scene, timeline: Timeline) -> Result<Self, SceneError> {
+    pub(crate) fn compile(mut base: Scene, mut timeline: Timeline) -> Result<Self, SceneError> {
+        if base.schema() != crate::SHOT_SCHEMA
+            && (!timeline.transforms.is_empty()
+                || !timeline.rigs.is_empty()
+                || timeline.camera.mode == CameraMode::Keyframes)
+        {
+            return Err(SceneError::new(
+                "INVALID_FIELD",
+                "timeline",
+                "rigs, transforms and camera keyframes require director.animation/0.3",
+            ));
+        }
         let count = timeline.frame_count(&base)?;
+        for track in &mut timeline.transforms {
+            track.sync_times(timeline.fps);
+        }
+        for key in &mut timeline.camera.keys {
+            super::keyframe::sync_time(&mut key.time_s, timeline.fps);
+        }
         let ids: HashMap<_, _> = base
             .loose_objects()
             .iter()
@@ -240,9 +262,12 @@ impl Animation {
                     .map(|v| (v.id.as_str(), v.slots.start)),
             )
             .collect();
-        let subject = timeline
-            .camera
-            .check(&ids, base.camera(), timeline.duration_s)?;
+        let subject = timeline.camera.check(
+            &ids,
+            base.camera(),
+            timeline.duration_s,
+            base.output.width as f32 / base.output.height as f32,
+        )?;
         let mut clip_ids = HashMap::new();
         let mut tracks: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
         for (i, c) in timeline.clips.iter().enumerate() {
@@ -293,11 +318,12 @@ impl Animation {
                 }
             }
         }
-        if base
-            .objects
-            .iter()
-            .filter(|o| matches!(o, Object::Car { .. }))
-            .count()
+        if timeline.rigs.len()
+            + base
+                .objects
+                .iter()
+                .filter(|o| matches!(o, Object::Car { .. }))
+                .count()
             + tracks
                 .keys()
                 .filter(|&&i| matches!(base.objects[i], Object::Mannequin { .. }))
@@ -307,9 +333,11 @@ impl Animation {
             return Err(SceneError::new(
                 "ANIMATION_LIMIT",
                 "objects",
-                "at most 64 cars and articulated mannequins per animation",
+                "at most 64 cars, vehicle rigs and articulated mannequins per animation",
             ));
         }
+        let mut transforms =
+            super::transform::Plan::compile(&base, &timeline, &ids, &tracks, count)?;
         let mut slots: Vec<Option<ResolvedClip>> =
             (0..timeline.clips.len()).map(|_| None).collect();
         for (&object, track) in &mut tracks {
@@ -417,9 +445,17 @@ impl Animation {
         let mut min = Vec3::INFINITY;
         let mut max = Vec3::NEG_INFINITY;
         for (i, object) in base.objects.iter().enumerate() {
+            if transforms.contains(base.controller(i)) {
+                continue;
+            }
             let (low, high) = match object {
-                Object::Box { size, yaw_deg, .. } => {
-                    let half = crate::box_half_extents(*size, *yaw_deg);
+                Object::Box {
+                    size,
+                    yaw_deg,
+                    rotation_deg,
+                    ..
+                } => {
+                    let half = crate::oriented_half_extents(*size, *yaw_deg, *rotation_deg);
                     (-half, half)
                 }
                 Object::Car { size, .. } => {
@@ -446,6 +482,7 @@ impl Animation {
                 max = max.max(p + high);
             }
         }
+        transforms.prepare(&base, &timeline, count, &mut min, &mut max)?;
         if let Some(t) = base.terrain() {
             let (lo, hi) = t.bounds();
             min = min.min(lo - Vec3::Y * 0.15);
@@ -462,7 +499,8 @@ impl Animation {
             base.light_bounds = Some((min, max));
         }
         let animation = Self {
-            floor: super::support::Floor::from_scene(&base, &tracks),
+            floor: super::support::Floor::from_scene(&base, &tracks, &transforms),
+            transforms,
             base,
             timeline,
             count,

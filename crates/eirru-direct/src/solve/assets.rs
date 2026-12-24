@@ -15,6 +15,8 @@ impl Set {
             center,
             size,
             tone: Some(gray),
+            rotation_deg: None,
+            tint: None,
             yaw_deg: None,
             profile: None,
         });
@@ -161,6 +163,8 @@ impl Prop<'_> {
             center: (p.origin + p.rotation() * (p.size * Vec3::from(pos))).to_array(),
             size: (p.size * Vec3::from(size)).to_array(),
             tone: Some(gray),
+            rotation_deg: None,
+            tint: None,
             yaw_deg: (yaw != 0.).then_some(yaw),
             profile,
         });

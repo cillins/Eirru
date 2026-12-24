@@ -1,5 +1,7 @@
 //! Compile the timeline once. Sampling is stateless so seeking, rendering and
 //! exporting use the same clock and the same resolved motion.
+mod autorig;
+pub use autorig::{Bone, RiderSample, RigDescription, RigSample, VehicleKind, WheelSample};
 mod balance;
 mod camera;
 mod compile;
@@ -7,6 +9,9 @@ mod duel;
 mod gait;
 mod grounding;
 mod ik;
+mod keyframe;
+mod transform;
+pub use transform::TransformSample;
 mod retime;
 mod review;
 mod rig;
@@ -41,6 +46,9 @@ pub enum Action {
     Turn,
     Stop,
     Move,
+    /// Evaluated by timeline.transforms, never a legacy clip.
+    #[serde(skip_deserializing)]
+    Transform,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,12 +59,15 @@ pub enum CameraMode {
     Follow,
     Dolly,
     Orbit,
+    Keyframes,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CameraTrack {
     mode: CameraMode,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    keys: Vec<camera::CameraKey>,
     #[serde(skip_serializing_if = "Option::is_none")]
     subject: Option<String>,
     #[serde(default)]
@@ -105,6 +116,10 @@ pub(crate) struct Timeline {
     camera: CameraTrack,
     #[serde(default)]
     clips: Vec<Clip>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    transforms: Vec<transform::Track>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    rigs: Vec<autorig::RigSpec>,
     #[serde(skip_serializing_if = "Option::is_none")]
     duel: Option<Duel>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -156,6 +171,8 @@ pub struct Animation {
     pair: Option<[usize; 2]>,
     #[serde(skip)]
     floor: support::Floor,
+    #[serde(skip)]
+    transforms: transform::Plan,
 }
 
 /// Position is the object's declared origin. Feet offsets are local to the root.
@@ -175,6 +192,8 @@ pub struct Motion {
     performed: Option<Pose>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wheel_angle_rad: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformSample>,
 }
 
 impl Motion {
@@ -187,6 +206,7 @@ impl Motion {
 #[derive(Debug)]
 pub struct Sample {
     pub scene: Scene,
+    pub rigs: Vec<RigSample>,
     pub frame: Option<u32>,
     pub time_s: f64,
 }
@@ -218,6 +238,24 @@ impl Animation {
     }
     pub fn camera_sweep_degrees(&self) -> Option<f32> {
         self.timeline.camera.degrees
+    }
+    pub fn transform_targets(&self) -> impl Iterator<Item = &str> {
+        self.timeline
+            .transforms
+            .iter()
+            .map(|track| track.target.as_str())
+    }
+    pub fn rigs(&self) -> impl Iterator<Item = &RigDescription> {
+        self.transforms.rigs.iter().map(|r| &r.description)
+    }
+    pub fn camera_key_count(&self) -> usize {
+        self.timeline.camera.keys.len()
+    }
+    pub fn camera_cuts(&self) -> impl Iterator<Item = f64> + '_ {
+        self.timeline
+            .camera
+            .cuts()
+            .filter(|t| *t < self.duration_s())
     }
     pub fn camera_mode(&self) -> CameraMode {
         self.timeline.camera.mode

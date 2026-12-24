@@ -5,7 +5,9 @@ use super::{
     composition::{has_door, subject},
     number,
 };
-use eirru_core::{Action, Animation, CameraMode, Object, ResolvedClip, Response, Scene};
+use eirru_core::{
+    Action, Animation, CameraMode, Object, ResolvedClip, Response, Scene, VehicleKind,
+};
 use glam::Vec3;
 
 fn span(start_s: f64, end_s: f64, text: impl Into<String>) -> Segment {
@@ -268,6 +270,7 @@ pub(super) fn describe(a: &Animation, roles: &[Role]) -> Vec<Segment> {
             }
             Action::Move if is_car(scene, &c.target) => format!("{direction}行驶"),
             Action::Move => format!("{direction}移动"),
+            Action::Transform => "按参考片中的轨迹和姿态运动".to_owned(),
             Action::Shuffle => format!("{direction}侧步移动"),
         };
         events.push(span(c.start_s, c.end_s, format!("{who}{action}")));
@@ -279,6 +282,26 @@ pub(super) fn describe(a: &Animation, roles: &[Role]) -> Vec<Segment> {
             duel.start_s,
             duel.end_s,
             format!("甲乙近身交手，{who}率先出手，双方自然攻防"),
+        ));
+    }
+    if a.rigs().next().is_some() {
+        let mut message = String::from("保持参考片中的车辆路线、转向、速度变化和动作时机");
+        if a.rigs()
+            .any(|r| r.kind == VehicleKind::Motorcycle && r.height_m.is_some())
+        {
+            message.push_str("，骑手随摩托车调整重心，手臂和膝盖自然屈伸");
+        }
+        if a.rigs()
+            .any(|r| r.kind == VehicleKind::Car && r.height_m.is_some())
+        {
+            message.push_str("，汽车司机随方向盘转动双手，肩背随车身惯性移动");
+        }
+        events.push(span(0., a.duration_s(), message));
+    } else if !has_script && a.transform_targets().next().is_some() {
+        events.push(span(
+            0.,
+            a.duration_s(),
+            "跟随参考片中物体的路径、转向和部件动作，保持动作时序",
         ));
     }
     events.sort_by(|c, d| c.start_s.total_cmp(&d.start_s));

@@ -8,17 +8,18 @@ mod terrain;
 mod validation;
 
 pub use animation::{
-    ACTION_HEAD_RADIUS, ANIMATION_SCHEMA, Action, Animation, ArmIk, Beat, Body, CameraMode,
+    ACTION_HEAD_RADIUS, ANIMATION_SCHEMA, Action, Animation, ArmIk, Beat, Body, Bone, CameraMode,
     Contact, Duel, FIST_RADIUS, Foot, FootIk, Framing, Grounding, Hand, JointSample, Motion, Pose,
-    ResolvedClip, Response, Review, Rig, SOLE_RINGS, Sample, Side, TIRE_RADIUS_RATIO, Target,
-    WALK_MODEL, Warning, arm_centers, leg_centers,
+    ResolvedClip, Response, Review, RiderSample, Rig, RigDescription, RigSample, SOLE_RINGS,
+    Sample, Side, TIRE_RADIUS_RATIO, Target, TransformSample, VehicleKind, WALK_MODEL, Warning,
+    WheelSample, arm_centers, leg_centers,
 };
 pub use appearance::Appearance;
 pub use camera::{Camera, MannequinProjection};
 pub use terrain::Terrain;
 pub use validation::{MAX_INPUT_BYTES, MAX_OBJECTS, MAX_PIXELS, MAX_SIDE, SceneError};
 
-use glam::Vec3;
+use glam::{Mat3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -52,11 +53,33 @@ pub fn box_half_extents(size: [f32; 3], yaw_deg: Option<f32>) -> Vec3 {
     )
 }
 
+/// Right handed degrees, [pitch about X, yaw about Y, roll about Z].
+/// Apply local roll, then pitch, then yaw about the vertical axis.
+pub fn rotation_xyz([x, y, z]: [f32; 3]) -> Quat {
+    Quat::from_rotation_y(y.to_radians())
+        * Quat::from_rotation_x(x.to_radians())
+        * Quat::from_rotation_z(z.to_radians())
+}
+
+pub fn oriented_half_extents(
+    size: [f32; 3],
+    yaw_deg: Option<f32>,
+    rotation_deg: Option<[f32; 3]>,
+) -> Vec3 {
+    let Some(angles) = rotation_deg else {
+        return box_half_extents(size, yaw_deg);
+    };
+    let rotation =
+        Quat::from_rotation_y(yaw_deg.unwrap_or_default().to_radians()) * rotation_xyz(angles);
+    Mat3::from_quat(rotation).abs() * (Vec3::from(size) * 0.5)
+}
+
 /// V0.3 alternatives inscribed in the same oriented collision box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Profile {
     Cylinder,
+    Sphere,
     NarrowTop,
     NarrowBase,
     Leaf,
@@ -117,6 +140,10 @@ pub enum Object {
         #[serde(skip_serializing_if = "Option::is_none")]
         yaw_deg: Option<f32>,
         #[serde(skip_serializing_if = "Option::is_none")]
+        rotation_deg: Option<[f32; 3]>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        tint: Option<[f32; 3]>,
+        #[serde(skip_serializing_if = "Option::is_none")]
         profile: Option<Profile>,
     },
     Car {
@@ -146,6 +173,29 @@ impl Object {
             Self::Car { ground, .. } => *ground,
         })
     }
+    /// Orientation of the geometry before any timeline transform.
+    pub fn orientation(&self) -> Quat {
+        match self {
+            Self::Box {
+                yaw_deg,
+                rotation_deg,
+                ..
+            } => {
+                let yaw = Quat::from_rotation_y(yaw_deg.unwrap_or_default().to_radians());
+                rotation_deg.map_or(yaw, |angles| yaw * rotation_xyz(angles))
+            }
+            Self::Car { forward, .. } | Self::Mannequin { forward, .. } => {
+                Quat::from_rotation_y(forward[0].atan2(forward[2]))
+            }
+        }
+    }
+
+    /// Static support can be yawed but must have a flat horizontal top.
+    pub fn horizontal_box(&self) -> bool {
+        matches!(self, Self::Box {profile: None, rotation_deg, ..}
+            if rotation_deg.is_none_or(|[x, _, z]| x == 0. && z == 0.))
+    }
+
     pub fn forward(&self) -> Option<Vec3> {
         match self {
             Self::Box { .. } => None,
@@ -192,6 +242,21 @@ impl Scene {
 
     pub fn motion(&self, index: usize) -> Option<&Motion> {
         self.motions.get(&self.controller(index))
+    }
+
+    /// World orientation shared by the GPU, collision checks and inspection.
+    pub fn orientation(&self, index: usize) -> Quat {
+        let rest = self.objects[index].orientation();
+        self.transform(index).map_or(rest, |t| t.rotation() * rest)
+    }
+
+    pub fn transform(&self, index: usize) -> Option<&TransformSample> {
+        self.motion(index)
+            .and_then(|motion| motion.transform.as_ref())
+    }
+
+    pub fn visible(&self, index: usize) -> bool {
+        self.transform(index).is_none_or(|t| t.visible)
     }
 
     /// Physical slot and motion, once per logical subject.

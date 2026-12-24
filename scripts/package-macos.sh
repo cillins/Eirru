@@ -40,8 +40,10 @@ skill = Path('skills')
 root = 'eirru-model' if agent else 'Eirru'
 executables = ('eirru',) if agent else ('eirru', 'director')
 if agent:
-    files = ('docs/agent-api.zh-CN.md', 'sdk/python/eirru.py',
-             'examples/agent/scene.json', 'examples/agent/colonnade.py',
+    files = ('docs/agent-api.zh-CN.md', 'sdk/python/eirru.py', 'sdk/python/eirru_rig.py',
+             'examples/agent/scene.json', 'examples/agent/colonnade.py', 'examples/agent/keyframes.py',
+             'examples/agent/autorig.py', 'examples/canal-chase/canal-run.json',
+             'examples/canal-chase/undertow.json', 'examples/canal-chase/check.py',
              'examples/language/studio.intent.json', 'examples/language/agent.jsonl')
 else:
     files = ('.editorconfig', '.gitignore', 'README.md', 'AGENTS.md', 'Cargo.toml', 'Cargo.lock')

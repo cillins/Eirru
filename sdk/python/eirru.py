@@ -10,6 +10,7 @@ import math
 import re
 from copy import deepcopy
 from functools import wraps
+from itertools import pairwise
 from pathlib import Path
 
 
@@ -32,11 +33,71 @@ def _xyz(values):
     return xyz
 
 
-def write(path, document):
+def write(path, document, *, compact=False):
     """Save an editable working document. This does not publish a revision."""
-    data = json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False)
+    options = {"separators": (",", ":")} if compact else {"indent": 2}
+    data = json.dumps(document, ensure_ascii=False, allow_nan=False, **options)
     with Path(path).open("x", encoding="utf-8") as output:
         output.write(data + "\n")
+
+
+def _timed(time_s, interpolation):
+    if _number(time_s) < 0 or interpolation not in ("linear", "smooth", "step"):
+        raise ValueError("expected nonnegative time_s and linear, smooth or step interpolation")
+    k = {"time_s": time_s}
+    if interpolation != "linear":
+        k["interpolation"] = interpolation
+    return k
+
+
+def key(time_s, *, at=None, rotation_deg=None, scale=1, visible=True, interpolation="linear"):
+    """Pose of a pivot in its parent's space. Rotation uses unwrapped X/Y/Z degrees."""
+    k = _timed(time_s, interpolation)
+    if at is not None:
+        k["at"] = _xyz(at)
+    if rotation_deg is not None:
+        k["rotation_deg"] = _xyz(rotation_deg)
+    if _number(scale) <= 0 or type(visible) is not bool:
+        raise ValueError("expected a positive scale and boolean visibility")
+    if scale != 1:
+        k["scale"] = scale
+    if not visible:
+        k["visible"] = False
+    return k
+
+
+def track(target, keys=None, *, parent=None, pivot=None):
+    """Attach a box, car or instance to another track, optionally around a hinge."""
+    points = [key(0)] if keys is None else list(keys)
+    if not points or any(a["time_s"] >= b["time_s"] for a, b in pairwise(points)):
+        raise ValueError("provide one or more keys in strictly increasing time order")
+    if not isinstance(target, str) or not target.strip():
+        raise ValueError("expected a target ID")
+    result = {"target": target, "keys": points}
+    if parent is not None:
+        if parent == target or not isinstance(parent, str) or not parent.strip():
+            raise ValueError("expected a distinct parent track ID")
+        result["parent"] = parent
+    if pivot is not None:
+        result["pivot"] = _xyz(pivot)
+    return result
+
+
+def camera_key(time_s, eye, target, *, up=None, fov_y_deg=None, cut=False, interpolation="linear"):
+    """cut=True holds the previous view right up to this key's timestamp."""
+    k = _timed(time_s, interpolation)
+    k.update(eye=_xyz(eye), target=_xyz(target))
+    if up is not None:
+        k["up"] = _xyz(up)
+    if fov_y_deg is not None:
+        if not 0 < _number(fov_y_deg) < 180:
+            raise ValueError("field of view must be strictly between 0 and 180 degrees")
+        k["fov_y_deg"] = fov_y_deg
+    if type(cut) is not bool:
+        raise ValueError("expected a boolean cut")
+    if cut:
+        k["cut"] = True
+    return k
 
 
 class Builder:
@@ -45,7 +106,8 @@ class Builder:
         self.anchors = {}
         self._ids = set()
 
-    def box(self, center, size, *, id=None, yaw_deg=0, profile=None, tone=None):
+    def box(self, center, size, *, id=None, yaw_deg=0, profile=None, tone=None,
+            rotation_deg=None, tint=None):
         """Local-space part in metres. +Y points up and +Z points forward."""
         if len(self.parts) >= 4096:
             raise ValueError("too many parts")
@@ -57,8 +119,14 @@ class Builder:
             raise ValueError("part dimensions must be positive")
         if _number(yaw_deg) != 0:
             part["yaw_deg"] = yaw_deg
+        if rotation_deg is not None:
+            part["rotation_deg"] = _xyz(rotation_deg)
+        if tint is not None:
+            part["tint"] = _xyz(tint)
+            if min(part["tint"]) < 0 or max(part["tint"]) > 1:
+                raise ValueError("linear RGB components must be in [0,1]")
         if profile is not None:
-            if profile not in ("cylinder", "narrow_top", "narrow_base", "leaf"):
+            if profile not in ("cylinder", "narrow_top", "narrow_base", "leaf", "sphere"):
                 raise ValueError(f"unknown profile {profile!r}")
             part["profile"] = profile
         if tone is not None:
@@ -67,6 +135,18 @@ class Builder:
             part["tone"] = tone
         self._ids.add(key)
         self.parts.append(part)
+
+    def rod(self, start, end, diameter, *, id=None, tone=None, tint=None):
+        """A cylinder between two points, useful for rails, axles and simple rigs."""
+        a, b = _xyz(start), _xyz(end)
+        x, y, z = (v - u for u, v in zip(a, b))
+        length = math.hypot(x, y, z)
+        if not length or _number(diameter) <= 0:
+            raise ValueError("a rod needs distinct endpoints and a positive diameter")
+        pitch = math.degrees(math.atan2(math.hypot(x, z), y))
+        yaw = math.degrees(math.atan2(x, z))
+        self.box([(u + v) * 0.5 for u, v in zip(a, b)], [diameter, length, diameter],
+                 id=id, tone=tone, tint=tint, profile="cylinder", rotation_deg=[pitch, yaw, 0])
 
     def anchor(self, name, position, *, yaw_deg=0):
         if name in self.anchors or not name.strip():
@@ -172,3 +252,61 @@ def story(id, *, title, text, version=1, shots=(), characters=None, tags=()):
         "characters": dict(characters or {}),
         "tags": list(tags),
     }
+
+
+def drive_key(time_s, at, *, yaw_deg=None, pitch_deg=None, bank_deg=None, airborne=False, motion_s=None):
+    """Road centre. A separate monotone motion clock keeps retimed shots physically consistent."""
+    point = _timed(time_s, "linear")
+    point["at"] = _xyz(at)
+    if type(airborne) is not bool:
+        raise ValueError("airborne must be boolean")
+    if airborne:
+        point["airborne"] = True
+    if yaw_deg is not None:
+        point["yaw_deg"] = _number(yaw_deg)
+    for name, angle in (("pitch_deg", pitch_deg), ("bank_deg", bank_deg)):
+        if angle is not None:
+            if not -90 < _number(angle) < 90:
+                raise ValueError(f"{name} must be strictly between -90 and 90")
+            point[name] = angle
+    if motion_s is not None:
+        if _number(motion_s) < 0:
+            raise ValueError("motion_s must be nonnegative")
+        point["motion_s"] = motion_s
+    return point
+
+
+def hand_goal(at, *, rotation_deg=None, weight=1):
+    """A free-hand target in vehicle space. Zero weight returns to the moving grip."""
+    if not 0 <= _number(weight) <= 1:
+        raise ValueError("hand weight must be in [0,1]")
+    goal = {"at": _xyz(at), "weight": weight}
+    if rotation_deg is not None:
+        goal["rotation_deg"] = _xyz(rotation_deg)
+    return goal
+
+
+def rider_key(time_s, *, look_deg=0, tuck=0, duck=0, left_hand=None, right_hand=None,
+              interpolation="smooth"):
+    """Seated pose. Positive gaze turns left. Positive duck moves to the rider's right."""
+    k = _timed(time_s, interpolation)
+    if not -180 <= _number(look_deg) <= 180 or not 0 <= _number(tuck) <= 1 or not -1 <= _number(duck) <= 1:
+        raise ValueError("expected look_deg in [-180,180], tuck in [0,1], duck in [-1,1]")
+    for name, value in (("look_deg", look_deg), ("tuck", tuck), ("duck", duck)):
+        if value:
+            k[name] = value
+    for name, value in (("left_hand", left_hand), ("right_hand", right_hand)):
+        if value is not None:
+            k[name] = hand_goal(**value)
+    return k
+
+
+def autorig(scene, id, *, kind, path, controls=(), height_m=1.8, parts=None, mounts=None, names=None):
+    """Add a motorcycle or car with automatic suspension, steering and optional seated biped.
+
+    Local +X right, +Y up, -Z forward. Supply height_m=None for just the vehicle.
+    The returned dictionary maps roles to instance IDs for mounting props.
+    """
+    from eirru_rig import bind
+
+    return bind(scene, id, kind, path, controls, height_m, parts or {}, mounts or {}, names or {})

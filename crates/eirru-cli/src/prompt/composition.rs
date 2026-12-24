@@ -1,5 +1,5 @@
 use super::{Role, number};
-use eirru_core::{Animation, Appearance, CameraMode, Duel, Object, Scene};
+use eirru_core::{Animation, Appearance, CameraMode, Duel, Object, Scene, VehicleKind};
 use eirru_direct::{Intent, Kind, Side};
 use glam::Vec3;
 
@@ -141,7 +141,23 @@ pub(super) fn camera(scene: &Scene, a: Option<&Animation>, roles: &[Role]) -> St
             format!("保留{view}视角与景别")
         };
     };
+    let camera_subject = |id: &str| {
+        anim.rigs()
+            .find(|rig| rig.bones.values().any(|name| name == id))
+            .map(|rig| match rig.kind {
+                VehicleKind::Car => "汽车",
+                VehicleKind::Motorcycle => "摩托车",
+            })
+            .unwrap_or_else(|| subject(scene, roles, id))
+    };
     match anim.camera_mode() {
+        CameraMode::Keyframes => {
+            if anim.camera_cuts().next().is_some() {
+                "保持参考片的构图、运镜和切镜时点".to_owned()
+            } else {
+                "按参考片的机位、视线和景别变化运镜".to_owned()
+            }
+        }
         CameraMode::Fixed => format!(
             "机位固定{}",
             if view.is_empty() {
@@ -152,7 +168,7 @@ pub(super) fn camera(scene: &Scene, a: Option<&Animation>, roles: &[Role]) -> St
         ),
         CameraMode::Follow => {
             let id = anim.camera_subject().unwrap_or_default();
-            let who = subject(scene, roles, id);
+            let who = camera_subject(id);
             let direction = scene
                 .objects()
                 .iter()
@@ -185,7 +201,7 @@ pub(super) fn camera(scene: &Scene, a: Option<&Animation>, roles: &[Role]) -> St
             let towards = if degrees > 0. { "右" } else { "左" };
             let who = anim
                 .camera_subject()
-                .map(|s| subject(scene, roles, s))
+                .map(camera_subject)
                 .unwrap_or("画面中心");
             format!(
                 "镜头围绕{who}向{towards}环拍约 {}°",
@@ -267,11 +283,17 @@ pub(super) fn layout(
     }
     // Describe visible set pieces once. Motions already name their targets.
     let mut labels = std::collections::BTreeSet::new();
+    let driven: std::collections::HashSet<_> = animation
+        .into_iter()
+        .flat_map(|a| a.rigs().flat_map(|r| r.bones.values()))
+        .collect();
     for v in scene.instances() {
         if items.len() >= 8 {
             break;
         }
-        if animation.is_some_and(|a| a.clips().iter().any(|c| c.target == v.id)) {
+        if driven.contains(&v.id)
+            || animation.is_some_and(|a| a.clips().iter().any(|c| c.target == v.id))
+        {
             continue;
         }
         if let Some([x, y]) = scene.project(v.at)

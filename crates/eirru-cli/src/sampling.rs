@@ -66,6 +66,18 @@ pub fn schedule(a: &Animation) -> Value {
         "fps":a.fps(), "duration_s":a.duration_s(), "frame_count":a.frame_count(),
         "preview_frame":a.preview_frame(), "camera_mode":a.camera_mode(), "clips":a.clips()
     });
+    let targets: Vec<_> = a.transform_targets().collect();
+    if !targets.is_empty() {
+        schedule["transform_targets"] = json!(targets);
+    }
+    let rigs = a.rigs().collect::<Vec<_>>();
+    if !rigs.is_empty() {
+        schedule["rigs"] = json!(rigs);
+    }
+    if a.camera_key_count() > 0 {
+        schedule["camera_key_count"] = json!(a.camera_key_count());
+        schedule["cuts_s"] = json!(a.camera_cuts().collect::<Vec<_>>());
+    }
     if let Some(duel) = a.duel() {
         schedule["duel"] = json!(duel);
     }
@@ -80,13 +92,25 @@ pub fn row(s: &Sample) -> Value {
         .motion_records()
         .map(|(object, motion)| {
             let mut point = motion.position;
-            point[1] += match object {
+            let h = match object {
                 Object::Car { size, .. } => size[1] * 0.5,
                 Object::Mannequin { height, .. } => height * 0.5,
                 Object::Box { .. } => 0.0,
             };
+            if let Some(pose) = motion.transform {
+                let d = pose.rotation().mul_vec3([0., h, 0.].into()).to_array();
+                for (v, u) in point.iter_mut().zip(d) {
+                    *v += u;
+                }
+            } else {
+                point[1] += h;
+            }
             let mut record = json!(motion);
-            record["screen_center_px"] = json!(scene.project(point));
+            record["screen_center_px"] = if motion.transform.is_some_and(|t| !t.visible) {
+                Value::Null
+            } else {
+                json!(scene.project(point))
+            };
             record
         })
         .collect();
@@ -98,8 +122,12 @@ pub fn row(s: &Sample) -> Value {
 
 /// Evaluated landmarks and contact state, on the same clock as the control row.
 pub fn poses(s: &Sample) -> Value {
-    json!({
+    let mut data = json!({
         "frame":s.frame, "time_s":s.time_s, "walk_model":eirru_core::WALK_MODEL,
         "actors":s.scene.joints().collect::<Vec<_>>(), "projections":s.scene.projections()
-    })
+    });
+    if !s.rigs.is_empty() {
+        data["rigs"] = json!(s.rigs);
+    }
+    data
 }

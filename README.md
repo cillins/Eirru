@@ -30,8 +30,13 @@ Agent 会搭建一个 4 秒的柱廊跟拍场景，校验全部 96 帧，返回�
 | --- | --- |
 | 自定义模型、场景坐标、资产实例 | [JSON 与 Python API](docs/agent-api.zh-CN.md) · [组合资产](docs/library.zh-CN.md#用函数搭出道具) |
 | 走位、运镜、地形 | [动画时间线](docs/animation.zh-CN.md#编写动画场景) · [脚底接地](docs/footing.zh-CN.md) |
+| 升桥、关节联动和多镜头切换（源码新增） | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
+| 用路径带动骑手、司机和车辆（源码新增） | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
+| 对照两套 30 秒追车预演（源码新增） | [画面对比与选用建议](examples/canal-chase/COMPARISON.md) · [20 镜与 15 镜 Eirru 工程](examples/canal-chase/README.md) · [Blender 源工程](examples/canal-chase/blender/Undertow.blend) |
 | 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [可选 MCP](docs/natural-language.zh-CN.md#本地-mcp) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
+
+关键帧和自动骨骼功能尚未发布。要运行升桥、转弯和追车示例，请用[当前源码构建](#从源码构建)的 CLI 和配套 Python 模块。两个追车工程都能在 Eirru 内直接预览和出片。只有修改或重建 Blender 源工程时才需要 Blender。上方的 1.0.0 安装包可继续使用原有示例。
 
 ## 下载与本地运行
 
@@ -145,7 +150,7 @@ cargo test --workspace --locked
 | 命令 | 检查内容 | 结果目录 |
 | --- | --- | --- |
 | `./scripts/accept.sh` | 上述源码检查、发行构建、设备读回、门框遮挡与人物位移 | `out/acceptance/doorway/` |
-| `./scripts/accept-animation.sh` | 视频解码、调速、帧采样与错误回执 | `out/acceptance/animation/` |
+| `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
 | `./scripts/accept-language.sh` | 从描述搭建场景、修改范围与预览像素 | `out/acceptance/language/` |
 | `./scripts/accept-reference.sh` | 六档参考、历史版本、Agent 缓存、双人交锋、导演白模与离线审片 | `out/acceptance/reference/` |
 | `python3 scripts/verify-library.py` | 归档两个剧本版本、提取资产、重放 22 镜并核对轨迹和提示词 | `out/acceptance/library/` |
@@ -171,7 +176,7 @@ python3 scripts/verify-prompts.py
 
 ## 打包与发布前检查
 
-在 Git 工作区根目录执行 `python3 scripts/check-release.py`，检查已跟踪和未被忽略的新增文件中是否包含本机用户目录。日常构建、试镜和验收产生的文件留在 `target/`、`out/` 和 `dist/`。
+在 Git 工作区根目录执行 `python3 scripts/check-release.py`，检查已跟踪和未被忽略的新增文件中是否包含本机用户目录。扫描压缩的 `.blend` 工程时，需要提供 `compression.zstd` 的 Python 或 PATH 中的 `zstd` 命令。日常构建、试镜和验收产生的文件留在 `target/`、`out/` 和 `dist/`。
 
 在 Apple Silicon Mac 上可构建两种发行包。
 

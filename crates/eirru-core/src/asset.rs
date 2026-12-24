@@ -1,7 +1,7 @@
 //! Inert, local-space snapshots of procedural geometry. Generator code lives
 //! outside the renderer. A scene can be rendered offline with no library.
 use crate::{
-    MAX_OBJECTS, Object, Profile, Scene, SceneError, box_half_extents,
+    MAX_OBJECTS, Object, Profile, Scene, SceneError, oriented_half_extents,
     validation::{check_id, finite},
 };
 use glam::{Quat, Vec3};
@@ -32,6 +32,10 @@ struct Part {
     yaw_deg: f32,
     #[serde(skip_serializing_if = "Option::is_none")]
     profile: Option<Profile>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rotation_deg: Option<[f32; 3]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tint: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     tone: Option<f32>,
 }
@@ -69,6 +73,8 @@ pub struct Instance {
     // The first physical slot also indexes the one logical motion track.
     #[serde(skip)]
     pub(crate) slots: Range<usize>,
+    #[serde(skip)]
+    pub(crate) animated_rotation: Option<Quat>,
 }
 fn unit() -> f32 {
     1.0
@@ -130,7 +136,7 @@ impl Asset {
         let mut min = Vec3::INFINITY;
         let mut max = Vec3::NEG_INFINITY;
         for p in &self.parts {
-            let h = box_half_extents(p.size, Some(p.yaw_deg));
+            let h = oriented_half_extents(p.size, Some(p.yaw_deg), p.rotation_deg);
             let c = Vec3::from(p.center);
             min = min.min(c - h);
             max = max.max(c + h);
@@ -196,6 +202,17 @@ impl Asset {
             if !p.yaw_deg.is_finite() {
                 return Err(error(format!("{here}.yaw_deg"), "invalid yaw"));
             }
+            if let Some(r) = p.rotation_deg {
+                finite(&format!("{here}.rotation_deg"), r)?;
+            }
+            if p.tint
+                .is_some_and(|rgb| rgb.iter().any(|v| !(0.0..=1.0).contains(v)))
+            {
+                return Err(error(
+                    format!("{here}.tint"),
+                    "expected three linear RGB factors in 0..1",
+                ));
+            }
             if p.tone.is_some_and(|t| !(0.0..=1.).contains(&t)) {
                 return Err(error(format!("{here}.tone"), "expected 0..1"));
             }
@@ -212,7 +229,15 @@ impl Instance {
         self.label.as_deref().unwrap_or(&self.asset.label)
     }
     fn rotate(&self, p: [f32; 3]) -> Vec3 {
-        Quat::from_rotation_y(self.yaw_deg.to_radians()) * (Vec3::from(p) * self.scale)
+        let local = Quat::from_rotation_y(self.yaw_deg.to_radians()) * (Vec3::from(p) * self.scale);
+        self.animated_rotation.map_or(local, |q| q * local)
+    }
+    fn anchor_heading(&self, local_yaw: f32) -> f32 {
+        let yaw = self.yaw_deg + local_yaw;
+        self.animated_rotation.map_or(yaw, |q| {
+            let f = q * (Quat::from_rotation_y(yaw.to_radians()) * Vec3::Z);
+            f.x.atan2(f.z).to_degrees()
+        })
     }
     pub fn anchors(&self) -> BTreeMap<&str, Anchor> {
         self.asset
@@ -223,7 +248,7 @@ impl Instance {
                     k.as_str(),
                     Anchor {
                         position: (Vec3::from(self.at) + self.rotate(a.position)).to_array(),
-                        yaw_deg: self.yaw_deg + a.yaw_deg,
+                        yaw_deg: self.anchor_heading(a.yaw_deg),
                     },
                 )
             })
@@ -282,7 +307,7 @@ impl Instance {
                 let center = at + instance.rotate(p.center);
                 let size = Vec3::from(p.size) * instance.scale;
                 let yaw = p.yaw_deg + instance.yaw_deg;
-                let half = box_half_extents(size.to_array(), Some(yaw));
+                let half = oriented_half_extents(size.to_array(), Some(yaw), p.rotation_deg);
                 if size.min_element() <= 0.
                     || !(center.abs() + half).is_finite()
                     || !yaw.is_finite()
@@ -295,6 +320,8 @@ impl Instance {
                     size: size.to_array(),
                     yaw_deg: (yaw != 0.).then_some(yaw),
                     profile: p.profile,
+                    rotation_deg: p.rotation_deg,
+                    tint: p.tint,
                     tone: p.tone,
                 });
             }

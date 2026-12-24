@@ -101,6 +101,10 @@ struct Fields {
     #[serde(default, deserialize_with = "present")]
     yaw_deg: Option<f32>,
     #[serde(default, deserialize_with = "present")]
+    rotation_deg: Option<[f32; 3]>,
+    #[serde(default, deserialize_with = "present")]
+    tint: Option<[f32; 3]>,
+    #[serde(default, deserialize_with = "present")]
     profile: Option<crate::Profile>,
 }
 
@@ -165,6 +169,14 @@ impl Fields {
             self.yaw_deg.is_some() && !(oriented && self.kind == "box"),
         )?;
         extra(
+            "rotation_deg",
+            self.rotation_deg.is_some() && !(oriented && self.kind == "box"),
+        )?;
+        extra(
+            "tint",
+            self.tint.is_some() && !(oriented && self.kind == "box"),
+        )?;
+        extra(
             "profile",
             self.profile.is_some() && !(oriented && self.kind == "box"),
         )?;
@@ -226,7 +238,21 @@ impl Fields {
                         "expected a finite rotation in degrees",
                     ));
                 }
-                let half = crate::box_half_extents(s.to_array(), self.yaw_deg);
+                if let Some(r) = self.rotation_deg {
+                    finite(&path("rotation_deg"), r)?;
+                }
+                if self
+                    .tint
+                    .is_some_and(|rgb| rgb.iter().any(|v| !(0.0..=1.0).contains(v)))
+                {
+                    return Err(SceneError::new(
+                        "INVALID_TINT",
+                        path("tint"),
+                        "expected three linear RGB factors in 0..1",
+                    ));
+                }
+                let half =
+                    crate::oriented_half_extents(s.to_array(), self.yaw_deg, self.rotation_deg);
                 if !(c + half).is_finite() || !(c - half).is_finite() {
                     return Err(SceneError::new(
                         "INVALID_SIZE",
@@ -244,6 +270,8 @@ impl Fields {
                 Ok(Object::Box {
                     tone: self.tone,
                     yaw_deg: self.yaw_deg,
+                    rotation_deg: self.rotation_deg,
+                    tint: self.tint,
                     profile: self.profile,
                     id: self.id,
                     center,
