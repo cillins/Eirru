@@ -17,9 +17,16 @@ def paint(color):
     return {"tone": 1, "tint": color} if isinstance(color, tuple) else {"tone": color}
 
 
-def part(b, at, size, color=WHITE, *, rot=None, profile=None):
+def part(b, at, size, color=WHITE, *, rot=None, profile=None, detail="core"):
     w, d, h = size
-    b.box(xyz(at), (w, h, d), profile=profile, rotation_deg=angles(rot) if rot else None, **paint(color))
+    b.box(
+        xyz(at),
+        (w, h, d),
+        profile=profile,
+        detail=detail,
+        rotation_deg=angles(rot) if rot else None,
+        **paint(color),
+    )
 
 
 def ball(b, at, size, color=WHITE):
@@ -28,8 +35,8 @@ def ball(b, at, size, color=WHITE):
     part(b, at, size, color, profile="sphere")
 
 
-def rod(b, a, end, diameter, color):
-    b.rod(xyz(a), xyz(end), diameter, **paint(color))
+def rod(b, a, end, diameter, color, *, detail="core"):
+    b.rod(xyz(a), xyz(end), diameter, detail=detail, **paint(color))
 
 
 def put(doc, name, asset, keys=None, *, parent=None, at=ZERO, pivot=None, yaw=0):

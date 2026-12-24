@@ -2,7 +2,7 @@
 
 import sys
 
-from eirru import asset, camera_key, instance, key, track, write
+from eirru import asset, camera_key, instance, key, shot_cue, track, write
 
 
 @asset("span", label="活动桥面")
@@ -49,6 +49,10 @@ def shot():
         "timeline": {
             "duration_s": 3,
             "fps": 24,
+            "shots": [
+                shot_cue(0, "栏杆升起，汽车沿抬高的桥面加速", subjects=["arm", "deck", "car"]),
+                shot_cue(27, "从对岸跟拍汽车越过水面", subjects=["car", "bank"], events=[(56, "车轮落地")]),
+            ],
             "transforms": [
                 track(
                     "arm",

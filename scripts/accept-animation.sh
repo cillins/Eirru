@@ -24,7 +24,7 @@ printf 'Run directory: %s\n' "$EIRRU_VIDEO_DIR"
     python3 -B scripts/verify-autorig.py --bin "$bin"
     for take in canal-run undertow; do
         "$bin" --json animate "examples/canal-chase/$take.json" --out "$EIRRU_VIDEO_DIR/$take" \
-            --appearance clay > "$EIRRU_VIDEO_DIR/$take-receipt.json"
+            --appearance clay --split-shots > "$EIRRU_VIDEO_DIR/$take-receipt.json"
         python3 -B examples/canal-chase/check.py "$EIRRU_VIDEO_DIR/$take"
     done
 } 2>&1 | tee "$EIRRU_VIDEO_DIR/checks.txt"

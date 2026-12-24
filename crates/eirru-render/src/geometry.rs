@@ -124,6 +124,16 @@ impl Geometry {
             if transform.is_some_and(|p| !p.visible) {
                 continue;
             }
+            if level == Appearance::Director
+                && let Some(pose) = transform
+                && let Some(part) = pose.rig_part
+                && g.director_rider(scene, index, pose, part)
+            {
+                continue;
+            }
+            if !scene.show_part(index, level) {
+                continue;
+            }
             let (center, half) = match object {
                 Object::Box {
                     center,
@@ -150,7 +160,13 @@ impl Geometry {
                     let tone = match level {
                         Appearance::Clay => tone.unwrap_or(0.62),
                         Appearance::Director | Appearance::Action => {
-                            director::set_tone(size, center.y, motion.is_some())
+                            // Keep large contrast breaks (tyres, cockpit, handheld
+                            // props) without reproducing authored surface shading.
+                            if transform.is_some() && tone.is_some_and(|t| t < 0.14) {
+                                0.085
+                            } else {
+                                director::set_tone(size, center.y, motion.is_some())
+                            }
                         }
                         _ => reference_tone(level, size, center.y, motion.is_some()),
                     };
@@ -270,11 +286,63 @@ impl Geometry {
         if let Some((min, max)) = scene.light_bounds() {
             g.min = min;
             g.max = max;
-        } else if scene.objects().is_empty() {
+        } else if !g.min.is_finite() {
             g.min = -Vec3::ONE;
             g.max = Vec3::ONE;
         }
         g
+    }
+
+    /// Draw a seated blocking figure in bone space. The torso follows the
+    /// solved spine, and the offset sphere still indicates the look direction.
+    /// Keep gestures and props connected throughout the edit.
+    fn director_rider(
+        &mut self,
+        scene: &Scene,
+        index: usize,
+        pose: &eirru_core::TransformSample,
+        part: eirru_core::RigPart,
+    ) -> bool {
+        use eirru_core::{Bone::*, Profile, VehicleKind};
+        let (shape, offset, size) = match part.bone {
+            Head => (Profile::Sphere, vec3(0., 0., -0.043), Vec3::splat(0.344)),
+            Torso => (
+                Profile::Cylinder,
+                vec3(0., 0.189, 0.),
+                vec3(0.37, 0.578, 0.37),
+            ),
+            Pelvis => return true,
+            UpperArmL | UpperArmR | ForearmL | ForearmR | PalmL | PalmR => return !part.keep_arms,
+            ThighL | ThighR | ShinL | ShinR | BootL | BootR => return !part.keep_legs,
+            _ => return false,
+        };
+        if !scene.show_proxy(index, self.level) {
+            return true;
+        }
+        let center = Vec3::from(pose.pivot) + pose.rotation() * (offset * pose.scale);
+        let scale = size * pose.scale;
+        let mut proxy = Instance::new(center, scale, 0.);
+        proxy.rotation_xyzw = pose.rotation_xyzw;
+        proxy.tint = match part.kind {
+            VehicleKind::Motorcycle => [0.96, 0.145, 0.037],
+            VehicleKind::Car => [0.06, 0.41, 0.63],
+        };
+        self.boxes
+            .entry((
+                Some(shape),
+                if part.bone == Head {
+                    0.95_f32
+                } else {
+                    0.60_f32
+                }
+                .to_bits(),
+            ))
+            .or_default()
+            .push(proxy);
+        let half = glam::Mat3::from_quat(pose.rotation()).abs() * (scale * 0.5);
+        self.min = self.min.min(center - half);
+        self.max = self.max.max(center + half);
+        true
     }
 
     /// Short, neutral contact patches, only on a real supporting plane. The
@@ -451,6 +519,90 @@ fn reference_tone(level: Appearance, size: Vec3, y: f32, moving: bool) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asset_detail_filters_instances_and_parts_without_changing_scene_geometry() {
+        use eirru_core::Document;
+        use serde_json::json;
+        let mut doc: serde_json::Value =
+            serde_json::from_slice(include_bytes!("../../../examples/agent/scene.json")).unwrap();
+        doc["objects"] = json!([]);
+        let asset = json!({"schema":"eirru.asset/1","id":"test","label":"车轮","version":1,"parts":[
+            {"id":"badge","center":[0,0,0],"size":[0.1,0.1,0.1],"detail":"decor"},
+            {"id":"tyre","center":[0,0,0],"size":[1,1,1]},
+            {"id":"spoke","center":[0,0,0],"size":[0.1,1,0.1],"detail":"action"}
+        ]});
+        doc["instances"] = json!([{"id":"left","asset":asset,"at":[-1,0,0]},
+                                {"id":"right","asset":asset,"at":[1,0,0],"detail":"decor"}]);
+        let Document::Still(scene) = Document::parse(&serde_json::to_vec(&doc).unwrap()).unwrap()
+        else {
+            panic!()
+        };
+        for (level, n) in [
+            (Appearance::Director, 1),
+            (Appearance::Minimal, 1),
+            (Appearance::Action, 2),
+            (Appearance::Clay, 6),
+        ] {
+            let g = Geometry::for_appearance(&scene, level);
+            assert_eq!(g.boxes.values().map(Vec::len).sum::<usize>(), n);
+            assert_eq!(scene.objects().len(), 6);
+            assert!(scene.show_proxy(0, level));
+            assert!(!scene.show_proxy(1, level));
+            assert_eq!(scene.show_proxy(3, level), level == Appearance::Clay);
+        }
+        doc["instances"][0]["detail"] = json!("unknown");
+        assert!(Document::parse(&serde_json::to_vec(&doc).unwrap()).is_err());
+    }
+
+    #[test]
+    fn seated_proxies_keep_the_authored_hand_action_and_physical_contacts() {
+        use eirru_core::{Bone, Document, Profile};
+        let data = std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../examples/canal-chase/undertow.json"
+        ))
+        .unwrap();
+        let Document::Animated(a) = Document::parse(&data).unwrap() else {
+            panic!()
+        };
+        for f in [144, 259, 288, 544] {
+            let sample = a.sample_frame(f).unwrap();
+            let positions = serde_json::to_value(&sample.rigs).unwrap();
+            let scene = &sample.scene;
+            let director = Geometry::for_appearance(scene, Appearance::Director);
+            let action = Geometry::for_appearance(scene, Appearance::Action);
+            let clay = Geometry::for_appearance(scene, Appearance::Clay);
+            let count = |g: &Geometry| g.boxes.values().map(Vec::len).sum::<usize>();
+            assert!(count(&director) < count(&action) && count(&action) < count(&clay));
+            for rig in &sample.rigs {
+                let head = Vec3::from(rig.joints[&Bone::Head]);
+                let near = |i: &&Instance| Vec3::from_slice(&i.origin_sin).distance(head) < 0.06;
+                assert_eq!(
+                    director
+                        .boxes
+                        .iter()
+                        .filter(|((p, _), _)| *p == Some(Profile::Sphere))
+                        .flat_map(|(_, v)| v)
+                        .filter(near)
+                        .count(),
+                    1
+                );
+                let palm = Vec3::from(rig.joints[&Bone::PalmR]);
+                let drawn = director
+                    .boxes
+                    .values()
+                    .flatten()
+                    .any(|i| Vec3::from_slice(&i.origin_sin).distance(palm) < 0.01);
+                assert_eq!(
+                    drawn,
+                    rig.target == "bike",
+                    "bind hands only where the action needs them"
+                );
+            }
+            assert_eq!(positions, serde_json::to_value(&sample.rigs).unwrap());
+        }
+    }
 
     #[test]
     fn director_follows_only_the_root_including_walk_stop_and_turn() {

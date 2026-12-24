@@ -106,3 +106,114 @@ fn sequences_and_preserved_previews() {
         fs::read(dir.join("with frames/frames/frame_000003.png")).unwrap()
     );
 }
+
+#[test]
+#[ignore = "requires a real renderer, ffmpeg and ffprobe"]
+fn split_preserves_boundary_pixels_notes_and_short_fractional_durations() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    let mut doc = study(320);
+    doc["schema"] = json!("director.animation/0.3");
+    let tl = &mut doc["timeline"];
+    tl["fps"] = json!(24);
+    tl["duration_s"] = json!(2);
+    tl["camera"] = json!({"mode":"keyframes","keys":[
+        {"time_s":0,"eye":[0,2,5],"target":[0,1,0]},
+        {"time_s":47./24.,"eye":[4,3,0],"target":[0,1,0],"cut":true}
+    ]});
+    tl["shots"] = json!([
+        {"start_frame":0,"intent":"人物走向路口","subjects":["walker"]},
+        {"start_frame":47,"intent":"侧面停留","events":[{"frame":47,"text":"切到远景"}]}
+    ]);
+    save(dir.join("edit.json"), &doc);
+    let empty = dir.join("empty");
+    fs::create_dir(&empty).unwrap();
+    for (dest, flag, path) in [
+        ("video", "--keep-frames", None),
+        ("PNG 序列", "--frames-only", Some(empty.as_path())),
+    ] {
+        let result = run(
+            dir,
+            &[
+                "animate",
+                "edit.json",
+                "--split-shots",
+                flag,
+                "--note",
+                "清晨",
+                "--out",
+                dest,
+            ],
+            path,
+            0,
+        );
+        let root = dir.join(dest);
+        let manifest = get(&root.join("manifest.json"));
+        assert_eq!(result["shots"], manifest["shots"]);
+        let shots = result["shots"].as_array().unwrap();
+        assert_eq!(shots.len(), 2);
+        for ((n, first, last), shot) in [(1, 0, 46), (2, 47, 47)].into_iter().zip(shots) {
+            assert_eq!(shot["start_frame"], first);
+            assert_eq!(shot["end_frame"], last + 1);
+            let file = |key: &str| root.join(shot["paths"][key].as_str().unwrap());
+            for (name, f) in [("first", first), ("last", last)] {
+                assert_eq!(
+                    fs::read(file(name)).unwrap(),
+                    fs::read(root.join(format!("frames/frame_{f:06}.png"))).unwrap()
+                );
+            }
+            let guide = get(&file("prompt_data"));
+            let cli = run(
+                dir,
+                &[
+                    "prompt",
+                    "edit.json",
+                    "--shot",
+                    &n.to_string(),
+                    "--note",
+                    "清晨",
+                ],
+                None,
+                0,
+            );
+            for key in ["text", "short_text"] {
+                assert_eq!(guide[key], cli[key]);
+                assert!(guide[key].as_str().unwrap().ends_with("清晨"));
+            }
+            assert_eq!(guide["index"], n);
+            if path.is_some() {
+                assert!(shot["paths"]["video"].is_null() && shot["decoded_stream"].is_null());
+            } else {
+                assert!(file("video").is_file());
+                assert_eq!(
+                    shot["decoded_stream"]["nb_read_frames"],
+                    (last + 1 - first).to_string()
+                );
+            }
+        }
+    }
+    let v = run(
+        dir,
+        &[
+            "reference",
+            "edit.json",
+            "--video",
+            "--split-shots",
+            "--out",
+            "with-reference",
+        ],
+        None,
+        0,
+    );
+    assert_eq!(v["video"], true);
+    assert!(dir.join("with-reference/shots/02/reference.mp4").is_file());
+    let selected = run(
+        dir,
+        &["reference", "edit.json", "--frame", "47", "--out", "still"],
+        None,
+        0,
+    );
+    assert_eq!(selected["video"], false);
+    let ref_text = fs::read_to_string(dir.join("still/prompt.txt")).unwrap();
+    assert!(ref_text.contains("切到远景") && !ref_text.contains("走向路口"));
+}

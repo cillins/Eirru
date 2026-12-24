@@ -64,6 +64,10 @@ impl Encoder {
             "16",
             "-pix_fmt",
             "yuv420p",
+            // The default 1 kHz MP4 movie clock rounds 47 frames at 24 fps
+            // to 1.958 seconds. Keep edit-list durations on the frame grid.
+            "-movie_timescale",
+            &fps,
             "-movflags",
             "+faststart",
             "-f",
@@ -121,14 +125,14 @@ impl Encoder {
         Ok(())
     }
 
-    pub fn finish(mut self, a: &Animation) -> Result<Value, Failure> {
+    pub fn finish(mut self, a: &Animation, frames: u32) -> Result<Value, Failure> {
         self.process.stdin.take();
         let exit = self.process.wait().map_err(|e| self.error(e))?;
         if !exit.success() {
             return Err(self.error(exit));
         }
         let pending = self.pending.take().unwrap();
-        let stream = verify(pending.path(), a)?;
+        let stream = verify(pending.path(), a, frames)?;
         let file = pending
             .persist_noclobber(&self.output)
             .map_err(|e| Failure::file("WRITE_ERROR", &self.output, e.error))?;
@@ -140,7 +144,7 @@ impl Encoder {
     }
 }
 
-fn verify(path: &Path, a: &Animation) -> Result<Value, Failure> {
+fn verify(path: &Path, a: &Animation, frames: u32) -> Result<Value, Failure> {
     let probe = Command::new("ffprobe")
         .args([
             "-v",
@@ -179,8 +183,8 @@ fn verify(path: &Path, a: &Animation) -> Result<Value, Failure> {
         || stream["nb_read_frames"]
             .as_str()
             .and_then(|n| n.parse::<u32>().ok())
-            != Some(a.frame_count())
-        || !duration.is_some_and(|d| (d - a.duration_s()).abs() <= 0.00001)
+            != Some(frames)
+        || !duration.is_some_and(|d| (d - f64::from(frames) / f64::from(a.fps())).abs() <= 0.00001)
     {
         return Err(fail(format!(
             "decoded stream does not match the timeline: {stream}"

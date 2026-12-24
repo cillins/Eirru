@@ -6,6 +6,7 @@ from pathlib import Path
 import eirru
 from avenue import avenue, traffic
 from canal import harbour
+from cues import canal_run
 from pursuit import car
 from rider import motorcycle
 from shots import camera_keys
@@ -39,6 +40,7 @@ def shot(width):
     harbour(doc)
     car(doc)
     motorcycle(doc)
+    doc["timeline"]["shots"] = canal_run()
     return doc
 
 

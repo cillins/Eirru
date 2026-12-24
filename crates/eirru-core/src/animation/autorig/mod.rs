@@ -152,8 +152,18 @@ pub struct RiderSample {
     pub leg_lengths_m: [f32; 2],
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct RigPart {
+    pub bone: Bone,
+    pub kind: VehicleKind,
+    pub keep_arms: bool,
+    pub keep_legs: bool,
+}
+
 #[derive(Debug)]
 pub(super) struct Solver {
+    keep_arms: bool,
+    keep_legs: bool,
     pub(super) description: RigDescription,
     pub(super) slots: Vec<usize>,
     motion: drive::Drive,
@@ -260,7 +270,22 @@ impl Solver {
                     ));
                 }
             };
+            // Keep silhouette continuity across cuts. Never hide a limb supporting
+            // a prop, even while that prop is temporarily off screen.
+            let attached = |roles: &[Bone]| {
+                roles.iter().filter_map(|bone| bones.get(bone)).any(|id| {
+                    timeline
+                        .transforms
+                        .iter()
+                        .any(|t| t.parent.as_ref() == Some(id))
+                })
+            };
+            let keep_arms = rider.as_ref().is_some_and(rider::Rider::has_gesture)
+                || attached(&[UpperArmL, UpperArmR, ForearmL, ForearmR, PalmL, PalmR]);
+            let keep_legs = attached(&[ThighL, ThighR, ShinL, ShinR, BootL, BootR]);
             rigs.push(Self {
+                keep_arms,
+                keep_legs,
                 description: RigDescription {
                     kind: spec.kind,
                     target: spec.target.clone(),
@@ -307,8 +332,45 @@ impl Solver {
                 scale: p.scale,
                 visible: true,
                 last_jump_s: 0.,
+                rig_part: Some(RigPart {
+                    bone: *bone,
+                    kind: self.description.kind,
+                    keep_arms: self.keep_arms,
+                    keep_legs: self.keep_legs,
+                }),
             });
         }
         out
+    }
+}
+
+/// Motion facts for prompt generation. These are controls and contact states,
+/// independent of any role assigned to a prop by the author.
+#[derive(Default)]
+pub struct RigMotion {
+    pub motion_s: f64,
+    pub airborne: bool,
+    pub bank_deg: f32,
+    pub speed_m_s: f32,
+    pub look_deg: f32,
+    pub duck: f32,
+    pub tuck: f32,
+    pub hand_weights: [f32; 2],
+}
+
+impl Solver {
+    pub(super) fn motion_at(&self, t: f64) -> RigMotion {
+        let state = self.motion.sample(t);
+        let mut motion = RigMotion {
+            motion_s: state.clock,
+            airborne: state.airborne,
+            bank_deg: state.bank.to_degrees(),
+            speed_m_s: state.speed,
+            ..Default::default()
+        };
+        if let Some(rider) = &self.rider {
+            rider.read_controls(t, &mut motion);
+        }
+        motion
     }
 }

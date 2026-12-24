@@ -1,7 +1,7 @@
 //! Scene and timeline data. Parsing, validation and projection do not need a GPU.
 mod animation;
 mod asset;
-pub use asset::{ASSET_SCHEMA, Anchor, Asset, Bounds, Instance, valid_key};
+pub use asset::{ASSET_SCHEMA, Anchor, Asset, Bounds, Detail, Instance, valid_key};
 mod appearance;
 mod camera;
 mod terrain;
@@ -10,9 +10,9 @@ mod validation;
 pub use animation::{
     ACTION_HEAD_RADIUS, ANIMATION_SCHEMA, Action, Animation, ArmIk, Beat, Body, Bone, CameraMode,
     Contact, Duel, FIST_RADIUS, Foot, FootIk, Framing, Grounding, Hand, JointSample, Motion, Pose,
-    ResolvedClip, Response, Review, RiderSample, Rig, RigDescription, RigSample, SOLE_RINGS,
-    Sample, Side, TIRE_RADIUS_RATIO, Target, TransformSample, VehicleKind, WALK_MODEL, Warning,
-    WheelSample, arm_centers, leg_centers,
+    ResolvedClip, Response, Review, RiderSample, Rig, RigDescription, RigMotion, RigPart,
+    RigSample, SOLE_RINGS, Sample, Shot, ShotCue, ShotEvent, Side, TIRE_RADIUS_RATIO, Target,
+    TransformSample, VehicleKind, WALK_MODEL, Warning, WheelSample, arm_centers, leg_centers,
 };
 pub use appearance::Appearance;
 pub use camera::{Camera, MannequinProjection};

@@ -26,6 +26,8 @@ pub struct Anchor {
 #[serde(deny_unknown_fields)]
 struct Part {
     id: String,
+    #[serde(default, skip_serializing_if = "Detail::core")]
+    detail: Detail,
     center: [f32; 3],
     size: [f32; 3],
     #[serde(default)]
@@ -62,6 +64,8 @@ pub struct Asset {
 #[serde(deny_unknown_fields)]
 pub struct Instance {
     pub id: String,
+    #[serde(default, skip_serializing_if = "Detail::core")]
+    pub detail: Detail,
     pub asset: Arc<Asset>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
@@ -76,6 +80,30 @@ pub struct Instance {
     #[serde(skip)]
     pub(crate) animated_rotation: Option<Quat>,
 }
+/// Presentation only. Never remove a part from simulation or its anchors.
+#[derive(Debug, Clone, Copy, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Detail {
+    #[default]
+    Core,
+    Action,
+    Decor,
+}
+
+impl Detail {
+    fn core(&self) -> bool {
+        *self == Self::Core
+    }
+    pub fn shown(self, level: crate::Appearance) -> bool {
+        use crate::Appearance::*;
+        match self {
+            Self::Core => true,
+            Self::Action => matches!(level, Action | Clay),
+            Self::Decor => level == Clay,
+        }
+    }
+}
+
 fn unit() -> f32 {
     1.0
 }
@@ -331,6 +359,29 @@ impl Instance {
 }
 
 impl Scene {
+    /// Filter the instance and the local part independently. Loose primitives
+    /// have no asset detail policy. Indexing follows Scene::objects().
+    pub fn show_part(&self, slot: usize, level: crate::Appearance) -> bool {
+        let Some(index) = self.owner(slot) else {
+            return true;
+        };
+        let instance = &self.instances[index];
+        instance.detail.shown(level)
+            && instance.asset.parts[slot - instance.slots.start]
+                .detail
+                .shown(level)
+    }
+    /// A whole-instance proxy replaces every visible part but is emitted only
+    /// once, even when the first local part is decorative.
+    pub fn show_proxy(&self, slot: usize, level: crate::Appearance) -> bool {
+        self.owner(slot).is_some_and(|i| {
+            let v = &self.instances[i];
+            v.slots.start == slot
+                && v.detail.shown(level)
+                && v.asset.parts.iter().any(|part| part.detail.shown(level))
+        })
+    }
+
     pub fn instances(&self) -> &[Instance] {
         &self.instances
     }

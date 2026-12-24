@@ -146,6 +146,38 @@ def check_undertow(samples, pos):
     return duck, slow, clearance
 
 
+def check_shots(movie, scene, timing):
+    manifest = json.loads((movie / "manifest.json").read_text())
+    if "shots" not in manifest:
+        return
+    full = json.loads((movie / "prompt.json").read_text())
+    shots = manifest["shots"]
+    assert len(shots) == len(full["segments"]) == len(full["shots"]) == timing.shots
+    cues = scene["timeline"]["shots"]
+    starts = [0] + [i for i, k in enumerate(scene["timeline"]["camera"]["keys"]) if k.get("cut")]
+    ends = starts[1:] + [720]
+    for n, (shot, cue, guide, start, end) in enumerate(
+        zip(shots, cues, full["shots"], starts, ends, strict=True), 1
+    ):
+        require(
+            shot["index"] == n and (shot["start_frame"], shot["end_frame"]) == (start, end), f"shot {n} range"
+        )
+        require(shot["cue"] == cue and guide["intent"] == cue["intent"], f"shot {n} cue")
+        require(guide["subjects"] == cue.get("subjects", []), f"shot {n} subjects")
+        paths = {k: movie / v for k, v in shot["paths"].items()}
+        require(all(p.is_file() and p.stat().st_size for p in paths.values()), f"shot {n} files")
+        require(paths["prompt"].read_text().strip() == guide["text"], f"shot {n} prompt")
+        require(paths["prompt_short"].read_text().strip() == guide["short_text"], f"shot {n} short prompt")
+        require(int(shot["decoded_stream"]["nb_read_frames"]) == end - start, f"shot {n} video")
+        for src, local in zip(cue.get("events", []), guide["events"], strict=True):
+            require(
+                src["frame"] == local["frame"] + start and local["text"] == src["text"], f"shot {n} event"
+            )
+            require(math.isclose(local["frame"] / 24, local["time_s"]), f"shot {n} local clock")
+    for word in ("逆行", "卡车", "开枪", "挡风玻璃", "司机", "躲闪", "抬起", "慢动作", "游船", "落地"):
+        require(word in full["text"] and word in full["short_text"], f"missing beat {word}")
+
+
 def check(movie):
     validation = json.loads((movie / "validation.json").read_text())
     timeline = validation["timeline"]
@@ -160,6 +192,7 @@ def check(movie):
     )
     scene = json.loads((movie / "scene.json").read_text())
     timing = CUTS[scene["id"]]
+    check_shots(movie, scene, timing)
     keys = scene["timeline"]["camera"]["keys"]
     authored = next(r["path"] for r in scene["timeline"]["rigs"] if r["target"] == "bike")
     cuts = [k["time_s"] for k in keys if k.get("cut")]

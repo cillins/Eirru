@@ -1,3 +1,4 @@
+mod split;
 use crate::{Failure, VERSION, elapsed_ms, prompt::Prompt, sampling, video::Encoder};
 use eirru_core::{Action, Animation, Appearance};
 use eirru_render::{Frame, Renderer};
@@ -21,6 +22,12 @@ pub struct Options {
     /// Write PNG frames without requiring FFmpeg or ffprobe
     #[arg(long)]
     frames_only: bool,
+    /// Also export each camera shot with its own prompts, boundary PNGs and verified video
+    #[arg(long)]
+    pub split_shots: bool,
+    /// Creative direction applied to the film and each independent shot
+    #[arg(long)]
+    note: Option<String>,
 }
 
 impl Options {
@@ -123,7 +130,7 @@ pub fn run(
     let appearance = opts
         .appearance
         .unwrap_or_else(|| a.base().render_appearance());
-    let prompt = Prompt::movie(a, appearance, None);
+    let prompt = Prompt::movie(a, appearance, None).with_note(opts.note.as_deref())?;
     let (result, text, _) = shot(a, source, dir, opts, start, None, &prompt)?;
     Ok((result, text))
 }
@@ -165,6 +172,9 @@ pub(crate) fn shot(
     let preview = renderer.render_with(&a.sample_frame(a.preview_frame())?.scene, appearance)?;
     png(&dir.join("preview.png"), &preview)?;
     let mut encoder = video.then(|| Encoder::start(dir, a)).transpose()?;
+    let mut split = opts
+        .split_shots
+        .then(|| split::Split::new(dir, a, prompt, video));
     let frames = dir.join("frames");
     if save_frames {
         fs::create_dir(&frames).map_err(|e| Failure::file("WRITE_ERROR", &frames, e))?;
@@ -194,6 +204,9 @@ pub(crate) fn shot(
                 if let Some(encoder) = &mut encoder {
                     encoder.write(&image.rgba)?;
                 }
+                if let Some(split) = &mut split {
+                    split.push(i, image)?;
+                }
                 writeln!(writer, "{}", sampling::row(&s))
                     .map_err(|e| Failure::file("WRITE_ERROR", &trajectory, e))?;
                 writeln!(joints, "{}", sampling::poses(&s))
@@ -202,7 +215,7 @@ pub(crate) fn shot(
             Ok(())
         })
     })?;
-    let encoding = encoder.map(|e| e.finish(a)).transpose()?;
+    let encoding = encoder.map(|e| e.finish(a, a.frame_count())).transpose()?;
     let adjusted: Vec<_> = a
         .clips()
         .iter()
@@ -238,6 +251,9 @@ pub(crate) fn shot(
     });
     if !scene.instances().is_empty() {
         manifest["assets"]["instances"] = crate::instance_summary(scene);
+    }
+    if let Some(split) = split {
+        manifest["shots"] = Value::Array(split.entries);
     }
     // The manifest is the success marker, published only after every check.
     report(&dir.join("manifest.json"), &manifest)?;

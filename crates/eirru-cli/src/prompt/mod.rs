@@ -2,6 +2,8 @@
 //! resolved motion and the selected render, never on a user's edit history.
 mod composition;
 mod events;
+mod shots;
+pub(crate) use shots::{ShotPrompt, still_cue};
 
 use crate::{Failure, export, project, read_scene, reference, sampling::Selection};
 use eirru_core::{Animation, Appearance, Document, Duel, Scene};
@@ -30,6 +32,9 @@ pub struct Options {
     /// Generate guidance for just one sampled time
     #[arg(long, allow_negative_numbers = true)]
     time: Option<f64>,
+    /// Select a one-based camera shot. Event times start at zero for this shot.
+    #[arg(long, conflicts_with_all=["frame","time"])]
+    shot: Option<usize>,
     /// Print the short version without time ranges
     #[arg(long)]
     short: bool,
@@ -117,6 +122,8 @@ pub(crate) struct Prompt {
     camera: String,
     roles: Vec<Role>,
     segments: Vec<Segment>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub shots: Vec<ShotPrompt>,
     pub text: String,
     pub short_text: String,
 }
@@ -131,13 +138,13 @@ pub(crate) fn number(v: f64) -> String {
 impl Prompt {
     pub fn document(doc: &Document, appearance: Appearance, intent: Option<&Intent>) -> Self {
         match doc {
-            Document::Still(s) => Self::still(s, appearance, intent, None, None),
+            Document::Still(s) => Self::still(s, appearance, intent, None, None, None),
             Document::Animated(a) => Self::movie(a, appearance, intent),
         }
     }
 
     pub fn movie(a: &Animation, appearance: Appearance, intent: Option<&Intent>) -> Self {
-        Self::compose(a.base(), Some(a), appearance, intent, None, a.duel())
+        Self::compose(a.base(), Some(a), appearance, intent, None, a.duel(), None)
     }
 
     pub fn still(
@@ -146,8 +153,9 @@ impl Prompt {
         intent: Option<&Intent>,
         time: Option<f64>,
         pair: Option<&Duel>,
+        cue: Option<&str>,
     ) -> Self {
-        Self::compose(scene, None, appearance, intent, time, pair)
+        Self::compose(scene, None, appearance, intent, time, pair, cue)
     }
 
     fn compose(
@@ -157,16 +165,29 @@ impl Prompt {
         intent: Option<&Intent>,
         time: Option<f64>,
         pair: Option<&Duel>,
+        cue: Option<&str>,
     ) -> Self {
         let color = matches!(appearance, Appearance::Director | Appearance::Action);
         let roles = composition::roles(scene, pair, color);
         let camera = composition::camera(scene, a, &roles);
-        let layout = composition::layout(scene, intent, &roles, time.is_none(), a);
+        let layout = if let Some(cue) = cue {
+            format!("{cue}。")
+        } else if a.is_some_and(|anim| anim.shots().iter().any(|s| s.cue.is_some())) {
+            String::new()
+        } else {
+            composition::layout(scene, intent, &roles, time.is_none(), a)
+        };
         let identity = composition::identity(&roles, a.is_some());
-        let direction = composition::guidance(scene, appearance, &roles, a);
-        let segments = a.map(|a| events::describe(a, &roles)).unwrap_or_default();
+        let direction = if cue.is_some() {
+            "保留主体姿态、位置与遮挡关系，按成片设定补全外观，忽略白模造型和配色。".to_owned()
+        } else {
+            composition::guidance(scene, appearance, &roles, a)
+        };
+        let (segments, shots) = a
+            .map(|a| shots::compile(a, &roles, &direction, color))
+            .unwrap_or_default();
         let intro = if let Some(anim) = a {
-            let views = anim.camera_cuts().count() + 1;
+            let views = shots.len().max(1);
             if views > 1 {
                 format!(
                     "{} 秒，{views} 个镜头。{camera}。",
@@ -206,6 +227,11 @@ impl Prompt {
             (false, _, false) => "保留人物的位置和朝向，忽略白模外形与配色。",
             (true, _, _) => "按成片要求生成外观，保留构图与遮挡关系。",
         };
+        let header = if shots.len() > 1 {
+            format!("{intro}{identity}")
+        } else {
+            header
+        };
         let short_text = if summary.is_empty() {
             format!("{header}{brief}")
         } else {
@@ -223,6 +249,7 @@ impl Prompt {
             camera,
             roles,
             segments,
+            shots,
             text: lines.join("\n"),
             short_text,
         }
@@ -239,12 +266,48 @@ impl Prompt {
                     "补充要求须为不超过 4096 字符的有效文本",
                 ));
             }
-            for text in [&mut self.text, &mut self.short_text] {
+            for text in [&mut self.text, &mut self.short_text].into_iter().chain(
+                self.shots
+                    .iter_mut()
+                    .flat_map(|g| [&mut g.text, &mut g.short_text]),
+            ) {
                 text.push('\n');
                 text.push_str(s);
             }
         }
         Ok(self)
+    }
+
+    pub(crate) fn for_shot(&self, index: usize) -> Result<Value, Failure> {
+        if self.medium != "video" {
+            return Err(crate::sampling::animation_required());
+        }
+        if self.shots.is_empty() && index == 1 {
+            return Ok(json!(self));
+        }
+        let Some(shot) = index.checked_sub(1).and_then(|i| self.shots.get(i)) else {
+            return Err(Failure::input(
+                "SHOT_OUT_OF_RANGE",
+                "--shot",
+                "请使用从 1 开始、在当前剪辑范围内的镜头编号",
+            ));
+        };
+        let mut result = json!(shot);
+        result["schema"] = json!("eirru.shot-prompt/1");
+        result["scene_id"] = json!(self.scene_id);
+        result["revision"] = json!(self.revision);
+        result["appearance"] = json!(self.appearance);
+        result["language"] = json!(self.language);
+        result["medium"] = json!(self.medium);
+        Ok(result)
+    }
+
+    pub fn write_shot(&self, dir: &Path, index: usize) -> Result<(), Failure> {
+        let guide = self.for_shot(index)?;
+        for (name, key) in [("prompt.txt", "text"), ("prompt-short.txt", "short_text")] {
+            write_text(&dir.join(name), guide[key].as_str().expect("shot text"))?;
+        }
+        export::report(&dir.join("prompt.json"), &guide)
     }
 
     pub fn write(&self, dir: &Path) -> Result<(), Failure> {
@@ -275,6 +338,7 @@ pub fn run(o: &Options) -> Result<(Value, String), Failure> {
     let appearance = o.appearance.unwrap_or(source.appearance);
     let intent = source.intent.as_ref();
     let prompt = if o.frame.is_some() || o.time.is_some() {
+        let cue = still_cue(&source.doc, o.frame, o.time);
         let pair = match &source.doc {
             Document::Animated(a) => a.duel().cloned(),
             Document::Still(_) => None,
@@ -286,16 +350,18 @@ pub fn run(o: &Options) -> Result<(Value, String), Failure> {
             intent,
             receipt["sample"]["time_s"].as_f64(),
             pair.as_ref(),
+            cue.as_deref(),
         )
     } else {
         Prompt::document(&source.doc, appearance, intent)
     }
     .with_note(o.note.as_deref().or(source.note.as_deref()))?;
-    let text = if o.short {
-        &prompt.short_text
-    } else {
-        &prompt.text
+    let mut result = match o.shot {
+        Some(i) => prompt.for_shot(i)?,
+        None => json!(prompt),
     };
+    let selected = if o.short { "short_text" } else { "text" };
+    let text = result[selected].as_str().expect("prompt text").to_owned();
     if let Some(out) = &o.out {
         reference::protect_history(out)?;
         if out
@@ -311,10 +377,9 @@ pub fn run(o: &Options) -> Result<(Value, String), Failure> {
         if let Some(parent) = out.parent().filter(|p| !p.as_os_str().is_empty()) {
             fs::create_dir_all(parent).map_err(|e| Failure::file("WRITE_ERROR", parent, e))?;
         }
-        write_text(out, text)?;
+        write_text(out, &text)?;
     }
-    let mut result = json!(prompt);
-    result["selected"] = json!(if o.short { "short_text" } else { "text" });
+    result["selected"] = json!(selected);
     result["out"] = json!(o.out);
-    Ok((result, text.clone()))
+    Ok((result, text))
 }

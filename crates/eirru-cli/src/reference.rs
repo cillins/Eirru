@@ -36,6 +36,9 @@ pub struct Options {
     /// Export the entire verified MP4 and its trajectory instead of one still
     #[arg(long, conflicts_with_all=["frame","time"])]
     video: bool,
+    /// Also export every camera shot as a separate video and prompt
+    #[arg(long, requires = "video")]
+    split_shots: bool,
     /// Still frame, zero based (default is the animation's preview frame)
     #[arg(long, conflicts_with = "time")]
     frame: Option<u32>,
@@ -189,15 +192,18 @@ impl Reference {
         bytes: &[u8],
         guide: &prompt::Prompt,
         renderer: &Renderer,
+        split_shots: bool,
     ) -> Result<Frame, Failure> {
         let appearance = guide.appearance;
         match self {
             Self::Movie(a) => {
+                let mut options = export::Options::video(appearance);
+                options.split_shots = split_shots;
                 let (_, _, preview) = export::shot(
                     a,
                     bytes,
                     dir,
-                    &export::Options::video(appearance),
+                    &options,
                     Instant::now(),
                     Some(renderer),
                     guide,
@@ -258,6 +264,7 @@ pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
     let prompt::Source {
         doc, bytes, intent, ..
     } = source;
+    let cue = prompt::still_cue(&doc, opts.frame, opts.time);
     let duel = match &doc {
         Document::Animated(a) => a.duel().cloned(),
         Document::Still(_) => None,
@@ -289,9 +296,14 @@ pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
         .map(|&mode| {
             let p = match &target {
                 Reference::Movie(a) => prompt::Prompt::movie(a, mode, intent.as_ref()),
-                Reference::Still { .. } => {
-                    prompt::Prompt::still(scene, mode, intent.as_ref(), time_s, duel.as_ref())
-                }
+                Reference::Still { .. } => prompt::Prompt::still(
+                    scene,
+                    mode,
+                    intent.as_ref(),
+                    time_s,
+                    duel.as_ref(),
+                    cue.as_deref(),
+                ),
             };
             p.with_note(opts.note.as_deref().or(source.note.as_deref()))
         })
@@ -318,7 +330,7 @@ pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
         if opts.all && !opts.video {
             export::prepare(&dir)?;
         }
-        let frame = target.render(&dir, &bytes, guide, &renderer)?;
+        let frame = target.render(&dir, &bytes, guide, &renderer, opts.split_shots)?;
         if opts.all {
             sheet
                 .get_or_insert_with(|| Sheet::new(&frame))

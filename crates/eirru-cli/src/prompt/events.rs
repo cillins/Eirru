@@ -5,9 +5,7 @@ use super::{
     composition::{has_door, subject},
     number,
 };
-use eirru_core::{
-    Action, Animation, CameraMode, Object, ResolvedClip, Response, Scene, VehicleKind,
-};
+use eirru_core::{Action, Animation, CameraMode, Object, ResolvedClip, Response, Scene};
 use glam::Vec3;
 
 fn span(start_s: f64, end_s: f64, text: impl Into<String>) -> Segment {
@@ -237,7 +235,7 @@ fn turn(c: &ResolvedClip) -> &'static str {
     }
 }
 
-pub(super) fn describe(a: &Animation, roles: &[Role]) -> Vec<Segment> {
+pub(super) fn describe(a: &Animation, roles: &[Role], split: bool) -> Vec<Segment> {
     let scene = a.base();
     let scripted = street(a, roles);
     let has_script = scripted.is_some();
@@ -285,18 +283,11 @@ pub(super) fn describe(a: &Animation, roles: &[Role]) -> Vec<Segment> {
         ));
     }
     if a.rigs().next().is_some() {
-        let mut message = String::from("保持参考片中的车辆路线、转向、速度变化和动作时机");
-        if a.rigs()
-            .any(|r| r.kind == VehicleKind::Motorcycle && r.height_m.is_some())
-        {
-            message.push_str("，骑手随摩托车调整重心，手臂和膝盖自然屈伸");
+        if !split {
+            for message in super::shots::actions(a, 0, a.frame_count()) {
+                events.push(span(0., a.duration_s(), message));
+            }
         }
-        if a.rigs()
-            .any(|r| r.kind == VehicleKind::Car && r.height_m.is_some())
-        {
-            message.push_str("，汽车司机随方向盘转动双手，肩背随车身惯性移动");
-        }
-        events.push(span(0., a.duration_s(), message));
     } else if !has_script && a.transform_targets().next().is_some() {
         events.push(span(
             0.,
@@ -305,7 +296,7 @@ pub(super) fn describe(a: &Animation, roles: &[Role]) -> Vec<Segment> {
         ));
     }
     events.sort_by(|c, d| c.start_s.total_cmp(&d.start_s));
-    if events.is_empty() {
+    if events.is_empty() && !split {
         events.push(span(0., a.duration_s(), "保持各主体的相对位置和构图关系"));
     }
     events

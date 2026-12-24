@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 pub(super) struct Track {
     pub(super) target: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    parent: Option<String>,
+    pub(super) parent: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pivot: Option<[f32; 3]>,
     keys: Vec<TransformKey>,
@@ -79,6 +79,9 @@ pub struct TransformSample {
     pub visible: bool,
     #[serde(skip)]
     pub(super) last_jump_s: f64,
+    /// Rig metadata is for the local renderer. Pose exports already carry bindings.
+    #[serde(skip)]
+    pub rig_part: Option<super::autorig::RigPart>,
 }
 impl TransformSample {
     pub fn rotation(&self) -> Quat {
@@ -348,6 +351,7 @@ impl Plan {
                 scale,
                 visible,
                 last_jump_s,
+                rig_part: None,
             });
         }
         rigs

@@ -120,7 +120,7 @@ def _wheel(b, bike, radius):
         for i in range(5):
             a = 2 * pi * i / 5
             x = edge + side * 0.021
-            b.rod((x, 0, 0), (x, radius * 0.65 * cos(a), radius * 0.65 * sin(a)), 0.032, tone=0.62)
+            b.rod((x, 0, 0), (x, radius * 0.65 * cos(a), radius * 0.65 * sin(a)), 0.032, tone=0.62, detail="action")
 
 
 def _human(b, role, bike):

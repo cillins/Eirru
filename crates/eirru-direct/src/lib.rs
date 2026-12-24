@@ -40,7 +40,7 @@ impl From<eirru_core::SceneError> for Issue {
 }
 
 pub fn capabilities() -> Value {
-    json!({
+    let mut result = json!({
         "intent_schema":INTENT_SCHEMA,"templates":["doorway","studio","street"],
         "library":{"asset_schema":eirru_core::ASSET_SCHEMA,"story_schema":"eirru.story/1","instances":"embedded","units":"m","instance_motion":["move"],"generator_execution":false},
         "resolved_schemas":[eirru_core::LAYOUT_SCHEMA,eirru_core::SHOT_SCHEMA],
@@ -56,27 +56,6 @@ pub fn capabilities() -> Value {
             "example":"双人近身打斗，保留过街案例的机位和节奏，导演白模"},
         "views":["front","left","right","high","overhead","behind"],
         "camera_motion":["fixed","follow","orbit","dolly"],
-        "keyframes":{
-            "schema":eirru_core::SHOT_SCHEMA,
-            "input":"scene_json",
-            "targets":["box","car","instance"],
-            "transforms":"timeline.transforms",
-            "track_fields":["target","parent","pivot","keys"],
-            "key_fields":["time_s","at","rotation_deg","scale","visible","interpolation"],
-            "rotation_deg":{"axes":["X","Y","Z"],"apply_order":["Z","X","Y"],"unwrapped":true},
-            "interpolation":["linear","smooth","step"],
-            "camera":{"mode":"keyframes","fields":["time_s","eye","target","up","fov_y_deg","cut","interpolation"]},
-            "example":"examples/agent/keyframes.py"
-        },
-        "autorig":{
-            "schema":eirru_core::SHOT_SCHEMA, "field":"timeline.rigs",
-            "vehicle_kinds":["motorcycle","car"],"rider_bones":15,
-            "coordinates":{"right":"+X","up":"+Y","vehicle_front":"-Z"},
-            "drive_fields":["time_s","at","yaw_deg","pitch_deg","bank_deg","airborne","motion_s"],
-            "controls":["look_deg","tuck","duck","left_hand","right_hand"],
-            "python":["autorig","drive_key","rider_key","hand_goal"],
-            "inspection":"poses.rigs","example":"examples/agent/autorig.py"
-        },
         "sequences":["crossing","traverse","hold"],
         "slope":{"sequence":"traverse","template":"studio","mode":["straight","crest","return"],"grade":0.18,
             "across_m":"人物右转为正，左转为负，折返模式在横穿后再转 90°",
@@ -98,5 +77,41 @@ pub fn capabilities() -> Value {
             {"id":"light","kind":"lamp","place":{"anchor":"desk","side":"on"}},
             {"id":"visitor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"light"}]},
         "examples":["在门左边放一把椅子，让人物面向它","桌子在门右侧，桌上放一盏台灯，椅子在桌前","一个男人走出酒吧，在路边等车从左往右驶过后过街，背后跟拍八秒"]
-    })
+    });
+    let animation = json!({
+        "keyframes":{
+            "schema":eirru_core::SHOT_SCHEMA,
+            "input":"scene_json",
+            "targets":["box","car","instance"],
+            "transforms":"timeline.transforms",
+            "track_fields":["target","parent","pivot","keys"],
+            "key_fields":["time_s","at","rotation_deg","scale","visible","interpolation"],
+            "rotation_deg":{"axes":["X","Y","Z"],"apply_order":["Z","X","Y"],"unwrapped":true},
+            "interpolation":["linear","smooth","step"],
+            "camera":{"mode":"keyframes","fields":["time_s","eye","target","up","fov_y_deg","cut","interpolation"]},
+            "example":"examples/agent/keyframes.py"
+        },
+        "detail":{"fields":["instances[].detail","instances[].asset.parts[].detail"],"levels":["core","action","decor"]},
+        "shots":{
+            "field":"timeline.shots","python":"shot_cue","shot_number_base":1,"frame_base":0,
+            "fields":["start_frame","intent","subjects","events","highlight"],
+            "event_fields":["frame","text"],"input_clock":"global_frames","output_clock":"shot_local",
+            "end_frame":"exclusive","select":"prompt --shot N","export":"animate --split-shots","paths":"manifest.json#/shots","inspection":"timeline.shots",
+            "example":"examples/agent/keyframes.py"
+        },
+        "autorig":{
+            "schema":eirru_core::SHOT_SCHEMA, "field":"timeline.rigs",
+            "vehicle_kinds":["motorcycle","car"],"rider_bones":15,
+            "coordinates":{"right":"+X","up":"+Y","vehicle_front":"-Z"},
+            "drive_fields":["time_s","at","yaw_deg","pitch_deg","bank_deg","airborne","motion_s"],
+            "controls":["look_deg","tuck","duck","left_hand","right_hand"],
+            "python":["autorig","drive_key","rider_key","hand_goal"],
+            "inspection":"poses.rigs","example":"examples/agent/autorig.py"
+        },
+    });
+    result
+        .as_object_mut()
+        .unwrap()
+        .extend(animation.as_object().unwrap().clone());
+    result
 }

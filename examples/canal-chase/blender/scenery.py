@@ -88,14 +88,16 @@ def city(doc, actors):
             x, y, z = (hi + lo) / 2
             side = 1 if x > 0 else -1
             part(b, (x, y, z), (w - 0.1, d, h), 0.76)
-            part(b, (x, y, h + 0.16), (w + 0.22, d + 0.22, 0.34), 0.9)
+            part(b, (x, y, h + 0.16), (w + 0.22, d + 0.22, 0.34), 0.9, detail="decor")
             if not -63 < y < 657:
                 continue
             part(b, (x, y, 2.6), (w, d, 4.53), 0.29)
             for i in range(ceil(d / 4)):
-                part(b, (x - side * w / 2, lo.y + 0.55 + 4 * i, 2.55), (0.43, 0.48, 5.1), 0.75)
+                part(
+                    b, (x - side * w / 2, lo.y + 0.55 + 4 * i, 2.55), (0.43, 0.48, 5.1), 0.75, detail="decor"
+                )
             for level in range(7, int(h) - 1, 4):
-                part(b, (x, y, level), (w, d + 0.04, 1.86), 0.39)
+                part(b, (x, y, level), (w, d + 0.04, 1.86), 0.39, detail="decor")
 
     @eirru.asset("pedestrians", label="街边行人与树木")
     def pedestrians(b):

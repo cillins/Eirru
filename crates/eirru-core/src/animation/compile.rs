@@ -236,12 +236,13 @@ impl Animation {
         if base.schema() != crate::SHOT_SCHEMA
             && (!timeline.transforms.is_empty()
                 || !timeline.rigs.is_empty()
+                || !timeline.shots.is_empty()
                 || timeline.camera.mode == CameraMode::Keyframes)
         {
             return Err(SceneError::new(
                 "INVALID_FIELD",
                 "timeline",
-                "rigs, transforms and camera keyframes require director.animation/0.3",
+                "shot cues, rigs, transforms and camera keyframes require director.animation/0.3",
             ));
         }
         let count = timeline.frame_count(&base)?;
@@ -268,6 +269,7 @@ impl Animation {
             timeline.duration_s,
             base.output.width as f32 / base.output.height as f32,
         )?;
+        timeline.check_shots(count, &ids)?;
         let mut clip_ids = HashMap::new();
         let mut tracks: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
         for (i, c) in timeline.clips.iter().enumerate() {

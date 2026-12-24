@@ -29,6 +29,9 @@ def check(binary, work):
 
     caps = cli("capabilities")["autorig"]
     assert caps["rider_bones"] == 15 and "bank_deg" in caps["drive_fields"]
+    modes = cli("capabilities")
+    assert modes["shots"]["field"] == "timeline.shots"
+    assert modes["detail"]["levels"] == ["core", "action", "decor"]
     scene = autorig.shot()
     shot = work / "bend.json"
     eirru.write(shot, scene)
@@ -125,6 +128,32 @@ def check(binary, work):
     assert rider["rider"]["grip_weight"] == [1, 0]
     authored = next(r for r in json.loads(converted.read_text())["timeline"]["rigs"] if r["target"] == "bike")
     assert math.isclose(rider["bank_deg"], authored["path"][259]["bank_deg"], abs_tol=1e-4)
+    for name, count, event in [("canal-run", 20, 293), ("undertow", 15, 259)]:
+        filename = projects / f"{name}.json"
+        guide = cli("prompt", filename)
+        assert len(guide["shots"]) == len(guide["segments"]) == count
+        assert all(word in guide["short_text"] for word in ("卡车", "拔枪", "挡风玻璃", "司机", "飞越游船"))
+        assert "开枪" in cli("prompt", filename, "--frame", str(event))["text"]
+        assert "开枪" not in cli("prompt", filename, "--frame", str(event - 1))["text"]
+    local = cli("prompt", converted, "--shot", "6")
+    assert [e["frame"] for e in local["events"]] == [13, 16]
+    assert "司机" not in local["text"] and "挡风玻璃" in local["text"]
+    bridge = cli("prompt", converted, "--shot", "8")
+    assert "乘员" not in bridge["text"] and "游船" in bridge["text"]
+
+    # Exercise motion-derived prompts even if annotations are deliberately removed.
+    unmarked = json.loads(converted.read_text())
+    del unmarked["timeline"]["shots"]
+    unmarked["id"] = "anonymous"
+    raw = work / "unmarked.json"
+    eirru.write(raw, unmarked, compact=True)
+    guide = cli("prompt", raw)
+    assert len(guide["segments"]) == 15
+    assert guide["short_text"].count("汽车按参考路线行驶，汽车司机随车身自然调整重心") == 1
+    for fact in ("回头", "右手离开车把", "侧避", "慢动作腾空", "落地"):
+        assert fact in guide["text"], fact
+    assert all(phrase not in guide["text"] for phrase in ("拔枪", "开枪", "子弹"))
+
     return {
         "ok": True,
         "demo_frames": 144,

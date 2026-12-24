@@ -176,3 +176,73 @@ fn keyframed_camera_and_visibility_reach_cli_schedule_projection_and_prompt() {
         assert!(message.contains("2 个镜头") && !message.contains("一镜到底"));
     }
 }
+
+#[test]
+fn cues_share_the_encoded_clock_and_reject_stale_cuts() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("cuts.json");
+    let path = file.to_str().unwrap();
+    let mut doc: Value = serde_json::from_slice(&fs::read(CROSSING).unwrap()).unwrap();
+    doc["schema"] = json!("director.animation/0.3");
+    doc["timeline"] = json!({"fps":24,"duration_s":2,"camera":{"mode":"keyframes","keys":[
+        {"time_s":0,"eye":[-9,3,5],"target":[0,1,-3],"interpolation":"step"},
+        {"time_s":0.97,"eye":[8,3,4],"target":[0,1,-3]},
+        {"time_s":0.99,"eye":[9,3,5],"target":[0,1,-3],"cut":true},
+        {"time_s":1.99,"eye":[9,3,6],"target":[0,1,-3],"cut":true}
+    ]},"shots":[
+        {"start_frame":0,"intent":"街口远景","subjects":["sedan"],"events":[{"frame":23,"text":"车尾入画"}]},
+        {"start_frame":24,"intent":"追车近景","highlight":true,"events":[{"frame":24,"text":"司机转头"},{"frame":27,"text":"汽车制停"}]}
+    ]});
+    let save = |d: &Value| fs::write(path, serde_json::to_vec(d).unwrap()).unwrap();
+    save(&doc);
+    let guide = cli(&["prompt", path], 0);
+    assert_eq!(guide["segments"].as_array().unwrap().len(), 2);
+    assert_eq!(guide["segments"][0]["end_s"], 1.);
+    assert!(!guide["short_text"].as_str().unwrap().contains("街口远景"));
+    assert!(!guide["text"].as_str().unwrap().contains("sedan"));
+    let local = cli(&["prompt", path, "--shot", "2", "--note", "夜景"], 0);
+    assert_eq!(local["events"][0]["frame"], 0);
+    assert_eq!(local["events"][1]["time_s"], 0.125);
+    for key in ["text", "short_text"] {
+        let t = local[key].as_str().unwrap();
+        assert!(t.ends_with("夜景") && t.contains("司机转头") && !t.contains("车尾入画"));
+    }
+    let still = cli(&["prompt", path, "--frame", "24"], 0);
+    let text = still["text"].as_str().unwrap();
+    assert!(text.contains("司机转头") && !text.contains("汽车制停"));
+    assert_eq!(
+        cli(&["prompt", path, "--time", "1"], 0)["text"],
+        still["text"]
+    );
+    for i in ["0", "3"] {
+        assert_eq!(
+            cli(&["prompt", path, "--shot", i], 2)["code"],
+            "SHOT_OUT_OF_RANGE"
+        );
+    }
+    for (pointer, bad) in [
+        ("/0/start_frame", json!(1)),
+        ("/1/start_frame", json!(0)),
+        ("/1/intent", json!(" ")),
+        ("/0/subjects", json!(["unknown"])),
+        ("/0/subjects", json!(["sedan", "sedan"])),
+        ("/0/events/0/frame", json!(24)),
+        ("/1/events/1/frame", json!(48)),
+        ("/1/events/0/frame", json!(29)),
+        ("/1/events/0/text", json!("\n")),
+    ] {
+        let mut invalid = doc.clone();
+        *invalid["timeline"]["shots"].pointer_mut(pointer).unwrap() = bad;
+        save(&invalid);
+        assert_eq!(
+            cli(&["validate", path], 2)["code"],
+            "INVALID_SHOT",
+            "{pointer}"
+        );
+    }
+    doc["timeline"].as_object_mut().unwrap().remove("shots");
+    save(&doc);
+    let auto = cli(&["prompt", path], 0);
+    assert_eq!(auto["shots"].as_array().unwrap().len(), 2);
+    assert!(!auto["text"].as_str().unwrap().contains("司机"));
+}

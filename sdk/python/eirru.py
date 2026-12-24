@@ -83,6 +83,38 @@ def track(target, keys=None, *, parent=None, pivot=None):
     return result
 
 
+def shot_cue(start_frame, intent, *, subjects=(), events=(), highlight=False):
+    """Describe one camera interval. Both start and event frames are zero-based in the full film."""
+    def text(value):
+        if not isinstance(value, str) or not 1 <= len(value.strip()) <= 512 or any(
+            ord(c) < 32 or 127 <= ord(c) <= 159 for c in value
+        ):
+            raise ValueError("expected a single line of 1..512 printable characters")
+        return value.strip()
+
+    if type(start_frame) is not int or start_frame < 0 or type(highlight) is not bool:
+        raise ValueError("expected a nonnegative integer frame and a boolean highlight")
+    if isinstance(subjects, str):
+        raise TypeError("subjects must be a sequence of IDs")
+    ids = list(subjects)
+    if any(not isinstance(name, str) or not name.strip() or not name.isprintable() for name in ids):
+        raise ValueError("expected printable subject IDs")
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate shot subject")
+    cue = {"start_frame": start_frame, "intent": text(intent)}
+    if ids:
+        cue["subjects"] = ids
+    previous = start_frame
+    for frame, description in events:
+        if type(frame) is not int or frame < previous:
+            raise ValueError("events must be in frame order, starting within the shot")
+        cue.setdefault("events", []).append({"frame": frame, "text": text(description)})
+        previous = frame
+    if highlight:
+        cue["highlight"] = True
+    return cue
+
+
 def camera_key(time_s, eye, target, *, up=None, fov_y_deg=None, cut=False, interpolation="linear"):
     """cut=True holds the previous view right up to this key's timestamp."""
     k = _timed(time_s, interpolation)
@@ -100,6 +132,13 @@ def camera_key(time_s, eye, target, *, up=None, fov_y_deg=None, cut=False, inter
     return k
 
 
+def _detail(item, detail):
+    if detail not in ("core", "action", "decor"):
+        raise ValueError("expected core, action or decor detail")
+    if detail != "core":
+        item["detail"] = detail
+
+
 class Builder:
     def __init__(self):
         self.parts = []
@@ -107,7 +146,7 @@ class Builder:
         self._ids = set()
 
     def box(self, center, size, *, id=None, yaw_deg=0, profile=None, tone=None,
-            rotation_deg=None, tint=None):
+            rotation_deg=None, tint=None, detail="core"):
         """Local-space part in metres. +Y points up and +Z points forward."""
         if len(self.parts) >= 4096:
             raise ValueError("too many parts")
@@ -133,10 +172,11 @@ class Builder:
             if not 0 <= _number(tone) <= 1:
                 raise ValueError("tone must be in [0,1]")
             part["tone"] = tone
+        _detail(part, detail)
         self._ids.add(key)
         self.parts.append(part)
 
-    def rod(self, start, end, diameter, *, id=None, tone=None, tint=None):
+    def rod(self, start, end, diameter, *, id=None, tone=None, tint=None, detail="core"):
         """A cylinder between two points, useful for rails, axles and simple rigs."""
         a, b = _xyz(start), _xyz(end)
         x, y, z = (v - u for u, v in zip(a, b))
@@ -146,7 +186,7 @@ class Builder:
         pitch = math.degrees(math.atan2(math.hypot(x, z), y))
         yaw = math.degrees(math.atan2(x, z))
         self.box([(u + v) * 0.5 for u, v in zip(a, b)], [diameter, length, diameter],
-                 id=id, tone=tone, tint=tint, profile="cylinder", rotation_deg=[pitch, yaw, 0])
+                 id=id, tone=tone, tint=tint, detail=detail, profile="cylinder", rotation_deg=[pitch, yaw, 0])
 
     def anchor(self, name, position, *, yaw_deg=0):
         if name in self.anchors or not name.strip():
@@ -208,7 +248,7 @@ def asset(id, *, label, version=1, tags=()):
     return decorate
 
 
-def instance(definition, id, *, at=(0, 0, 0), yaw_deg=0, scale=1, label=None, anchor=None):
+def instance(definition, id, *, at=(0, 0, 0), yaw_deg=0, scale=1, label=None, anchor=None, detail="core"):
     """Create an independent snapshot, safe to move as a single timeline target."""
     if definition.get("schema") != "eirru.asset/1" or _number(scale) <= 0 or not id.strip():
         raise ValueError("expected an asset, positive scale and instance ID")
@@ -219,6 +259,7 @@ def instance(definition, id, *, at=(0, 0, 0), yaw_deg=0, scale=1, label=None, an
         "yaw_deg": _number(yaw_deg),
         "scale": scale,
     }
+    _detail(result, detail)
     if anchor is not None:
         x, y, z = definition["anchors"][anchor]["position"]
         angle = math.radians(yaw_deg)

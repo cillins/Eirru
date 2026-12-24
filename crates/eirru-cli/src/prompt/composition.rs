@@ -327,7 +327,21 @@ pub(super) fn guidance(
         .iter()
         .any(|o| matches!(o, Object::Car { .. }));
     let mut s = String::new();
-    if roles.is_empty() {
+    let seated = a.is_some_and(|a| a.rigs().any(|r| r.height_m.is_some()))
+        || scene.motions().any(|m| {
+            m.transform
+                .and_then(|t| t.rig_part)
+                .is_some_and(|p| p.bone == eirru_core::Bone::Head)
+        });
+    if seated && roles.is_empty() {
+        if look == Appearance::Director {
+            s.push_str("球头和柱身标记乘员的位置与朝向。保留可见动作和接触时机，补全自然的四肢姿态与重心变化，忽略白模造型和识别色。");
+        } else {
+            s.push_str(
+                "保持乘员与车辆的相对位置，按参考姿态补全手脚接触和身体重心，忽略模型分件与配色。",
+            );
+        }
+    } else if roles.is_empty() {
         s.push_str("保留主体比例和遮挡关系，场景材质、配色与光线按成片设定生成。");
     } else if look == Appearance::Director {
         if video {

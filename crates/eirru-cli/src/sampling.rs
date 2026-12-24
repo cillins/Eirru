@@ -66,6 +66,10 @@ pub fn schedule(a: &Animation) -> Value {
         "fps":a.fps(), "duration_s":a.duration_s(), "frame_count":a.frame_count(),
         "preview_frame":a.preview_frame(), "camera_mode":a.camera_mode(), "clips":a.clips()
     });
+    let shots = a.shots();
+    if shots.len() > 1 || shots[0].cue.is_some() {
+        schedule["shots"] = json!(shots);
+    }
     let targets: Vec<_> = a.transform_targets().collect();
     if !targets.is_empty() {
         schedule["transform_targets"] = json!(targets);

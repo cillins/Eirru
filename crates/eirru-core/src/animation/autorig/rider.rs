@@ -168,6 +168,25 @@ impl Rider {
         })
     }
 
+    pub(super) fn has_gesture(&self) -> bool {
+        self.keys
+            .iter()
+            .any(|k| k.left_hand.is_some() || k.right_hand.is_some())
+    }
+
+    pub(super) fn read_controls(&self, t: f64, out: &mut super::RigMotion) {
+        let (a, b, u) = keyframe::bracket(&self.keys, t);
+        let mix = |x: f32, y: f32| x + (y - x) * u;
+        let weight = |g: Option<Goal>| g.map_or(0., |v| v.weight);
+        out.look_deg = mix(a.look_deg, b.look_deg);
+        out.duck = mix(a.duck, b.duck);
+        out.tuck = mix(a.tuck, b.tuck);
+        out.hand_weights = [
+            mix(weight(a.left_hand), weight(b.left_hand)),
+            mix(weight(a.right_hand), weight(b.right_hand)),
+        ];
+    }
+
     pub(super) fn solve(&self, t: f64, s: &State, bones: &mut BTreeMap<Bone, Pose>) -> RiderSample {
         use Bone::*;
         let (a, b, u) = keyframe::bracket(&self.keys, t);

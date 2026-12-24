@@ -106,8 +106,8 @@ def avenue(doc):
                     continue
                 side = 1 if x > 0 else -1
                 for floor in range(7, min(int(h), 34), 5):
-                    part(b, (x - side * w / 2, -y, floor), (0.16, d - 1.1, 2.55), 0.33)
-                    part(b, (x, -y - d / 2, floor), (w - 1.1, 0.16, 2.55), 0.36)
+                    part(b, (x - side * w / 2, -y, floor), (0.16, d - 1.1, 2.55), 0.33, detail="decor")
+                    part(b, (x, -y - d / 2, floor), (w - 1.1, 0.16, 2.55), 0.36, detail="decor")
         for side in (-1, 1):
             for y in range(-565, 207, 90):
                 if -32 < y < 62:
@@ -145,8 +145,8 @@ def sedan(b, *, color, high):
     part(b, (0, 0, 0.536), (1.846, 4.39, 0.703), color)
     part(b, (0, -0.29, (0.89 + h) * 0.5), (1.65, 2.65, h - 0.89), DARK)
     part(b, (0, -0.29, h), (1.69, 2.66, 0.081), color)
-    part(b, (0, 2.216, 0.547), (1.19, 0.044, 0.213), WHITE)
-    part(b, (0, -2.207, 0.641), (1.45, 0.04, 0.109), 0.17)
+    part(b, (0, 2.216, 0.547), (1.19, 0.044, 0.213), WHITE, detail="decor")
+    part(b, (0, -2.207, 0.641), (1.45, 0.04, 0.109), 0.17, detail="decor")
     for y in (-1.4, 1.4):
         part(b, (0, y, 0.343), (1.933, 0.683, 0.683), TIRE, rot=(0, pi / 2, 0), profile="cylinder")
 
@@ -155,7 +155,7 @@ def sedan(b, *, color, high):
 def truck(b):
     part(b, (0, -3.55, 0.86), (2.41, 11.79, 0.52), DARK)
     part(b, (0, -5.32, 2.68), (2.54, 8.31, 3.22), 0.74)
-    part(b, (0, -5.32, 1.56), (2.56, 8.34, 0.16), ACCENT)
+    part(b, (0, -5.32, 1.56), (2.56, 8.34, 0.16), ACCENT, detail="decor")
     part(b, (0, 0.64, 2.15), (2.49, 3.08, 2.86), WHITE)
     part(b, (0, 0.4, 3.77), (2.46, 2.43, 0.51), 0.68)
     part(b, (0, 2.193, 2.846), (2.26, 0.051, 1.12), 0.061)

@@ -1,7 +1,9 @@
 //! Compile the timeline once. Sampling is stateless so seeking, rendering and
 //! exporting use the same clock and the same resolved motion.
 mod autorig;
-pub use autorig::{Bone, RiderSample, RigDescription, RigSample, VehicleKind, WheelSample};
+pub use autorig::{
+    Bone, RiderSample, RigDescription, RigMotion, RigPart, RigSample, VehicleKind, WheelSample,
+};
 mod balance;
 mod camera;
 mod compile;
@@ -16,6 +18,8 @@ mod retime;
 mod review;
 mod rig;
 mod sample;
+mod shots;
+pub use shots::{Shot, ShotCue, ShotEvent};
 mod shuffle;
 mod support;
 mod walk;
@@ -120,6 +124,8 @@ pub(crate) struct Timeline {
     transforms: Vec<transform::Track>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     rigs: Vec<autorig::RigSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    shots: Vec<ShotCue>,
     #[serde(skip_serializing_if = "Option::is_none")]
     duel: Option<Duel>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -247,6 +253,15 @@ impl Animation {
     }
     pub fn rigs(&self) -> impl Iterator<Item = &RigDescription> {
         self.transforms.rigs.iter().map(|r| &r.description)
+    }
+    /// Sample the controls without instantiating meshes or evaluating the whole scene.
+    pub fn rig_motion(&self, frame: u32) -> impl Iterator<Item = (&RigDescription, RigMotion)> {
+        let t = f64::from(frame) / f64::from(self.fps());
+        self.transforms
+            .rigs
+            .iter()
+            .filter(move |_| frame < self.count)
+            .map(move |r| (&r.description, r.motion_at(t)))
     }
     pub fn camera_key_count(&self) -> usize {
         self.timeline.camera.keys.len()

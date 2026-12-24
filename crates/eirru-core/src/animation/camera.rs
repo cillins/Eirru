@@ -140,6 +140,15 @@ impl Animation {
         (first..end)
             .any(|i| keys[i].cut || (i > 0 && matches!(keys[i - 1].interpolation, Curve::Step)))
     }
+    /// Sample the validated camera without rebuilding all geometry.
+    pub fn frame_camera(&self, frame: u32) -> Option<Camera> {
+        if frame >= self.frame_count() {
+            return None;
+        }
+        self.camera_at(f64::from(frame) / f64::from(self.fps()))
+            .ok()
+    }
+
     pub(super) fn camera_at(&self, t: f64) -> Result<Camera, SceneError> {
         let track = &self.timeline.camera;
         let mut camera = self.base.camera.clone();

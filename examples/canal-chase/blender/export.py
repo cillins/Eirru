@@ -17,6 +17,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[2] / "sdk/python")
 import eirru
 from avenue import sedan, truck
 from build import timeline
+from cues import undertow
 from motion import angles, xyz
 from pursuit import bind_car
 from rider import bind_motorcycle
@@ -136,6 +137,7 @@ def export(scene):
 
     scene.frame_set(1)
     doc = timeline(1920, cameras, "undertow", 6092)
+    doc["timeline"]["shots"] = undertow()
     doc["camera"].update(near=round(scene.camera.data.clip_start, 5), far=scene.camera.data.clip_end)
     city(doc, actors)
     for side, name in (("near", "Lift.West"), ("far", "Lift.East")):
