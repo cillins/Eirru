@@ -2,7 +2,7 @@
 
 [![Eirru 最新正式版](https://img.shields.io/github/v/release/cillins/Eirru?style=flat-square&logo=github)](https://github.com/cillins/Eirru/releases/latest)
 
-Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用白模搭景、排走位、试机位，输出供视频模型参考的图片、短片和提示词。
+Eirru 是面向 Agent 的三维建模工具，核心引擎用 **Rust** 编写。你描述一个镜头，Agent 通过 **CLI** 或 **Python SDK** 搭建白模、安排走位和运镜，输出供视频模型参考的图片、短片和提示词。
 
 ## 复制一句话给你的 Agent
 
@@ -14,6 +14,10 @@ Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用�
 
 Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的文件。看到「Eirru 初始化成功」后，直接描述你想建的场景即可。
 
+![跨河车站白模。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
+
+**跨河车站** · 12 秒，4 个镜头 · [用 CLI 复现](#用-cli-搭建跨河车站)
+
 [CLI 建模上手](docs/cli-modeling.zh-CN.md) · [看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 ## Agent 初始化指南
@@ -21,18 +25,18 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 直接按本节操作，无需安装技能或修改 Agent 配置。仅请求初始化时，跳过建模精度选择。
 
 1. **检查环境**　识别本机系统、CPU 架构和 Python 3.10+。按需在项目环境中补齐依赖。初始化只用 Python 标准库，导出视频才需要 FFmpeg 和 ffprobe。
-2. **选择版本**　从 [GitHub 最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得发布标签。已有可用的同版环境就直接进入第 4 步。否则从该版本的 `assets` 选匹配系统和架构的 ZIP，同平台优先选文件名含 `-agent-` 的一份。没有匹配的构建时，取该标签的源码，按[源码构建说明](#从源码构建)准备工具链后进入第 4 步。
+2. **选择版本**　从 [GitHub 最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得发布标签（`tag_name`）。仅在比较版本时去掉标签开头的 `v`，下载时保留完整标签。已有可用的同版环境就直接进入第 4 步。否则从该版本的 `assets` 选匹配系统和架构的 ZIP，同平台优先选文件名含 `-agent-` 的一份。没有匹配的构建时，取该标签的源码，按[源码构建说明](#从源码构建)准备工具链后进入第 4 步。
 3. **校验下载**　从同一次发布下载 ZIP 和对应的 `.sha256` 文件。校验 SHA-256 通过后再解压到新目录，保留已有工程。Mac 预编译程序使用临时签名，未经 Apple 公证。
 4. **本地初始化**　将 `ROOT` 设为 Eirru 根目录的绝对路径。在用户项目目录执行 `python3 "$ROOT/init.py"`，若脚本位于 `skills/` 下则执行 `python3 "$ROOT/skills/init.py"`。无图形设备时加 `--no-preview`。每次运行都会新建 `out/init.*/`。
-5. **检查回执**　确认脚本退出码为 0、JSON 中的 `ok` 为 `true`、`version` 与发布标签一致，核对 `frames` 和 `warnings`。保留 `root`、`bin` 和 `sdk`。后续建模时读回执中 `guide` 指向的说明。旧版回执没有这一项时，在所选版本中查找 `SKILL.md` 或 `skills/SKILL.md`。
+5. **检查回执**　确认脚本退出码为 0、JSON 中的 `ok` 为 `true`、`version` 与去掉前导 `v` 的发布标签一致，再核对 `frames` 和 `warnings`。保留 `root`、`bin`、`sdk` 和 `guide`。后续建模时读取 `guide` 指向的说明。旧版回执没有这一项时，在所选版本中查找 `SKILL.md` 或 `skills/SKILL.md`。
 
 仅请求初始化时，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时简述原因。用户同时要求建模或查看示例时，继续完成指定任务。
 
 ## 用自己的场景试镜
 
-在当前仓库中，复制下面这句话给 Agent 即可试用 [`eirru-model`](skills/SKILL.md)。已初始化的环境也可按回执的 `guide` 找到同一份说明。
+初始化成功后，把下面这句话发给同一个 Agent。无论使用正式版还是源码，Agent 都能从回执找到对应版本的[建模说明](skills/SKILL.md)。
 
-> 请阅读 `skills/SKILL.md`，用 Eirru CLI 做一张导演白模。拱门两侧各一把椅子，人物站在中间面向右椅。相机正对门，保留可编辑的 JSON 和预览图。
+> 请阅读 Eirru 初始化回执中 `guide` 指向的建模说明，用 CLI 做一张导演白模。拱门两侧各放一把椅子，人物站在中间，面向右边的椅子。相机正对拱门，保留可编辑的 JSON 和预览图。
 
 接着试试「只把右椅向画面右侧移动 20 厘米，机位不变」。[CLI 建模上手](docs/cli-modeling.zh-CN.md)演示如何从同一把椅子创建两个独立实例、核对局部改动，再用另一个例子制作 4 秒双镜头动画。
 
@@ -65,8 +69,6 @@ Eirru 2.0.0 新增原生多场景编排。先用 `eirru --json capabilities` 确
 多镜头场景可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
 
 ### 用 CLI 搭建跨河车站
-
-![跨河车站。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
 
 在 Eirru 根目录执行。原生 CLI 建模从 1.3.0 开始提供，先确认 `capabilities` 返回 `result.modeling.cli.native=true`。旧版用户可按[初始化指南](#agent-初始化指南)获取最新正式版。已有支持的二进制后，单步和批量建模均不需要 Python 或图形设备。
 
