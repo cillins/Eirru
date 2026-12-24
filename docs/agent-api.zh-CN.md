@@ -5,6 +5,7 @@
 | 任务 | 从哪里开始 | 得到什么 |
 | --- | --- | --- |
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
+| 弯梁、屋檐、船身、沿路摆放和贴地 | [白模建模指南](modeling.zh-CN.md) → [步桥](../examples/agent/footbridge.py) 或 [小艇穿桥](../examples/agent/skiff.py) | 可改尺寸、路径与截面的造型 |
 | 造重复结构、控制人物和镜头 | [柱廊生成器](../examples/agent/colonnade.py) → `validate --all-frames` → `animate` | 动画 JSON、逐帧轨迹、参考片 |
 | 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画 |
 | 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词 |
@@ -27,6 +28,7 @@ python3 "$INIT"
 
 - 检查退出码为 0、`ok` 为 `true` 且 `version` 符合要求，核对 `frames` 和 `warnings`。当前柱廊示例共 96 帧。
 - 后续建模复用 `root`、`bin` 和 `sdk`。`scene` 和 `preview` 指向本地示例场景和预览图。加 `--no-preview` 时，`preview` 为 `null`。
+- 有 `guide` 和 `modeling` 时，它们分别指向建模说明与白模造型指南。仅建模时按需打开。
 - 仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述未解决的原因。用户另有建模或预览要求时，继续完成指定任务。
 
 ## 先出第一张图
@@ -51,7 +53,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.1.0 沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.2.0 沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
 | `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。1.1.0 起支持 `rotation_deg`、`tint`。 |
@@ -82,11 +84,18 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 | `@eirru.asset(id, label=..., version=1, tags=())` | 装饰 `def portal(b, *, span=4.6): ...`。调用 `portal()` 获取含参数和几何的 `eirru.asset/1` 字典。参数支持数值、字符串和布尔值。 |
 | `b.box(center, size, id=..., yaw_deg=0, profile=..., tone=...)` | 加入局部部件。`id` 可自动生成，省略不用的参数。`b.extend(boxes)` 可复用局部盒体。 |
 | `b.rod(start, end, diameter, id=..., tone=..., tint=...)` | 连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
+| `b.sweep(profile, path, up=(0,1,0), sides=16, ...)` | 沿三维折线扫掠。数字表示直径，二元组表示矩形全宽和全高。 |
+| `b.loft(sections, axis="y", profile="rect", sides=16, ...)` | 连接一组矩形或椭圆截面。每行填轴向位置、两个全尺寸，可再加两个横向偏移。 |
+| `eirru.array_along(path, spacing=..., count=..., yaw_offset=0)` | 间距和数量二选一。按三维弧长返回一组可直接传给 `instance(..., **pose)` 的位置和朝向。 |
+| `eirru.mirror(parts, axis="x", about=0, prefix="mirror_")` | 返回镜像部件副本。用 `b.extend(...)` 加入原组合。 |
+| `eirru.place_on(surface, obj, part=None, gap=0)` | 按曲面、平顶盒、地形、固定高度或高度函数摆放。用 `part="deck"` 选中实例内的桥面。返回保留 XZ 和朝向的副本。 |
 | `b.anchor(name, position, yaw_deg=0)` | 定义局部锚点及朝向。 |
 | `eirru.instance(asset, id, at=(0,0,0), yaw_deg=0, scale=1, label=None, anchor=None)` | 返回放入 `instances` 的独立快照。指定 `anchor` 会让该点落在 `at`。生成后的 JSON 中 `at` 是反算出的实例原点。 |
 | `eirru.write(path, document)`、`eirru.read_asset(path)` | 写入新 JSON 文件，或读取局部资产。读取后仍用 CLI 做完整校验。 |
 
 场景内嵌资产快照。改变形状应重新调用生成器。手写 `asset.parts` 时每项使用 `id`、`center`、`size` 与可选轮廓、灰度、摆角，省略 `kind`。不要占用展开后的 `实例ID.部件ID`。需要取回组合体时用 `asset extract "$RUN/shot.json" --instance bay_0 --out "$RUN/portal.json"`。
+
+上述五个造型函数自 1.2.0 起提供，需要同一份 SDK 中的 `eirru.py` 和 `eirru_model.py`。运行 `"$BIN" --json capabilities` 查看 `result.modeling`。没有该字段的旧 CLI 无法读取新曲面。扫掠和放样各生成一个可设置 `id`、`tone`、`tint`、`detail` 的部件。曲面保存为部件局部包围盒内的 `surface.rings` 和 `surface.smooth`，与 `profile` 互斥。用生成器改形状，保留截面顺序和端盖。用法与限制见[白模建模指南](modeling.zh-CN.md)。
 
 ## 动画与导出
 

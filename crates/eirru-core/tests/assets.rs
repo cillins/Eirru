@@ -188,3 +188,62 @@ fn every_part_can_obstruct_a_different_subject() {
             .all(|w| !w.by.as_deref().unwrap_or_default().starts_with("boat."))
     );
 }
+
+fn section_surface() -> Value {
+    json!({"rings":[
+        [[-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5]],
+        [[-0.2,-0.2,0.5],[0.2,-0.2,0.5],[0.2,0.2,0.5],[-0.2,0.2,0.5]]
+    ],"smooth":false})
+}
+
+#[test]
+fn sections_move_with_their_asset_without_becoming_a_solid_floor() {
+    let mut v = animated();
+    v["instances"][0]["asset"]["parts"][0]["surface"] = section_surface();
+    let Document::Animated(anim) = parse(&v).unwrap() else {
+        panic!()
+    };
+    let first = anim.sample_frame(0).unwrap().scene;
+    let later = anim.sample_frame(24).unwrap().scene;
+    assert!(first.surface(0).is_none());
+    assert!(first.horizontal_support(0));
+    assert!(!first.horizontal_support(1));
+    let expected = serde_json::from_value(section_surface()).unwrap();
+    assert_eq!(first.surface(1), Some(&expected));
+    assert!(first.surface(2).is_none());
+    assert_ne!(first.objects()[1].origin(), later.objects()[1].origin());
+    assert_eq!(first.surface(1), later.surface(1));
+    let mut snapshot = json!(first);
+    snapshot["schema"] = json!(eirru_core::LAYOUT_SCHEMA);
+    let restored = Scene::parse(&serde_json::to_vec(&snapshot).unwrap()).unwrap();
+    assert_eq!(restored.surface(1), first.surface(1));
+    assert_eq!(restored.objects().len(), first.objects().len());
+}
+
+#[test]
+fn surfaces_reject_ambiguous_or_unsafe_sections_before_rendering() {
+    for (key, value) in [
+        ("/rings", json!([])),
+        ("/rings/1", json!([[0, 0, 0], [1, 1, 1], [2, 2, 2]])),
+        ("/rings/1/0/0", json!(0.6)),
+        ("/rings/1/2/2", json!(0.3)),
+        ("/rings/1/1", json!([-0.2, -0.2, 0.5])),
+        ("/rings/1/2", json!([-0.1, -0.1, 0.5])),
+        ("/rings/1", section_surface()["rings"][0].clone()),
+    ] {
+        let mut data = scene();
+        let mut surface = section_surface();
+        *surface.pointer_mut(key).unwrap() = value;
+        data["instances"][0]["asset"]["parts"][0]["surface"] = surface;
+        let error = parse(&data).unwrap_err();
+        assert_eq!(error.code, "INVALID_ASSET", "{key}");
+        assert!(
+            error
+                .path
+                .starts_with("instances[0].asset.parts[0].surface")
+        );
+    }
+    let mut data = scene();
+    data["instances"][0]["asset"]["parts"][1]["surface"] = section_surface();
+    assert_eq!(parse(&data).unwrap_err().code, "INVALID_ASSET");
+}

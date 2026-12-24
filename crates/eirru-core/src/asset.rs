@@ -35,11 +35,85 @@ struct Part {
     #[serde(skip_serializing_if = "Option::is_none")]
     profile: Option<Profile>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    surface: Option<SectionSurface>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     rotation_deg: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     tint: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     tone: Option<f32>,
+}
+
+/// Corresponding convex sections inside a part's unit box. Successive rings
+/// wind towards the end of the path. Caps are implicit and never smoothed.
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SectionSurface {
+    rings: Vec<Vec<[f32; 3]>>,
+    #[serde(default)]
+    smooth: bool,
+}
+
+impl SectionSurface {
+    pub fn rings(&self) -> &[Vec<[f32; 3]>] {
+        &self.rings
+    }
+    pub fn smooth(&self) -> bool {
+        self.smooth
+    }
+
+    fn check(&self, path: &str) -> Result<(), SceneError> {
+        let rows = self.rings.len();
+        let cols = self.rings.first().map_or(0, Vec::len);
+        if !(2..=512).contains(&rows) || !(3..=64).contains(&cols) || rows * cols > 8192 {
+            return Err(error(
+                path,
+                "expected 2..512 rings of 3..64 points, at most 8192 points",
+            ));
+        }
+        let mut prev: Option<(&[[f32; 3]], Vec3)> = None;
+        for (i, ring) in self.rings.iter().enumerate() {
+            let here = format!("{path}.rings[{i}]");
+            if ring.len() != cols || ring.iter().flatten().any(|v| !(-0.5..=0.5).contains(v)) {
+                return Err(error(
+                    here,
+                    "rings must match in length and fit the unit box",
+                ));
+            }
+            let point = |j: usize| Vec3::from(ring[j % cols]);
+            // Use the whole ring for the plane, even on thin, high-sided tubes.
+            let normal = (1..cols - 1)
+                .map(|j| (point(j) - point(0)).cross(point(j + 1) - point(0)))
+                .sum::<Vec3>()
+                .try_normalize()
+                .ok_or_else(|| error(&here, "collapsed section"))?;
+            for (j, &vertex) in ring.iter().enumerate() {
+                let (a, b, c) = (Vec3::from(vertex), point(j + 1), point(j + 2));
+                if (b - a).cross(c - b).dot(normal) <= 0.
+                    || (a - point(0)).dot(normal).abs() > 1e-5
+                    || (j > 0
+                        && j + 1 < cols
+                        && (a - point(0)).cross(b - point(0)).dot(normal) <= 0.)
+                {
+                    return Err(error(
+                        here,
+                        "expected a planar convex section in winding order",
+                    ));
+                }
+                if let Some((prior, previous)) = prev {
+                    let step = a - Vec3::from(prior[j]);
+                    if step.dot(normal) <= 0. || step.dot(previous) <= 0. {
+                        return Err(error(
+                            here,
+                            "folded surface, increase bend radius or reduce profile size",
+                        ));
+                    }
+                }
+            }
+            prev = Some((ring, normal));
+        }
+        Ok(())
+    }
 }
 
 /// Parameters identify the chosen variant. Parts are the frozen result, never
@@ -233,6 +307,15 @@ impl Asset {
             if let Some(r) = p.rotation_deg {
                 finite(&format!("{here}.rotation_deg"), r)?;
             }
+            if let Some(surface) = &p.surface {
+                if p.profile.is_some() {
+                    return Err(error(
+                        format!("{here}.surface"),
+                        "choose either surface or profile",
+                    ));
+                }
+                surface.check(&format!("{here}.surface"))?;
+            }
             if p.tint
                 .is_some_and(|rgb| rgb.iter().any(|v| !(0.0..=1.0).contains(v)))
             {
@@ -359,6 +442,19 @@ impl Instance {
 }
 
 impl Scene {
+    /// The ordinary oriented box remains the conservative extent for a
+    /// section surface. The mesh is shared across samples through the asset.
+    pub fn surface(&self, slot: usize) -> Option<&SectionSurface> {
+        let instance = &self.instances[self.owner(slot)?];
+        instance.asset.parts[slot - instance.slots.start]
+            .surface
+            .as_ref()
+    }
+
+    pub fn horizontal_support(&self, slot: usize) -> bool {
+        self.objects[slot].horizontal_box() && self.surface(slot).is_none()
+    }
+
     /// Filter the instance and the local part independently. Loose primitives
     /// have no asset detail policy. Indexing follows Scene::objects().
     pub fn show_part(&self, slot: usize, level: crate::Appearance) -> bool {

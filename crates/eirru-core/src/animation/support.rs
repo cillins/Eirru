@@ -25,7 +25,7 @@ impl Floor {
         let mut pads = Vec::new();
         for (i, obj) in scene.objects().iter().enumerate() {
             if let Object::Box { center, size, .. } = obj
-                && obj.horizontal_box()
+                && scene.horizontal_support(i)
                 && !tracks.contains_key(&scene.controller(i))
                 && !transforms.contains(scene.controller(i))
             {

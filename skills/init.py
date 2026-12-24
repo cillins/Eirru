@@ -85,6 +85,8 @@ def initialize(preview):
         "root": str(ROOT),
         "bin": str(binary),
         "sdk": str(SDK),
+        "guide": str(HERE / "SKILL.md"),
+        "modeling": str(ROOT / "docs/modeling.zh-CN.md"),
         "scene": str(scene),
         "frames": review["frame_count"],
         "warnings": review["warnings"],

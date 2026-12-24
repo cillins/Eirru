@@ -79,6 +79,12 @@ pub fn capabilities() -> Value {
         "examples":["在门左边放一把椅子，让人物面向它","桌子在门右侧，桌上放一盏台灯，椅子在桌前","一个男人走出酒吧，在路边等车从左往右驶过后过街，背后跟拍八秒"]
     });
     let animation = json!({
+        "modeling":{
+            "python":["Builder.sweep","Builder.loft","array_along","mirror","place_on"],
+            "surface":"instances[].asset.parts[].surface",
+            "max_rings":512,"max_sides":64,"max_points_per_part":8192,
+            "guide":"docs/modeling.zh-CN.md","example":"examples/agent/footbridge.py"
+        },
         "keyframes":{
             "schema":eirru_core::SHOT_SCHEMA,
             "input":"scene_json",

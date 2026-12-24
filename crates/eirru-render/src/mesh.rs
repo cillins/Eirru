@@ -73,6 +73,51 @@ impl Mesh {
         mesh
     }
 
+    /// Join each adjacent pair of rings once, keeping end-cap normals separate.
+    /// The instance transform supplies dimensions, pose and animation as usual.
+    pub fn sections(surface: &eirru_core::SectionSurface, tone: f32) -> Self {
+        let mut mesh = Self::default();
+        let rings = surface.rings();
+        let last = rings.len() - 1;
+        let n = rings[0].len();
+        let point = |row: usize, col: usize| Vec3::from(rings[row][col % n]);
+        let smooth = |i: usize, j: usize| {
+            let across = point(i, j + 1) - point(i, j + n - 1);
+            let along = point((i + 1).min(last), j) - point(i.saturating_sub(1), j);
+            across.cross(along).try_normalize()
+        };
+        for i in 0..last {
+            for j in 0..n {
+                let a = point(i, j);
+                let normal = (point(i, j + 1) - a).cross(point(i + 1, j) - a).normalize();
+                let start = mesh.vertices.len() as u32;
+                for (row, col) in [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)] {
+                    let v = if surface.smooth() {
+                        smooth(row, col).unwrap_or(normal)
+                    } else {
+                        normal
+                    };
+                    mesh.vertex(point(row, col), v, tone);
+                }
+                mesh.indices
+                    .extend([start, start + 1, start + 2, start, start + 2, start + 3]);
+            }
+        }
+        for row in [0, last] {
+            let start = mesh.vertices.len() as u32;
+            let p = |j| point(row, if row == 0 { n - 1 - j } else { j });
+            let normal = (p(1) - p(0)).cross(p(2) - p(0)).normalize();
+            for j in 0..n {
+                mesh.vertex(p(j), normal, tone);
+                if j >= 2 {
+                    let end = start + j as u32;
+                    mesh.indices.extend([start, end - 1, end]);
+                }
+            }
+        }
+        mesh
+    }
+
     pub fn prop(profile: Option<eirru_core::Profile>, tone: f32) -> Self {
         use eirru_core::Profile;
         let Some(profile) = profile else {
@@ -198,6 +243,40 @@ impl Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn connected_sections_have_closed_caps_and_outward_normals() {
+        for smooth in [false, true] {
+            let rings: Vec<Vec<_>> = [-0.5_f32, 0.1, 0.5]
+                .into_iter()
+                .map(|z| {
+                    (0..8)
+                        .map(|i| {
+                            let (s, c) = (TAU * i as f32 / 8.).sin_cos();
+                            let r = 0.4 - 0.2 * z;
+                            [c * r, s * r, z]
+                        })
+                        .collect()
+                })
+                .collect();
+            let surface =
+                serde_json::from_value(serde_json::json!({"rings": rings, "smooth": smooth}))
+                    .unwrap();
+            let mesh = Mesh::sections(&surface, 0.7);
+            assert_eq!(mesh.indices.len(), (8 * 4 + 2 * 6) * 3);
+            for tri in mesh.indices.as_chunks::<3>().0 {
+                let vertices = tri.map(|i| mesh.vertices[i as usize]);
+                let [a, b, c] = vertices.map(|v| Vec3::from(v.position));
+                let out = (b - a).cross(c - a);
+                assert!(out.dot(a) > 0.);
+                for v in vertices {
+                    let n = Vec3::from(v.normal);
+                    assert!((n.length() - 1.).abs() < 1e-5 && out.dot(n) > 0.);
+                    assert_eq!(v.albedo, 0.7);
+                }
+            }
+        }
+    }
 
     #[test]
     fn meshes_have_consistent_winding_and_unit_normals() {

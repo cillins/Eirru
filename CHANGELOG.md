@@ -1,5 +1,22 @@
 # Eirru 更新记录
 
+## [1.2.0](https://github.com/cillins/Eirru/releases/tag/v1.2.0) · 2026-12-24
+
+Agent 可以用一条路径搭出弯曲的桥面和栏杆，用几个截面塑造屋顶或船身，再让人物按桥面实际高度落脚。
+
+[Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v1.2.0/Eirru-1.2.0-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v1.2.0/Eirru-1.2.0-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.2.0.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v1.2.0/docs/verification/v1.2.0.zh-CN.md)
+
+### 造型与摆放
+
+- `Builder.sweep` 沿三维折线扫掠圆形或矩形截面，`Builder.loft` 连接尺寸和偏移可变的矩形或椭圆截面。每个结果作为一个封口部件保存，支持实例动画和白模细节档位。
+- `array_along` 按路径长度或数量排列物体。`mirror` 生成对称部件。`place_on` 可按指定曲面、台面或地形摆放物体，支持旋转和缩放后的组合实例。
+
+### Agent 建模指引
+
+- 新增[白模建模指南](docs/modeling.zh-CN.md)、[步桥](examples/agent/footbridge.py)和[小艇穿桥](examples/agent/skiff.py)示例。示例共用桥面轮廓，可直接修改桥跨、拱高和艇身截面。
+- [一句话初始化](https://github.com/cillins/Eirru#复制一句话给你的-agent)继续自动选择最新正式版。回执的 `guide` 和 `modeling` 指向本地说明，用户只要求初始化时仍只回复「Eirru 初始化成功」。
+- 旧场景可以继续使用。含新曲面的场景需要支持 `result.modeling` 的 CLI，请配套更新 Python SDK 和 CLI。曲面贴合用于摆放，人物沿坡行走仍需设置动画地形。
+
 ## [1.1.0](https://github.com/cillins/Eirru/releases/tag/v1.1.0) · 2026-12-24
 
 用同一份场景生成整片和逐镜参考素材。每个镜头都有独立的无字幕视频、首尾帧和提示词，事件时间从该镜头的第一帧算起。

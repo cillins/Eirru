@@ -1,7 +1,7 @@
 //! Scene and timeline data. Parsing, validation and projection do not need a GPU.
 mod animation;
 mod asset;
-pub use asset::{ASSET_SCHEMA, Anchor, Asset, Bounds, Detail, Instance, valid_key};
+pub use asset::{ASSET_SCHEMA, Anchor, Asset, Bounds, Detail, Instance, SectionSurface, valid_key};
 mod appearance;
 mod camera;
 mod terrain;

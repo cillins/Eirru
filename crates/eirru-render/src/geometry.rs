@@ -186,10 +186,14 @@ impl Geometry {
                     ) {
                         instance.tint = tint.unwrap_or([1.; 3]);
                     }
-                    g.boxes
-                        .entry((*profile, tone.to_bits()))
-                        .or_default()
-                        .push(instance);
+                    if let Some(surface) = scene.surface(index) {
+                        g.posed.push((Mesh::sections(surface, tone), instance));
+                    } else {
+                        g.boxes
+                            .entry((*profile, tone.to_bits()))
+                            .or_default()
+                            .push(instance);
+                    }
                     (center, half)
                 }
                 Object::Car {
@@ -390,7 +394,7 @@ impl Geometry {
                 continue;
             }
             let on_floor = scene.objects().iter().enumerate().any(|(index, obj)| {
-                if scene.transform(index).is_some() || !obj.horizontal_box() {
+                if scene.transform(index).is_some() || !scene.horizontal_support(index) {
                     return false;
                 }
                 let Object::Box {

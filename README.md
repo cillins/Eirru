@@ -24,7 +24,7 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 2. **选择版本**　从 [GitHub 最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得发布标签。已有可用的同版环境就直接进入第 4 步。否则从该版本的 `assets` 选匹配系统和架构的 ZIP，同平台优先选文件名含 `-agent-` 的一份。没有匹配的构建时，取该标签的源码，按[源码构建说明](#从源码构建)准备工具链后进入第 4 步。
 3. **校验下载**　从同一次发布下载 ZIP 和对应的 `.sha256` 文件。校验 SHA-256 通过后再解压到新目录，保留已有工程。Mac 预编译程序使用临时签名，未经 Apple 公证。
 4. **本地初始化**　将 `ROOT` 设为 Eirru 根目录的绝对路径。在用户项目目录执行 `python3 "$ROOT/init.py"`，若脚本位于 `skills/` 下则执行 `python3 "$ROOT/skills/init.py"`。无图形设备时加 `--no-preview`。每次运行都会新建 `out/init.*/`。
-5. **检查回执**　确认脚本退出码为 0、JSON 中的 `ok` 为 `true`、`version` 与发布标签一致，核对 `frames` 和 `warnings`。保留 `bin` 和 `sdk` 供后续建模使用。
+5. **检查回执**　确认脚本退出码为 0、JSON 中的 `ok` 为 `true`、`version` 与发布标签一致，核对 `frames` 和 `warnings`。保留 `root`、`bin` 和 `sdk`。后续建模时读回执中 `guide` 指向的说明。旧版回执没有这一项时，在所选版本中查找 `SKILL.md` 或 `skills/SKILL.md`。
 
 仅请求初始化时，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时简述原因。用户同时要求建模或查看示例时，继续完成指定任务。
 
@@ -37,6 +37,7 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 | 要做的事 | 入口 |
 | --- | --- |
 | 自定义模型、场景坐标、资产实例 | [JSON 与 Python API](docs/agent-api.zh-CN.md) · [组合资产](docs/library.zh-CN.md#用函数搭出道具) |
+| 从描述选造型手法、按路径搭景、控制细节 | [白模建模指南](docs/modeling.zh-CN.md) · [步桥](examples/agent/footbridge.py) · [小艇穿桥](examples/agent/skiff.py) |
 | 走位、运镜、地形 | [动画时间线](docs/animation.zh-CN.md#编写动画场景) · [脚底接地](docs/footing.zh-CN.md) |
 | 升桥、关节联动和多镜头切换 | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
 | 用路径带动骑手、司机和车辆 | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
@@ -45,7 +46,9 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 | 让 Agent 按故事分镜并给视频模型交付素材 | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
-自 1.1.0 起，可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
+1.2.0 新增五个建模函数。用 `sweep` 和 `loft` 搭桥面、屋檐和船身，用 `array_along` 和 `mirror` 排列两侧栏杆，再用 `place_on` 让人物站到指定的桥面上。见[小艇穿桥预览](examples/agent/skiff.png)和[可直接运行的代码](docs/modeling.zh-CN.md#直接改一份能出图的场景)。
+
+多镜头场景可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
 
 ### 手动预览柱廊示例
 
@@ -79,7 +82,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 | `dist/` | 本地交付包与样片。历史发行文件按版本存入 `dist/archive/` |
 | `target/` · `.tools/` | Cargo 构建目录和可选的本地工具链 |
 
-[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.1.0 验收](docs/verification/v1.1.0.zh-CN.md)
+[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.2.0 验收](docs/verification/v1.2.0.zh-CN.md)
 
 ## 从源码构建
 
@@ -146,6 +149,7 @@ cargo test --workspace --locked
 | `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、分镜边界、逐镜提示词、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
 | `./scripts/accept-language.sh` | 从描述搭建场景、修改范围与预览像素 | `out/acceptance/language/` |
 | `./scripts/accept-reference.sh` | 六档参考、历史版本、Agent 缓存、双人交锋、导演白模与离线审片 | `out/acceptance/reference/` |
+| `python3 scripts/verify-modeling.py` | 五种造型操作、曲面贴合、步桥和小艇穿桥示例 | 临时目录，完成后自动清理 |
 | `python3 scripts/verify-library.py` | 归档两个剧本版本、提取资产、重放 22 镜并核对轨迹和提示词 | `out/acceptance/library/` |
 
 以下命令直接复核 `artifacts/` 中的历史样片，结果输出到终端。
@@ -165,7 +169,7 @@ python3 scripts/verify-prompts.py
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
 
-1.1.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+1.2.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。新曲面需要配套的 CLI 和 Python SDK。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 

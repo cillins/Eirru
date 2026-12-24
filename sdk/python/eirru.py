@@ -146,7 +146,7 @@ class Builder:
         self._ids = set()
 
     def box(self, center, size, *, id=None, yaw_deg=0, profile=None, tone=None,
-            rotation_deg=None, tint=None, detail="core"):
+            rotation_deg=None, tint=None, detail="core", surface=None):
         """Local-space part in metres. +Y points up and +Z points forward."""
         if len(self.parts) >= 4096:
             raise ValueError("too many parts")
@@ -168,6 +168,10 @@ class Builder:
             if profile not in ("cylinder", "narrow_top", "narrow_base", "leaf", "sphere"):
                 raise ValueError(f"unknown profile {profile!r}")
             part["profile"] = profile
+        if surface is not None:
+            if profile is not None:
+                raise ValueError("choose either surface or profile")
+            part["surface"] = deepcopy(surface)
         if tone is not None:
             if not 0 <= _number(tone) <= 1:
                 raise ValueError("tone must be in [0,1]")
@@ -175,6 +179,24 @@ class Builder:
         _detail(part, detail)
         self._ids.add(key)
         self.parts.append(part)
+
+    def sweep(self, profile, path, *, up=(0, 1, 0), sides=16, id=None, tone=None,
+              tint=None, detail="core"):
+        """Carry a diameter or (width, height) along an open 3D polyline, in metres."""
+        from eirru_model import sweep
+
+        self.box(**sweep(profile, path, up, sides), id=id, tone=tone, tint=tint, detail=detail)
+
+    def loft(self, sections, *, axis="y", profile="rect", sides=16, id=None,
+             tone=None, tint=None, detail="core"):
+        """Connect (position, width, depth[, offset_u, offset_v]) rows along an axis.
+
+        The two transverse coordinates are YZ for X, XZ for Y and XY for Z.
+        Use profile="ellipse" for rounded bodies. All dimensions are full lengths.
+        """
+        from eirru_model import loft
+
+        self.box(**loft(sections, axis, profile, sides), id=id, tone=tone, tint=tint, detail=detail)
 
     def rod(self, start, end, diameter, *, id=None, tone=None, tint=None, detail="core"):
         """A cylinder between two points, useful for rails, axles and simple rigs."""
@@ -198,7 +220,7 @@ class Builder:
         for obj in boxes:
             fields = dict(obj)
             if fields.pop("kind", "box") != "box":
-                raise ValueError("only local box primitives can be grouped")
+                raise ValueError("only local asset parts can be grouped")
             self.box(**fields)
 
 
@@ -271,6 +293,34 @@ def instance(definition, id, *, at=(0, 0, 0), yaw_deg=0, scale=1, label=None, an
     if label is not None:
         result["label"] = label
     return result
+
+
+def array_along(path, *, spacing=None, count=None, yaw_offset=0):
+    """Return instance kwargs (at, yaw_deg) at fixed metre intervals or evenly by count.
+
+    The first sample is at the start. Count includes both ends of an open path.
+    A repeated first point closes the path without duplicating the start.
+    """
+    from eirru_model import array_along as sample
+
+    return sample(path, spacing, count, yaw_offset)
+
+
+def mirror(parts, axis="x", *, about=0, prefix="mirror_"):
+    """Return reflected copies of local parts, ready for b.extend()."""
+    from eirru_model import mirror as reflect
+
+    return reflect(parts, axis, about, prefix)
+
+
+def place_on(surface, obj, *, part=None, gap=0):
+    """Return a grounded copy. Sample a height, box top, section surface, terrain
+    or height(x, z) at the object's origin. For a support instance, select part by ID.
+    Keep XZ, orientation and the original object intact.
+    """
+    from eirru_model import place_on as ground
+
+    return ground(surface, obj, part, gap)
 
 
 def read_asset(path):
