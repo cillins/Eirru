@@ -1,30 +1,38 @@
 # Eirru
 
-[![Eirru 1.0.0 正式版](https://img.shields.io/badge/release-v1.0.0-16835D?style=flat-square&logo=github)](https://github.com/cillins/Eirru/releases/tag/v1.0.0)
-
-**下载 1.0.0** · Apple Silicon Mac [Agent 便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) / [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) · [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) · [安装与校验](#下载与本地运行) · [更新记录](CHANGELOG.md)
+[![Eirru 最新正式版](https://img.shields.io/github/v/release/cillins/Eirru?style=flat-square&logo=github)](https://github.com/cillins/Eirru/releases/latest)
 
 Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用白模搭景、排走位、试机位，输出供视频模型参考的图片、短片和提示词。
 
 ## 复制一句话给你的 Agent
 
-把下面这句话发给能下载文件、运行本地命令的 Agent。已有 Eirru 目录时，直接在该目录里发给它。
+在目标项目里打开能联网、能运行本地命令的 Agent，把下面这句话发给它。
 
 ```text
-请按 https://github.com/cillins/Eirru/releases/tag/v1.0.0 的说明初始化 Eirru，把白模预览图和可编辑场景发给我。
+请阅读 https://raw.githubusercontent.com/cillins/Eirru/main/README.md，帮我下载、校验并初始化 Eirru 最新正式版，成功后只回复「Eirru 初始化成功」。
 ```
 
-Agent 会搭建一个 4 秒的柱廊跟拍场景，校验全部 96 帧，返回中间帧预览图 `preview.png` 和可编辑场景 `shot.json`。
+Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的文件。看到「Eirru 初始化成功」后，直接描述你想建的场景即可。
 
-![初始化示例的中间帧，橙红色人偶走在白色柱廊中](artifacts/v0.9/colonnade.png)
+[看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
 
-接着可以说「把柱廊加宽一米，保留人物走位和跟拍机位，给我看同一帧。」
+## Agent 初始化指南
 
-[看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [配套 Skill](skills/SKILL.md) · [从源码构建](#从源码构建)
+直接按本节操作，无需安装技能或修改 Agent 配置。仅请求初始化时，跳过建模精度选择。
+
+1. **检查环境**　识别本机系统、CPU 架构和 Python 3.10+。按需在项目环境中补齐依赖。初始化只用 Python 标准库，导出视频才需要 FFmpeg 和 ffprobe。
+2. **选择版本**　从 [GitHub 最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得发布标签。已有可用的同版环境就直接进入第 4 步。否则从该版本的 `assets` 选匹配系统和架构的 ZIP，同平台优先选文件名含 `-agent-` 的一份。没有匹配的构建时，取该标签的源码，按[源码构建说明](#从源码构建)准备工具链后进入第 4 步。
+3. **校验下载**　从同一次发布下载 ZIP 和对应的 `.sha256` 文件。校验 SHA-256 通过后再解压到新目录，保留已有工程。Mac 预编译程序使用临时签名，未经 Apple 公证。
+4. **本地初始化**　将 `ROOT` 设为 Eirru 根目录的绝对路径。在用户项目目录执行 `python3 "$ROOT/init.py"`，若脚本位于 `skills/` 下则执行 `python3 "$ROOT/skills/init.py"`。无图形设备时加 `--no-preview`。每次运行都会新建 `out/init.*/`。
+5. **检查回执**　确认脚本退出码为 0、JSON 中的 `ok` 为 `true`、`version` 与发布标签一致，核对 `frames` 和 `warnings`。保留 `bin` 和 `sdk` 供后续建模使用。
+
+仅请求初始化时，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时简述原因。用户同时要求建模或查看示例时，继续完成指定任务。
 
 ## 用自己的场景试镜
 
 简单静帧可以直接改 [JSON 模板](examples/agent/scene.json)。重复结构、人物走位和运镜可以用 [Python 生成器](examples/agent/colonnade.py) 写成场景，再交给本地 CLI 校验和渲染。默认的导演白模用球头和柱身表示人物，保留空间关系和动作节奏。
+
+你可以直接说「街道只留大轮廓，骑手松开车把的动作要看清」。如果只说「做一段追车」，Agent 可以参考[建模指南](skills/SKILL.md)，先问你想看清车距和机位、骑手动作，还是车身和街道的结构。说「你来定」就能直接开工。
 
 | 要做的事 | 入口 |
 | --- | --- |
@@ -34,31 +42,16 @@ Agent 会搭建一个 4 秒的柱廊跟拍场景，校验全部 96 帧，返回�
 | 用路径带动骑手、司机和车辆（源码新增） | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
 | 对照两套 30 秒追车预演（源码新增） | [画面对比与选用建议](examples/canal-chase/COMPARISON.md) · [20 镜与 15 镜 Eirru 工程](examples/canal-chase/README.md) · [Blender 源工程](examples/canal-chase/blender/Undertow.blend) |
 | 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [可选 MCP](docs/natural-language.zh-CN.md#本地-mcp) |
+| 让 Agent 按故事分镜并给视频模型交付素材（1.1 开发版） | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
-关键帧和自动骨骼功能尚未发布。要运行升桥、转弯和追车示例，请用[当前源码构建](#从源码构建)的 CLI 和配套 Python 模块。两个追车工程都能在 Eirru 内直接预览和出片。只有修改或重建 Blender 源工程时才需要 Blender。上方的 1.0.0 安装包可继续使用原有示例。
+当前主线支持按切镜导出视频、首尾帧和镜内提示词。Agent 可用 `shot_cue` 标注故事意图，使用 `detail` 控制白模细节。`prompt --shot 2` 可单独查看第二镜，`animate --split-shots` 会同时保留整片。使用已发布的 CLI 时，先用 `eirru --json capabilities` 检查 `keyframes`、`autorig`、`shots` 和 `detail`。需要尚未发布的功能时，可[从当前源码构建](#从源码构建)并使用配套 Python 模块。只有修改或重建 Blender 源工程时才需要 Blender。
 
-## 下载与本地运行
+### 手动预览柱廊示例
 
-两个预编译包都适用于 **Apple Silicon Mac（arm64）**，内含 CLI。只想让 Agent 搭景，选便携包。要运行全部示例和验收脚本，选完整包。
+![柱廊跟拍示例的中间帧，橙红色人偶走在白色柱廊中](artifacts/v0.9/colonnade.png)
 
-| 1.0.0 下载 | 校验文件 | 解压后进入 | 初始化命令 |
-| --- | --- | --- | --- |
-| [Agent 便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip.sha256) | `eirru-model/` | `python3 init.py` |
-| [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip.sha256) | `Eirru/` | `python3 skills/init.py` |
-| [源码 ZIP](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) | [对应标签](https://github.com/cillins/Eirru/tree/v1.0.0) | `Eirru-1.0.0/` | `python3 skills/init.py` |
-
-Mac 预编译程序使用临时签名（ad hoc），未经 Apple 公证。将 ZIP 和对应的校验文件放在同一目录，运行 `shasum -a 256 -c Eirru-1.0.0-agent-macos-arm64.zip.sha256` 校验便携包，输出应以 `OK` 结尾。
-
-初始化需要 Python 3.10 或更高版本，只用标准库。源码版首次运行需要 [Rust 工具链](#从源码构建)。导出视频还需 FFmpeg 和 ffprobe。
-
-仓库的 [AGENTS.md](AGENTS.md) 指向 [skills/SKILL.md](skills/SKILL.md)。便携包里的 `SKILL.md` 与 `init.py` 在同一目录。初始化不会改动 Agent 的全局设置。
-
-每次运行都会新建 `out/init.*/`。成功时 JSON 回执中 `ok` 为 `true`，`preview` 和 `scene` 分别指向预览图和场景。没有可用图形设备时，加 `--no-preview` 可完成场景校验，此时 `preview` 为 `null`。
-
-### 手动生成同一张预览图
-
-初始化后可从项目根目录执行以下命令。自定义构建目录时，将 `BIN` 设为初始化回执中的 `bin`。
+初始化后可从回执中 `root` 指向的 Eirru 目录执行以下命令。自定义构建目录时，将 `BIN` 设为初始化回执中的 `bin`。
 
 ```sh
 BIN=./bin/eirru
@@ -150,7 +143,7 @@ cargo test --workspace --locked
 | 命令 | 检查内容 | 结果目录 |
 | --- | --- | --- |
 | `./scripts/accept.sh` | 上述源码检查、发行构建、设备读回、门框遮挡与人物位移 | `out/acceptance/doorway/` |
-| `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
+| `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、分镜边界、逐镜提示词、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
 | `./scripts/accept-language.sh` | 从描述搭建场景、修改范围与预览像素 | `out/acceptance/language/` |
 | `./scripts/accept-reference.sh` | 六档参考、历史版本、Agent 缓存、双人交锋、导演白模与离线审片 | `out/acceptance/reference/` |
 | `python3 scripts/verify-library.py` | 归档两个剧本版本、提取资产、重放 22 镜并核对轨迹和提示词 | `out/acceptance/library/` |
@@ -178,14 +171,13 @@ python3 scripts/verify-prompts.py
 
 在 Git 工作区根目录执行 `python3 scripts/check-release.py`，检查已跟踪和未被忽略的新增文件中是否包含本机用户目录。扫描压缩的 `.blend` 工程时，需要提供 `compression.zstd` 的 Python 或 PATH 中的 `zstd` 命令。日常构建、试镜和验收产生的文件留在 `target/`、`out/` 和 `dist/`。
 
-在 Apple Silicon Mac 上可构建两种发行包。
+维护者在 Apple Silicon Mac 上运行以下命令，生成供 Agent 下载的发行文件。
 
 ```sh
-./scripts/package-macos.sh --agent  # 独立便携包，含 CLI、Python 模块、示例和 API 文档
-./scripts/package-macos.sh          # 完整包，另含源码、全部文档和历史样片
+./scripts/package-macos.sh --agent
 ```
 
-打包脚本会将编译时的本机路径改为相对路径，检查 ZIP 中的文件和可执行程序，再将压缩包和 SHA-256 校验文件写入 `dist/`。可用 `python3 scripts/check-release.py dist/*-macos-arm64.zip` 复查这两种包。
+打包脚本会将编译时的本机路径改为相对路径，检查 ZIP 中的文件和可执行程序，再将压缩包和 SHA-256 校验文件写入 `dist/`。可用 `python3 scripts/check-release.py dist/*-macos-arm64.zip` 复查。维护者需要连同源码和历史样片一并归档时，可以省略 `--agent`。
 
 ## 许可证
 

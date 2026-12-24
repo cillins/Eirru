@@ -10,7 +10,7 @@
 
 ## 直接用 Eirru 出片
 
-两个 JSON 都包含完整场景，无需安装 Blender 或运行生成脚本。从仓库根目录构建，也可以用当前主线打出的便携包内的 `bin/eirru`。正式版 1.0.0 缺少关键帧和自动骨骼。查看 `capabilities` 时确认有 `result.keyframes`，且 `result.autorig.drive_fields` 包含 `bank_deg`。
+两个 JSON 都包含完整场景，无需安装 Blender 或运行生成脚本。在仓库根目录执行下列命令。已完成[初始化](../../README.md#agent-初始化指南)时，可用回执中的 `bin` 设置 `BIN` 并跳过前三行。检查 `capabilities`，确认有 `result.keyframes`，且 `result.autorig.drive_fields` 包含 `bank_deg`。
 
 ```sh
 . ./scripts/env.sh
@@ -37,6 +37,21 @@ done
 ```
 
 成片分别在 `$RUN/canal-run/reference.mp4` 和 `$RUN/undertow/reference.mp4`。CLI 帧号从 0 开始，Blender 和分镜表从 1 开始。平时只修改其中一版时，`for` 循环里只保留所需的工程名即可。
+
+## 按镜头交给视频模型
+
+两版各自的镜头意图、主体与关键事件在 [cues.py](cues.py)。输入帧号使用整片时钟。对照上面的命令先定义 `BIN`、`CASE` 和 `RUN`，再用 1.1 开发版执行以下命令。
+
+```sh
+"$BIN" prompt "$CASE/undertow.json" --shot 6 --appearance director
+"$BIN" --json animate "$CASE/undertow.json" --appearance director --split-shots \
+    --out "$RUN/undertow-split" > "$RUN/undertow-split.json"
+python3 -B "$CASE/check.py" "$RUN/undertow-split"
+```
+
+第 6 镜从全片第 246 帧开始。导出的 `shots/06/prompt.txt` 用镜内时钟，回身开火在 0.542 秒，玻璃中弹在 0.667 秒。第 7 镜独立描述司机的反应。第 12 镜聚焦运河飞跃。每镜的第一张和最后一张 PNG 都来自本镜，下一镜不会借用上一镜的画面。
+
+改剧情时同时修改事件对应的动画和提示词。变更摄影机切点后，请按 `validate` 返回的 `timeline.shots` 校对起点。详细规则见[镜头语义与独立分镜](../../docs/agent-api.zh-CN.md#镜头语义与独立分镜)。
 
 ## 自动骨骼怎样跟随车辆
 

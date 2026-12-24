@@ -7,16 +7,31 @@
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
 | 造重复结构、控制人物和镜头 | [柱廊生成器](../examples/agent/colonnade.py) → `validate --all-frames` → `animate` | 动画 JSON、逐帧轨迹、参考片 |
 | 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画，需新版源码 |
+| 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词，需要 1.1 开发版 |
 | 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物，需新版源码 |
 | 根据文字或物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent` 或 MCP `layout_solve` | 布局、约束检查、项目版本 |
 
 ## 初始化环境
 
-源码和完整发行包从根目录执行 `python3 skills/init.py`，独立便携包在 `eirru-model/` 下执行 `python3 init.py`。需要 Python 3.10+。脚本向标准输出写一行 JSON，成功时读取 `bin`、`sdk`、`scene` 和 `preview` 的绝对路径。无图形设备加 `--no-preview`，此时 `preview` 为 `null`。每次输出在当前工作目录的 `out/init.*/` 下。
+用户要求最新正式版时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构、校验下载或复用同版环境。用户指定本地版本时直接使用该目录。无需注册技能或修改全局配置。
+
+将 `ROOT` 设为所选 Eirru 根目录的绝对路径。在用户项目目录运行以下命令，使用 Python 3.10+。无图形设备时给脚本加 `--no-preview`。
+
+```sh
+INIT="$ROOT/init.py"
+if [ ! -f "$INIT" ]; then INIT="$ROOT/skills/init.py"; fi
+python3 "$INIT"
+```
+
+脚本在当前目录新建 `out/init.*/`，向标准输出写一行 JSON。以下字段位于回执顶层。
+
+- 检查退出码为 0、`ok` 为 `true` 且 `version` 符合要求，核对 `frames` 和 `warnings`。当前柱廊示例共 96 帧。
+- 后续建模复用 `root`、`bin` 和 `sdk`。`scene` 和 `preview` 指向本地示例场景和预览图。加 `--no-preview` 时，`preview` 为 `null`。
+- 仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述未解决的原因。用户另有建模或预览要求时，继续完成指定任务。
 
 ## 先出第一张图
 
-在 Eirru 仓库、完整发行包或便携包根目录运行。命令按顺序共用一个 Shell。便携包自带 `bin/eirru`。源码首次运行先执行 `. ./scripts/env.sh` 和 `cargo build --release --locked --bin eirru`。
+以下是独立的建模示例，按需运行。在 Eirru 根目录用同一个 Shell 顺序执行命令。若使用自定义构建目录，用初始化回执中的 `bin` 替换前两行的路径选择。源码首次使用时先运行 `python3 skills/init.py` 构建 CLI。
 
 ```sh
 BIN=./bin/eirru
@@ -36,7 +51,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。程序版本 1.0.0 沿用原有文件协议。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.1 开发版沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
 | `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。新版源码也支持 `rotation_deg`、`tint`。 |
@@ -176,6 +191,39 @@ ids = e.autorig(
 此功能适用于分件白模。道路、坡面与飞跃路线由场景作者给定，暂不提供任意网格蒙皮、地形碰撞检测或交通模拟。
 
 两套 30 秒工程都能直接交给 `validate --all-frames` 和 `animate`。[20 镜工程](../examples/canal-chase/canal-run.json) 以路线计算侧倾，可用 `--frame 563` 观察飞跃。[15 镜工程](../examples/canal-chase/undertow.json) 沿用 Blender 机位和摩托车侧倾曲线，用 `--frame 259` 看右手脱把、`--frame 544` 看过船。命令行从第 0 帧计数。两套场景均可用 [check.py](../examples/canal-chase/check.py) 检查原始调度的导出目录。
+
+## 镜头语义与独立分镜
+
+先看 `"$BIN" --json capabilities` 的 `result.shots` 和 `result.detail`。基础模型只表达构图、轮廓、运动、接触和遮挡。Agent 依据用户给的故事为动作写明动机与结果。程序根据实际剪辑编排文字，不依赖网络或额外的语言模型。
+
+[三秒升桥](../examples/agent/keyframes.py) 是完整例子。在 24 fps 的时间线上，第 2 镜由 `camera_key(1.125, ..., cut=True)` 开始。以下代码把落地时点标到整片第 56 帧，对应镜内第 29 帧。
+
+```python
+doc["timeline"]["shots"] = [
+    eirru.shot_cue(0, "栏杆升起，汽车沿抬高的桥面加速", subjects=["arm", "deck", "car"]),
+    eirru.shot_cue(27, "从对岸跟拍汽车越过水面", subjects=["car", "bank"],
+                   events=[(56, "车轮落地")], highlight=True),
+]
+```
+
+- **时钟**　`start_frame` 从 0 开始，首镜为 0，后续取新机位实际出现的第一帧。硬切与前段的 `step` 都会分镜。两个切点之间没有可见帧时不产生空片。校验回执 `timeline.shots` 给出含起点、不含终点的范围。使用播放时钟，不使用升格动作时间 `motion_s`。
+- **意图**　`intent` 用一句话描述该镜的主要关系。把只出现一瞬的结果单独填入 `events`。输入事件用整片帧号，按时间排序，必须落在本镜内。意图和事件各限 1 到 512 个单行可打印字符。`subjects` 可省略，填写时必须引用不同的物体或实例 ID。改切点后须同步修改标注，错误会指向 `timeline.shots[i]` 中的相应字段。
+- **提示词**　可以只标注部分镜头。未标注时按实际片段和骨骼控制推断回头、脱把、俯身、侧倾、腾空和落地等动作，不臆测道具用途。设置任意 `highlight=True` 后，整片短提示词只汇总重点镜头，完整提示词保留所有镜头。`prompt --frame N` 优先给出该帧事件，其余帧使用本镜意图。标注只解释动作，不会自动驱动几何。
+- **外观**　`Builder.box`、`Builder.rod` 和 `eirru.instance` 都支持 `detail`。默认 `core` 在所有档位保留，`action` 只在动作和完整白模出现，`decor` 仅在 `clay` 出现。实例和部件都应满足当前档位。可把轮胎、桥面与决定剧情的玻璃裂纹留作核心，把轮辐标为动作细节，窗带和车身条纹标为装饰。导演白模另将自动骨骼乘员简化为球头和柱身，持物或有手势时保留手臂，腿部挂有道具时保留双腿。显示策略不改变锚点、骨骼或轨迹。
+
+```sh
+mkdir -p out
+RUN=$(mktemp -d ./out/shots.XXXXXX)
+PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
+"$BIN" --json validate "$RUN/lift.json" --all-frames
+"$BIN" prompt "$RUN/lift.json" --shot 2
+"$BIN" --json animate "$RUN/lift.json" --split-shots --appearance director \
+    --note "清晨薄雾，保持车辆外观连续。" --out "$RUN/film"
+```
+
+`--shot N` 从 1 开始，和 `--frame`、`--time` 互斥。也可使用 `reference --video --split-shots`。整片保留原有文件，新增 `shots/01/`、`shots/02/` 等目录。每镜有独立的 `reference.mp4`、`first.png`、`last.png`、`prompt.txt`、`prompt-short.txt` 和 `prompt.json`。在 `animate` 上使用 `--frames-only` 可跳过视频，连续 PNG 仍在整片的 `frames/` 下共享。清单中各镜 `paths` 相对于整片根目录，`decoded_stream` 是该镜独立解码的结果。全部成功后才会写出根目录的 `manifest.json`。
+
+`manifest.json` 中的 `shots[].cue.events[].frame` 仍是全片帧。单镜 `prompt.json` 的 `events[].frame` 和 `time_s` 从本镜 0 开始。整片的 `prompt.json` 以 `segments` 保存全局时间，`shots` 提供各镜局部文案。无标注且没有切镜时，保留原有单镜动作分段和提示词格式。
 
 ## 让 Agent 判断结果
 

@@ -1,5 +1,7 @@
 # Eirru
 
-用户要求初始化 Eirru 时，读取 [建模 Skill](skills/SKILL.md)，从仓库根目录运行 `python3 skills/init.py`。根据 JSON 回执确认 `ok`，查看并交付 `preview` 指向的图片。无图形设备时用 `--no-preview` 校验，并说明未渲染。
+用户要求最新正式版时，按 [README 的初始化指南](README.md#agent-初始化指南)选择、校验和运行对应版本。初始化当前仓库时，读取[建模说明](skills/SKILL.md)，从根目录运行 `python3 skills/init.py`。无图形设备时加 `--no-preview`。
 
-建模任务从 [建模 API](docs/agent-api.zh-CN.md) 和 [示例](examples/agent/) 开始。已有可用的 CLI 时可直接搭景，无需每次初始化。
+仅请求初始化时，跳过建模提问。在本地确认退出码为 0、回执 `ok` 为 `true` 且版本符合要求后，只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时简述原因。若用户同时要求建模或查看示例，继续完成指定任务。
+
+建模任务先读[建模说明](skills/SKILL.md)，按用户想看清的内容选择白模精度。只有不同选择会影响搭景且用户尚未说明时，才结合场景问一次。再参考[建模 API](docs/agent-api.zh-CN.md) 和[示例](examples/agent/)。已有可用的 CLI 时无需重新初始化。
