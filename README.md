@@ -16,15 +16,15 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 
 ![跨河车站白模。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
 
-**跨河车站** · 12 秒，4 个镜头 · [用 CLI 复现](#用-cli-搭建跨河车站)
+**跨河车站** · 单场景，12 秒，4 个镜头 · [用 CLI 复现](#用-cli-搭建跨河车站) · [可编辑的建模 JSON](examples/agent/river-station.model.json)
 
-[CLI 建模上手](docs/cli-modeling.zh-CN.md) · [看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
+[CLI 建模上手](docs/cli-modeling.zh-CN.md) · [多场景编排](#用-compose-编排多场景短片) · [看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 ## Agent 初始化指南
 
 直接按本节操作，无需安装技能或修改 Agent 配置。仅请求初始化时，跳过建模精度选择。
 
-1. **检查环境**　识别本机系统、CPU 架构和 Python 3.10+。按需在项目环境中补齐依赖。初始化只用 Python 标准库，导出视频才需要 FFmpeg 和 ffprobe。
+1. **检查环境**　确认操作系统、CPU 架构和 Python 3.10+，按需在项目环境中补齐依赖。初始化无需安装第三方 Python 包。渲染预览需要图形设备，导出 MP4 还需要支持 libx264 的 FFmpeg 和 ffprobe。
 2. **选择版本**　从 [GitHub 最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得发布标签（`tag_name`）。仅在比较版本时去掉标签开头的 `v`，下载时保留完整标签。已有可用的同版环境就直接进入第 4 步。否则从该版本的 `assets` 选匹配系统和架构的 ZIP，同平台优先选文件名含 `-agent-` 的一份。没有匹配的构建时，取该标签的源码，按[源码构建说明](#从源码构建)准备工具链后进入第 4 步。
 3. **校验下载**　从同一次发布下载 ZIP 和对应的 `.sha256` 文件。校验 SHA-256 通过后再解压到新目录，保留已有工程。Mac 预编译程序使用临时签名，未经 Apple 公证。
 4. **本地初始化**　将 `ROOT` 设为 Eirru 根目录的绝对路径。在用户项目目录执行 `python3 "$ROOT/init.py"`，若脚本位于 `skills/` 下则执行 `python3 "$ROOT/skills/init.py"`。无图形设备时加 `--no-preview`。每次运行都会新建 `out/init.*/`。
@@ -36,7 +36,9 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 
 初始化成功后，把下面这句话发给同一个 Agent。无论使用正式版还是源码，Agent 都能从回执找到对应版本的[建模说明](skills/SKILL.md)。
 
-> 请阅读 Eirru 初始化回执中 `guide` 指向的建模说明，用 CLI 做一张导演白模。拱门两侧各放一把椅子，人物站在中间，面向右边的椅子。相机正对拱门，保留可编辑的 JSON 和预览图。
+```text
+请阅读 Eirru 初始化回执中 guide 指向的建模说明，用 CLI 做一张导演白模。拱门两侧各放一把椅子，人物站在中间，面向右边的椅子。相机正对拱门，保留可编辑的 JSON 和预览图。
+```
 
 接着试试「只把右椅向画面右侧移动 20 厘米，机位不变」。[CLI 建模上手](docs/cli-modeling.zh-CN.md)演示如何从同一把椅子创建两个独立实例、核对局部改动，再用另一个例子制作 4 秒双镜头动画。
 
@@ -62,11 +64,7 @@ Agent 将你的描述转成建模步骤、布局意图或场景 JSON，再交给
 
 搭桥和船可以从[小艇穿桥](examples/agent/skiff.png)开始。做建筑、弯道或轮胎时，查看 `eirru --json capabilities` 的 `result.modeling.cli.operations` 或 `result.modeling.python`。用 `opening` 和 `extrude` 在墙上开出[月亮门](examples/agent/moongate.png)，用 `curve` 和 `offset` 从一条中心线生成步道两侧的路沿，用 `revolve` 做石灯和[车轮](examples/agent/wheel.png)。
 
-Eirru 2.0.0 新增原生多场景编排。先用 `eirru --json capabilities` 确认 `result.composition.native=true`。运行 `eirru compose examples/agent/arrival.compose.json --out out/arrival` 即可得到无字幕的 `reference.mp4` 和可独立重放的 `composition.json`。默认硬切，每帧只来自一个镜头。逐镜做视频生成时，加 `--split-shots` 同时导出独立分镜和提示词。
-
-用 `--dry-run` 查切点。运行 `eirru compose examples/agent/arrival.compose.json --frame 72 --out out/after-cut.png` 可以直接看[切换后的第一帧](docs/compose.zh-CN.md#单帧预览转场)。叠化和淡黑只在 JSON 中[手动指定](docs/compose.zh-CN.md#手动开启叠化和淡黑)的镜头上生效。已有转场的编排可加 `--cuts-only` 导出硬切版。
-
-多镜头场景可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
+多镜头场景可以用 Python SDK 的 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt SOURCE --shot 2` 单独查看第二镜的提示词，`animate SCENE --out DIR --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
 
 ### 用 CLI 搭建跨河车站
 
@@ -87,6 +85,31 @@ RUN=$(mktemp -d ./out/station.XXXXXX)
 
 最后一条命令需要图形设备。要看 12 秒四镜头预演，安装 FFmpeg 和 ffprobe 后执行 `"$BIN" animate "$RUN/scene.json" --out "$RUN/movie"`。修改[建模步骤](examples/agent/river-station.model.json)重新生成即可改变造型、车船运动与切镜。只试静帧可选[拱门步道、候机厅或圆亭](docs/modeling.zh-CN.md#用-json-搭景)。
 
+### 用 compose 编排多场景短片
+
+Eirru 2.0.0 新增 `compose`，用一份 JSON 指定镜头顺序、入点、时长和速度。[车站短片](examples/agent/arrival.compose.json)从上面的跨河车站选取 3 镜，穿插移门和候车厅，剪成 **3 个场景、6 个镜头，共 13 秒**。默认硬切，保留每镜完整时长。叠化和淡黑需[逐镜开启](docs/compose.zh-CN.md#手动开启叠化和淡黑)，已有转场可用 `--cuts-only` 统一改为硬切。
+
+在 Eirru 根目录执行。先用 `capabilities` 确认 `result.composition.native=true`。`--dry-run` 只需 CPU，预览 PNG 需要图形设备，最后一行导出视频才需要 FFmpeg 和 ffprobe。
+
+```sh
+BIN=./bin/eirru
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
+"$BIN" --json capabilities
+PLAN=examples/agent/arrival.compose.json
+"$BIN" --json compose "$PLAN" --dry-run
+mkdir -p out
+RUN=$(mktemp -d ./out/arrival.XXXXXX)
+"$BIN" --json compose "$PLAN" --frame 71 --out "$RUN/before-cut.png"
+"$BIN" --json compose "$PLAN" --frame 72 --out "$RUN/after-cut.png"
+"$BIN" --json compose "$PLAN" --out "$RUN/film" --split-shots
+```
+
+帧号从 0 开始。第一次硬切发生在[第 71 帧的车站外景](examples/agent/arrival-cut-71.png)和[第 72 帧的移门](examples/agent/arrival-cut-72.png)之间。只想[预览切点](docs/compose.zh-CN.md#单帧预览转场)时，跳过最后一行即可。
+
+打开 `$RUN/film/reference.mp4` 查看无字幕整片。`--split-shots` 另存每镜的视频和提示词，第一镜在 `$RUN/film/shots/01/`。保留 `$RUN/film/composition.json` 即可独立重放整片。
+
+要[检查主体是否完整入画](docs/agent-api.zh-CN.md#检查主体是否完整入画)，在源动画的 `timeline.shots[].subjects` 标明主体 ID。预检会报告越界部件、边缘和最严重的帧。比如第 4 镜的列车横穿窗外，用 `--frame 203` 可复核车身出画是否符合预期。出画提醒不会阻止导出。
+
 ### 手动预览柱廊示例
 
 ![柱廊跟拍示例的中间帧，橙红色人偶走在白色柱廊中](artifacts/v0.9/colonnade.png)
@@ -104,6 +127,18 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 ```
 
 打开 `view.png` 看中间帧。在 `check.json` 中检查 `ok`、`result.review.warnings` 和 `result.review.framing_warnings`。若有[主体出画提醒](docs/agent-api.zh-CN.md#检查主体是否完整入画)，用 `--frame` 查看 `worst_frame`。导出整段时运行 `"$BIN" --json animate "$RUN/shot.json" --out "$RUN/movie"`。
+
+## 版本与兼容性
+
+当前源码版本为 **2.0.0**。[GitHub 发布页](https://github.com/cillins/Eirru/releases/tag/v2.0.0)提供 Apple Silicon Mac 预编译包和 SHA-256 校验文件，其他平台可[从源码构建](#从源码构建)。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+
+**切镜精度**　本版修复了小数秒舍入导致切镜晚一帧或误报 `INVALID_SHOT` 的问题。24 fps 下，`3.4166667` 秒对齐第 82 帧，变速取样仍保留实际时刻。
+
+**从 1.x 升级**　2.0.0 已移除内置自然语言解析和 MCP 服务。你仍可用自然语言向 Agent 描述场景。Agent 生成结构化 JSON 交给 CLI 执行，也可直接调用 Python SDK。旧项目仍可查询、修改和恢复，中文视频提示词和 `--note` 继续可用。
+
+用 `build --intent FILE --out DIR` 新建布局项目，`patch DIR FILE` 局部修改，`edit DIR --intent FILE` 整体替换。旧命令 `build TEXT`、`edit DIR TEXT` 和 `--prompt-file` 的替代用法见[迁移示例](docs/natural-language.zh-CN.md#从旧命令迁移)。
+
+多场景编排使用 `eirru.compose/1`。原有的 `eirru.model/1`、`director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3` 格式继续支持。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。详见[更新记录](CHANGELOG.md)。
 
 ## 目录导航
 
@@ -147,14 +182,15 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 | `prompt SOURCE --short` | 从项目或场景生成提示词，读取 `result.short_text`，无需 GPU。 |
 | `asset inspect FILE`、`asset extract SCENE --instance ID --out FILE` | 查看局部资产参数、尺寸和锚点，或从场景提取实例的资产定义。[保存与复用](docs/library.zh-CN.md) |
 | `story inspect FILE`、`story replay ID --shot ID --out DIR` | 检查剧本或重放归档镜头。 |
-| `reference SOURCE --out DIR` | 从场景 JSON 或项目导出参考。`--all` 生成六档和切换页，`--video` 输出视频，`--portable` 把媒体嵌入页面。用 `reference DIR --video --reuse` 复用项目视频。 |
+| `reference SOURCE --out DIR` | 从场景 JSON 或项目导出参考。`--all` 生成六档和切换页，`--all --portable` 把媒体嵌入页面，`--video` 输出视频。用 `reference DIR --video --reuse` 复用项目视频。 |
 | `build --intent FILE --out DIR` | 从 `director.intent/0.3` 新建布局项目，返回对象 ID、检查和文件位置。将 `--out DIR` 换成 `--dry-run` 仅试算。 |
 | `edit DIR --intent FILE`、`patch DIR FILE` | 用完整意图或局部修改清单生成新版本。只改外观或备注时用 `edit DIR --appearance …` 或 `--note …`。 |
 | `query DIR [--history] [--full]`、`restore DIR N` | 查询既有版本或以旧版为基础新增一版。 |
 | `capabilities` | 查询支持的建模操作、资产、动作及结构化输入示例。 |
 | `doctor` | 后端、设备类型、软件适配器标记、纹理格式及 3×2 彩色探针的读回验证。 |
-| `validate SCENE` | 场景摘要和每个人偶的 `head_px`、`feet_px`、`height_px`、`in_frame`。 |
+| `validate SCENE` | 场景摘要和人偶的 `head_px`、`feet_px`、`height_px`、`in_frame`。动画加 `--all-frames`，从 `result.review.framing_warnings` 读取主体出画提醒。 |
 | `render SOURCE --out IMAGE` | 从场景文件或项目渲染单帧。项目可用 `--revision N` 选版、`--plan-view` 取俯视图。 |
+| `compose PLAN --dry-run` | 检查切点。`result.shots[].transition.preview_frames` 给出建议预览帧，`result.framing_warnings` 中的 `worst_frame` 可直接用于成片预览。 |
 | `compose PLAN --frame N --out IMAGE.png` | 按从 0 开始的成片帧号预览。`--json` 给出来源镜头，重叠时还会返回混合权重。 |
 | `compose PLAN --out DIR` | 选镜、裁剪、调速并按顺序成片，默认硬切。`--cuts-only` 忽略已有转场，`--split-shots` 另存独立分镜。 |
 | `animate SCENE --out DIR` | 导出清单、首尾及预览帧、逐帧轨迹、调度结果和视频解码检查。 |
@@ -210,10 +246,6 @@ python3 scripts/verify-prompts.py
 - [eirru-core](crates/eirru-core) 负责场景校验、人物骨架、动作和相机取样、让行条件、调速、全片预检及几何投影。
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
-
-源码版本为 **2.0.0**，新增多场景编排格式 `eirru.compose/1`，沿用 `eirru.model/1`、`director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。
-
-从 1.x 升级时，让 Agent 将自然语言转成结构化输入，直接调用 CLI 或 Python SDK。旧项目可以继续使用。具体变化见 [CHANGELOG](CHANGELOG.md) 和[迁移示例](docs/natural-language.zh-CN.md#从旧命令迁移)。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 
