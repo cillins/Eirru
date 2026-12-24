@@ -40,7 +40,7 @@ done
 
 ## 按镜头交给视频模型
 
-两版各自的镜头意图、主体与关键事件在 [cues.py](cues.py)。输入帧号使用整片时钟。对照上面的命令先定义 `BIN`、`CASE` 和 `RUN`，再用 1.1 开发版执行以下命令。
+两版各自的镜头意图、主体与关键事件在 [cues.py](cues.py)。输入帧号使用整片时钟。对照上面的命令先定义 `BIN`、`CASE` 和 `RUN`，再用 1.1.0 或以上版本执行以下命令。
 
 ```sh
 "$BIN" prompt "$CASE/undertow.json" --shot 6 --appearance director

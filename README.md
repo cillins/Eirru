@@ -38,14 +38,14 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 | --- | --- |
 | 自定义模型、场景坐标、资产实例 | [JSON 与 Python API](docs/agent-api.zh-CN.md) · [组合资产](docs/library.zh-CN.md#用函数搭出道具) |
 | 走位、运镜、地形 | [动画时间线](docs/animation.zh-CN.md#编写动画场景) · [脚底接地](docs/footing.zh-CN.md) |
-| 升桥、关节联动和多镜头切换（源码新增） | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
-| 用路径带动骑手、司机和车辆（源码新增） | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
-| 对照两套 30 秒追车预演（源码新增） | [画面对比与选用建议](examples/canal-chase/COMPARISON.md) · [20 镜与 15 镜 Eirru 工程](examples/canal-chase/README.md) · [Blender 源工程](examples/canal-chase/blender/Undertow.blend) |
+| 升桥、关节联动和多镜头切换 | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
+| 用路径带动骑手、司机和车辆 | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
+| 对照两套 30 秒追车预演 | [画面对比与选用建议](examples/canal-chase/COMPARISON.md) · [20 镜与 15 镜 Eirru 工程](examples/canal-chase/README.md) · [Blender 源工程](examples/canal-chase/blender/Undertow.blend) |
 | 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [可选 MCP](docs/natural-language.zh-CN.md#本地-mcp) |
-| 让 Agent 按故事分镜并给视频模型交付素材（1.1 开发版） | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
+| 让 Agent 按故事分镜并给视频模型交付素材 | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
-当前主线支持按切镜导出视频、首尾帧和镜内提示词。Agent 可用 `shot_cue` 标注故事意图，使用 `detail` 控制白模细节。`prompt --shot 2` 可单独查看第二镜，`animate --split-shots` 会同时保留整片。使用已发布的 CLI 时，先用 `eirru --json capabilities` 检查 `keyframes`、`autorig`、`shots` 和 `detail`。需要尚未发布的功能时，可[从当前源码构建](#从源码构建)并使用配套 Python 模块。只有修改或重建 Blender 源工程时才需要 Blender。
+自 1.1.0 起，可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
 
 ### 手动预览柱廊示例
 
@@ -79,7 +79,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 | `dist/` | 本地交付包与样片。历史发行文件按版本存入 `dist/archive/` |
 | `target/` · `.tools/` | Cargo 构建目录和可选的本地工具链 |
 
-[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.0.0 验收](docs/verification/v1.0.0.zh-CN.md)
+[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.1.0 验收](docs/verification/v1.1.0.zh-CN.md)
 
 ## 从源码构建
 
@@ -165,7 +165,7 @@ python3 scripts/verify-prompts.py
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
 
-1.0.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+1.1.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 

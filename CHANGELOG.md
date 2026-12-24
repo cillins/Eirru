@@ -1,17 +1,28 @@
 # Eirru 更新记录
 
-## 未发布 · 1.1.0-dev
+## [1.1.0](https://github.com/cillins/Eirru/releases/tag/v1.1.0) · 2026-12-24
 
-- README 的一句话入口引导 Agent 获取并校验最新正式版。仅请求初始化时，成功后只回复「Eirru 初始化成功」。示例场景、预览图和回执保留在本地。
+用同一份场景生成整片和逐镜参考素材。每个镜头都有独立的无字幕视频、首尾帧和提示词，事件时间从该镜头的第一帧算起。
+
+### 初始化与升级
+
+- [Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v1.1.0/Eirru-1.1.0-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v1.1.0/Eirru-1.1.0-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.1.0.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v1.1.0/docs/verification/v1.1.0.zh-CN.md)
+- [一句话初始化](https://github.com/cillins/Eirru#复制一句话给你的-agent)会引导 Agent 选取并校验最新正式版。仅请求初始化时，成功后只回复「Eirru 初始化成功」。示例场景、预览图和回执保留在本地。
+- 1.0.0 的场景和剧本可以继续使用。使用关键帧、自动骨骼或镜头语义时，请同时更新 CLI 和 Python 模块。
+
+### 分镜与白模
+
 - 提示词从相机剪辑与自动骨骼动作取材。增加 `timeline.shots` 和 Python `shot_cue`，支持镜头意图、主体、关键事件及短版重点。两套运河追车工程补入 35 镜的独立标注。
 - `prompt --shot N` 输出指定镜头的提示词。单帧提示优先使用当前帧事件。新增 `animate --split-shots` 和 `reference --video --split-shots`，共用整片渲染，独立编码并解码核验每镜，同时导出首尾图和镜内提示词。
 - 组合资产实例、盒子和连杆可标注 `core`、`action`、`decor` 三档细节。导演白模简化自动骨骼乘员，同时保留持物和手势需要的肢体。动作白模保留完整关节运动。
+
+### 动画与自动骨骼
 
 - 新增摩托车与汽车自动骨骼，支持转向、车轮滚动、倾斜、制动和腾空落地。乘员可以回头、俯身、侧避、腾出单手和重新握把，手脚位置由逆运动学求解。
 - Python 增加 `autorig`、`drive_key`、`rider_key` 与 `hand_goal`。6 秒转弯示例使用默认骨架，30 秒追车示例使用自定义部件。逐帧数据包含关节坐标、轮胎接触点和手脚误差。
 - 动画支持物体关键帧、三轴旋转、偏心转轴、父子联动、缩放和显隐。摄影机可变焦、移动和硬切，导出清单记录切点，提示词反映镜头数量。
 - Python 建模模块增加 `key`、`track`、`camera_key` 和 `rod`，支持球体、椭球、局部旋转与乘色。旧场景和原有动画片段继续可用。
-- 新增 3 秒升桥入门示例和[两套 30 秒运河追车工程](examples/canal-chase/README.md)。20 镜与 15 镜版本可独立在 Eirru 中出片，完整源码保留 Blender 原工程、重建脚本、分镜和[对照图](examples/canal-chase/COMPARISON.md)。
+- 新增 3 秒升桥入门示例和[两套 30 秒运河追车工程](https://github.com/cillins/Eirru/blob/v1.1.0/examples/canal-chase/README.md)。20 镜与 15 镜版本可独立在 Eirru 中出片，完整源码保留 Blender 原工程、重建脚本、分镜和[对照图](https://github.com/cillins/Eirru/blob/v1.1.0/examples/canal-chase/COMPARISON.md)。
 - `drive_key` 支持显式指定 `bank_deg`，让自动骨骼沿用导演编排的侧倾角。动画验收增加两部成片的机位、握把、脚踏、离地和回弹检查。
 - 发布检查会解压扫描 Blender 工程，发现本机用户路径或无法读取工程时终止打包。
 

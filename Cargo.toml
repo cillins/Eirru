@@ -3,7 +3,7 @@ members = ["crates/eirru-core", "crates/eirru-direct", "crates/eirru-render", "c
 resolver = "3"
 
 [workspace.package]
-version = "1.1.0-dev"
+version = "1.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

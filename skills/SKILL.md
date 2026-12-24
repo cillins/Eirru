@@ -95,7 +95,7 @@ LOOK=${LOOK:-director}  # 按上面的选择设为 action、clay 或其他指定
 
 遇到摩托车骑手或汽车司机时，先检查 `"$BIN" --json capabilities` 的 `result.autorig`。有此能力时从 `$ROOT/examples/agent/autorig.py` 和建模 API 的「车辆与骑手自动骨骼」开始。用 `eirru.autorig` 加车和乘员，给 `drive_key` 路线，用少量 `rider_key` 控制回头、侧避和松开握把。道具用 `parent=ids["palm_r"]` 等绑定，空车用 `height_m=None`。检查 `result.poses.rigs`、`result.review.warnings`，手脚超出可达范围时先调座位、握把或目标点。保留配套的 `eirru.py` 与 `eirru_rig.py`。
 
-遇到抬桥、飞跃、多个机位或定时显隐时，参考 `$ROOT/examples/agent/keyframes.py` 和建模 API 的「关键帧与切镜」。用 `eirru.track` 绑定盒子、车或实例，活动部件分成子实例，用 `parent` 和 `pivot` 安排联动。复杂轨迹可用 Python 计算，腾空时标记 `airborne`，升格时用 `motion_s`。用 `camera_key(..., cut=True)` 标记新镜头的第一帧。优先交付一份可编辑场景，核对 `cuts_s`、`trajectory.jsonl` 和切点前后的渲染帧。先运行 `"$BIN" --json capabilities` 确认有 `result.keyframes`，使用配套的 SDK 和 CLI。已发布的 1.0.0 包尚未包含此功能。
+遇到抬桥、飞跃、多个机位或定时显隐时，参考 `$ROOT/examples/agent/keyframes.py` 和建模 API 的「关键帧与切镜」。用 `eirru.track` 绑定盒子、车或实例，活动部件分成子实例，用 `parent` 和 `pivot` 安排联动。复杂轨迹可用 Python 计算，腾空时标记 `airborne`，升格时用 `motion_s`。用 `camera_key(..., cut=True)` 标记新镜头的第一帧。优先交付一份可编辑场景，核对 `cuts_s`、`trajectory.jsonl` 和切点前后的渲染帧。先运行 `"$BIN" --json capabilities` 确认有 `result.keyframes`，使用配套的 SDK 和 CLI。如果当前版本缺少此能力，按初始化指南获取最新版。
 
 需要多镜头追车时，先在 `$ROOT/examples/canal-chase/` 找现成场景。`canal-run.json` 是 20 镜版，`undertow.json` 是 15 镜版。后者需要 `result.autorig.drive_fields` 包含 `bank_deg` 才能保留编排的侧倾。两者均可直接用 Eirru 渲染，分别用 `--frame 563`、`--frame 544` 查看飞跃。完整源码内有分镜对照和 Blender 源工程。
 

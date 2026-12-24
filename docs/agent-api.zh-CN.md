@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
 | 造重复结构、控制人物和镜头 | [柱廊生成器](../examples/agent/colonnade.py) → `validate --all-frames` → `animate` | 动画 JSON、逐帧轨迹、参考片 |
-| 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画，需新版源码 |
-| 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词，需要 1.1 开发版 |
-| 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物，需新版源码 |
+| 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画 |
+| 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词 |
+| 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物 |
 | 根据文字或物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent` 或 MCP `layout_solve` | 布局、约束检查、项目版本 |
 
 ## 初始化环境
@@ -51,10 +51,10 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.1 开发版沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.1.0 沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
-| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。新版源码也支持 `rotation_deg`、`tint`。 |
+| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。1.1.0 起支持 `rotation_deg`、`tint`。 |
 | `kind="mannequin"` | 必填 `feet`、`height`、`forward`。分别为双脚中点、正身高、朝向向量。 |
 | `kind="car"` | 必填 `ground`、`size`、`forward`。分别为车底中心的地面投影、[宽,高,长]、车头朝向。人物和车辆的朝向都须有非零水平分量。 |
 | `instances` | 可选数组，放置程序化组合体。每项含 `id`、`asset`、`at`，可选 `yaw_deg`、正数 `scale` 和 `label`。 |
@@ -81,7 +81,7 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 | --- | --- |
 | `@eirru.asset(id, label=..., version=1, tags=())` | 装饰 `def portal(b, *, span=4.6): ...`。调用 `portal()` 获取含参数和几何的 `eirru.asset/1` 字典。参数支持数值、字符串和布尔值。 |
 | `b.box(center, size, id=..., yaw_deg=0, profile=..., tone=...)` | 加入局部部件。`id` 可自动生成，省略不用的参数。`b.extend(boxes)` 可复用局部盒体。 |
-| `b.rod(start, end, diameter, id=..., tone=..., tint=...)` | 新版源码。连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
+| `b.rod(start, end, diameter, id=..., tone=..., tint=...)` | 连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
 | `b.anchor(name, position, yaw_deg=0)` | 定义局部锚点及朝向。 |
 | `eirru.instance(asset, id, at=(0,0,0), yaw_deg=0, scale=1, label=None, anchor=None)` | 返回放入 `instances` 的独立快照。指定 `anchor` 会让该点落在 `at`。生成后的 JSON 中 `at` 是反算出的实例原点。 |
 | `eirru.write(path, document)`、`eirru.read_asset(path)` | 写入新 JSON 文件，或读取局部资产。读取后仍用 CLI 做完整校验。 |
@@ -106,7 +106,7 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 
 ## 关键帧与切镜
 
-**当前源码新增，已发布的 1.0.0 安装包不包含此功能。** 从源码构建 CLI，使用同一份源码里的 Python 模块。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。先跑 3 秒的活动桥面、栏杆和飞车示例，沿用上面的 `BIN` 和 `RUN`。
+使用 1.1.0 或以上版本的 CLI 和同版本的 Python 模块。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。先跑 3 秒的活动桥面、栏杆和飞车示例，沿用上面的 `BIN` 和 `RUN`。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
@@ -148,7 +148,7 @@ scene["timeline"] = {
 
 ## 车辆与骑手自动骨骼
 
-先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。使用配套的 `sdk/python/eirru.py` 和 `eirru_rig.py`。已发布的 1.0.0 尚未包含这项能力。可以先跑 [6 秒双车示例](../examples/agent/autorig.py)，每辆车只写 7 个路径点。
+先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。使用配套的 `sdk/python/eirru.py` 和 `eirru_rig.py`。可以先跑 [6 秒双车示例](../examples/agent/autorig.py)，每辆车只写 7 个路径点。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/autorig.py "$RUN/bend.json"
