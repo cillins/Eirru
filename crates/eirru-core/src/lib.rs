@@ -6,16 +6,20 @@ pub use asset::{
 };
 mod appearance;
 mod camera;
+mod profile;
+pub use profile::{DirectorPart, director_figure};
 mod terrain;
 mod validation;
 
 pub use animation::{
     ACTION_HEAD_RADIUS, ANIMATION_SCHEMA, Action, Animation, ArmIk, Beat, Body, Bone, CameraMode,
-    Contact, Duel, FIST_RADIUS, Foot, FootIk, Framing, Grounding, Hand, JointSample, Motion, Pose,
-    ResolvedClip, Response, Review, RiderSample, Rig, RigDescription, RigMotion, RigPart,
-    RigSample, SOLE_RINGS, Sample, Shot, ShotCue, ShotEvent, Side, TIRE_RADIUS_RATIO, Target,
-    TransformSample, VehicleKind, WALK_MODEL, Warning, WheelSample, arm_centers, leg_centers,
+    Contact, Duel, FIST_RADIUS, FRAME_ALIGNMENT_TOLERANCE_S, Foot, FootIk, Framing, Grounding,
+    Hand, JointSample, Motion, Pose, ResolvedClip, Response, Review, RiderSample, Rig,
+    RigDescription, RigMotion, RigPart, RigSample, SOLE_RINGS, Sample, Shot, ShotCue, ShotEvent,
+    Side, TIRE_RADIUS_RATIO, Target, TransformSample, VehicleKind, WALK_MODEL, Warning,
+    WheelSample, align_frame_time, arm_centers, leg_centers,
 };
+pub use animation::{FramingReview, FramingWarning};
 pub use appearance::Appearance;
 pub use camera::{Camera, MannequinProjection};
 pub use terrain::Terrain;

@@ -1,12 +1,13 @@
 # Eirru · Agent 建模 API
 
-**单个部件用 `eirru model`，整场用 `eirru model batch`。** CLI 原生支持 21 个通用建模函数。可直接用 JSON 编排部件、资产、机位和时间线。需要动态循环、自定义数学函数或自动骨骼时可用 Python SDK。已有明确坐标时跳过 `build`、MCP 和资产入库。
+**单个部件用 `eirru model`，整场用 `eirru model batch`。** CLI 原生支持 21 个通用建模函数。可直接用 JSON 编排部件、资产、机位和时间线。需要动态循环、自定义数学函数或自动骨骼时可用 Python SDK。已有明确坐标时跳过 `build` 和资产入库。
 
 | 任务 | 从哪里开始 | 得到什么 |
 | --- | --- | --- |
 | 首次搭景或只改一个实例 | [CLI 建模上手](cli-modeling.zh-CN.md) → [双椅](../examples/agent/two-chairs.model.json) | 不改机位，移动右椅并核对结果 |
 | 用命令行试造型、重复搭景 | [原生 CLI 建模](#原生-cli-建模) → [拱门步道](../examples/agent/arcade.model.json) | 可复用步骤和可直接渲染的 JSON |
-| 用一个 JSON 文件编排完整预演 | [两镜移门](../examples/agent/sliding-doors.model.json) → [四镜跨河车站](../examples/agent/river-station.model.json) · [六个示例的用法](modeling.zh-CN.md#用-json-搭景) | 物体运动、机位、切镜和提示词 |
+| 多场景成片、重排镜头和转场 | [`compose` 编排字段与示例](compose.zh-CN.md) → [车站短片](../examples/agent/arrival.compose.json) | 无字幕整片、自包含编排、独立分镜和提示词 |
+| 用一个 JSON 文件编排单场预演 | [两镜移门](../examples/agent/sliding-doors.model.json) → [四镜跨河车站](../examples/agent/river-station.model.json) · [六个示例的用法](modeling.zh-CN.md#用-json-搭景) | 物体运动、机位、切镜和提示词 |
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
 | 弯梁、屋檐、船身、沿路摆放和贴地 | [白模建模指南](modeling.zh-CN.md) → [步桥](../examples/agent/footbridge.py) 或 [小艇穿桥](../examples/agent/skiff.py) | 可改尺寸、路径与截面的造型 |
 | 凹轮廓、门洞、轮胎、弯道边线 | [月亮门与车轮](modeling.zh-CN.md#月亮门与车轮) → [庭院](../examples/agent/moongate.py) 或 [滚动车轮](../examples/agent/wheel.py) | 真实通孔、中空轮胎和多条共用控制点的路径 |
@@ -16,7 +17,7 @@
 | 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画 |
 | 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词 |
 | 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物 |
-| 根据文字或物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent` 或 MCP `layout_solve` | 布局、约束检查、项目版本 |
+| 按物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent FILE`，可加 `--dry-run` 试算 | 布局、约束检查、项目版本 |
 
 ## 初始化环境
 
@@ -131,7 +132,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.3.0 沿用场景协议，带 `mesh` 的场景请用 1.3.0 或更高版本的 CLI。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。2.0.0 沿用这两种格式，多场景编排另用 [`eirru.compose/1`](compose.zh-CN.md)。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
 | `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。1.1.0 起支持 `rotation_deg`、`tint`。 |
@@ -372,6 +373,10 @@ ids = e.autorig(
 
 ## 镜头语义与独立分镜
 
+同一场景中的机位切换跟随 `timeline.camera.keys`。如需重排或复用某一镜、剪入其他场景，用 [`compose`](compose.zh-CN.md) 的 `shots[].shot` 选取从 1 开始的源镜头。视频参考默认省略 `shots[].transition`，对应 `result.composition.default_transition="cut"`。仅在用户明确要求时在进入镜头上设置 `dissolve` 或 `fade_black` 和 `duration_s`。复用带转场的编排做硬切参考时，加 `--cuts-only`。逐镜生成可加 `--split-shots`。
+
+用 `--dry-run` 核对 `result.overlap_frames` 和总时长，硬切版重叠为 0。从 `result.shots[].transition.preview_frames` 选一个成片帧号，执行 `eirru --json compose PLAN --frame N --out preview.png`。如使用 `--cuts-only`，试算、预览、成片都要带上。硬切首帧的 `result.shots` 只含新镜头，重叠区内可查 `result.transition.weights`。见[转场预览示例](compose.zh-CN.md#单帧预览转场)。
+
 先看 `"$BIN" --json capabilities` 的 `result.shots` 和 `result.detail`。基础模型只表达构图、轮廓、运动、接触和遮挡。Agent 依据用户给的故事为动作写明动机与结果。程序根据实际剪辑编排文字，不依赖网络或额外的语言模型。
 
 [三秒升桥](../examples/agent/keyframes.py) 是完整例子。在 24 fps 的时间线上，第 2 镜由 `camera_key(1.125, ..., cut=True)` 开始。以下代码把落地时点标到整片第 56 帧，对应镜内第 29 帧。
@@ -385,6 +390,7 @@ doc["timeline"]["shots"] = [
 ```
 
 - **时钟**　`start_frame` 从 0 开始，首镜为 0，后续取新机位实际出现的第一帧。硬切与前段的 `step` 都会分镜。两个切点之间没有可见帧时不产生空片。校验回执 `timeline.shots` 给出含起点、不含终点的范围。使用播放时钟，不使用升格动作时间 `motion_s`。
+- **切镜精度**　建议先定帧号，再用 `time_s = start_frame / fps` 填新机位的关键帧。24 fps 的第 82 帧写成 `3.4166667` 或 `3.416667` 都能对齐。与正整数帧时刻相差不超过 0.5 微秒的秒数会归到该帧，切镜、可见性和取样使用同一时钟。真正落在两帧之间的切点仍从下一个可见帧算起。`INVALID_SHOT` 会给出最近的合法起始帧。负时间、归一后重复或倒序的关键帧仍会报错。
 - **意图**　`intent` 用一句话描述该镜的主要关系。把只出现一瞬的结果单独填入 `events`。输入事件用整片帧号，按时间排序，必须落在本镜内。意图和事件各限 1 到 512 个单行可打印字符。`subjects` 可省略，填写时必须引用不同的物体或实例 ID。改切点后须同步修改标注，错误会指向 `timeline.shots[i]` 中的相应字段。
 - **提示词**　可以只标注部分镜头。未标注时按实际片段和骨骼控制推断回头、脱把、俯身、侧倾、腾空和落地等动作，不臆测道具用途。设置任意 `highlight=True` 后，整片短提示词只汇总重点镜头，完整提示词保留所有镜头。`prompt --frame N` 优先给出该帧事件，其余帧使用本镜意图。标注只解释动作，不会自动驱动几何。
 - **外观**　`Builder.box`、`Builder.rod` 和 `eirru.instance` 都支持 `detail`。默认 `core` 在所有档位保留，`action` 只在动作和完整白模出现，`decor` 仅在 `clay` 出现。实例和部件都应满足当前档位。可把轮胎、桥面与决定剧情的玻璃裂纹留作核心，把轮辐标为动作细节，窗带和车身条纹标为装饰。导演白模另将自动骨骼乘员简化为球头和柱身，持物或有手势时保留手臂，腿部挂有道具时保留双腿。显示策略不改变锚点、骨骼或轨迹。
@@ -403,6 +409,16 @@ PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
 
 `manifest.json` 中的 `shots[].cue.events[].frame` 仍是全片帧。单镜 `prompt.json` 的 `events[].frame` 和 `time_s` 从本镜 0 开始。整片的 `prompt.json` 以 `segments` 保存全局时间，`shots` 提供各镜局部文案。无标注且没有切镜时，保留原有单镜动作分段和提示词格式。
 
+### 检查主体是否完整入画
+
+把需要看全的主体 ID 放进源动画每一镜的 `timeline.shots[].subjects`，例如 `["jet"]`。引擎检查实例的可见部件、子物体和绑定的骨骼。未列主体时依次取跟拍或环绕目标、唯一的运动主体、场景中唯一的物体。多主体场景没有明确目标时，主动标注该镜，避免漏检。校验和渲染使用相同的 `--appearance`。
+
+`validate --all-frames` 返回 `result.review.framing_warnings`。`validate --frame N`、`validate --time T` 与直接渲染动画文件的 `render --frame N` 返回该次取样的 `result.framing_warnings`。`animate` 在回执和 `manifest.json` 中保留全片的 `framing_warnings`，有出画时也写入 `validation.json`。每镜按主体和告警类型汇总，帧号从 0 开始。
+
+- `PARTIAL_OUT_OF_FRAME` 表示部分出画，`OUT_OF_FRAME` 表示整体出画。`first_frame` 和 `last_frame` 是首次和末次出现的帧，均含该帧。`affected_frames` 只统计实际命中的帧，中间可能有间断。
+- 先看 `worst_frame`。`part` 给出该帧越界最远的部件，`edges` 列出该帧涉及的边。`overflow_px` 是最远越界像素，仅触及近、远裁剪面时为 `null`。例如翼尖越过左边缘，可先拉宽该镜头的视野，再用同一批帧检查。
+- 系统按摄影机投影检查几何。曲面和网格使用实际顶点，导演人物用球头和柱身，关节人偶检查骨架关键点，内置汽车按定向车身范围估算。遮挡另看 `review.warnings` 和预览图。刻意的特写、进出画可保留，告警不改变机位或阻止导出。
+
 ## 让 Agent 判断结果
 
 CLI 加 `--json` 后从 stdout 读一行 JSON，先检查退出码与 `ok`。成功读 `result`，失败读 `error.code`、`error.path` 和 `error.message`。保留 stderr 诊断。`validate` 只需 CPU，`doctor` 可探测图形设备。
@@ -410,6 +426,7 @@ CLI 加 `--json` 后从 stdout 读一行 JSON，先检查退出码与 `ok`。成
 | 信号 | 下一步 |
 | --- | --- |
 | `projections[].in_frame` | 头脚投影是否入画。像素原点在左上角，X 向右、Y 向下。入画仍可能被挡，检查实际 PNG。 |
+| `review.framing_warnings` | 动画加 `--all-frames`。按 `shot`、`target` 和 `part` 定位出画部件，复看 `worst_frame`。 |
 | `review.warnings` | 仅动画加 `--all-frames`。检查 `OUT_OF_FRAME`、`CAMERA_INTERSECTION`、`POSSIBLE_OCCLUSION`，抽看对应帧，保留有意遮挡。 |
 | `INVALID_FIELD`、`UNKNOWN_KIND`、`DUPLICATE_ID` | 按路径改字段、物体类型或 ID。不把布局词表里的 `chair`、`table` 写进 `objects[].kind`。 |
 | `INVALID_UP`、`INVALID_FORWARD` | 检查俯视上向量或人物、车辆的水平朝向。 |
@@ -418,21 +435,17 @@ CLI 加 `--json` 后从 stdout 读一行 JSON，先检查退出码与 `ok`。成
 
 单文件上限 8 MiB，每镜最多 4096 个展开物体。单边不超过 8192 像素，每帧最多 16,777,216 像素。动画 1–120 fps，时长乘帧率必须为 1–7200 的整数，总像素数最多 40 亿。
 
-## 按关系布局与 MCP
+## 按关系布局与局部修改
 
-`capabilities` 返回模板、语义对象、关系和动作。`director.intent/0.3` 通过 `entities` 交给求解器。`patch`、`query` 操作项目目录。自定义几何直接修改生成器并重写场景即可。
+由 Agent 将自然语言转成 JSON。`capabilities` 返回模板、语义对象、关系和动作。`director.intent/0.3` 通过 `entities` 交给求解器。`patch`、`query` 操作项目目录。自定义几何直接修改生成器并重写场景即可。
 
 ```sh
 "$BIN" --json capabilities > "$RUN/capabilities.json"
+"$BIN" --json build --intent examples/language/studio.intent.json --dry-run
 "$BIN" --json build --intent examples/language/studio.intent.json --no-preview --out "$RUN/studio"
 "$BIN" --json query "$RUN/studio" --id table
+"$BIN" --json patch "$RUN/studio" examples/language/move-cabinet.json --base-revision 1 --lock camera,table,lamp,chair --no-preview
+"$BIN" --json render "$RUN/studio" --revision 2 --plan-view --out "$RUN/studio-plan.png"
 ```
 
-已有 MCP 客户端可启动同一可执行文件，参数为 `["mcp","--root","/绝对路径/项目集合"]`，使用 stdio。先调用 `tools/list`。`layout_solve` 可试算 `text` 或 `intent`，`scene_create`、`scene_patch`、`preview_render` 处理项目。工具错误检查 `isError` 与 `structuredContent.error`。MCP 的 `scene_validate` 接收项目名，校验自定义场景文件请用 CLI。
-
-[可运行的 JSON-RPC 会话](../examples/language/agent.jsonl) 包含握手、建场、改柜子与取图。可在新目录试跑，回执含图像，建议重定向。
-
-```sh
-mkdir -p "$RUN/mcp"
-"$BIN" mcp --root "$RUN/mcp" < examples/language/agent.jsonl > "$RUN/replies.jsonl"
-```
+`--dry-run` 只返回布局、约束检查和提示词。`--no-preview` 保存项目版本，前面的试算、读写和查询无需 GPU。最后的渲染需要图形设备，去掉 `--plan-view` 可从原机位取图。处理失败时检查 `error.code` 和 `error.path`，修改前用 `query --full` 核对版本和对象 ID。

@@ -36,7 +36,7 @@
 BIN=./target/release/eirru
 mkdir -p out
 GUIDE=$(mktemp -d ./out/guide.XXXXXX)
-"$BIN" build --prompt-file examples/language/duel-director.txt --name duel --out "$GUIDE/pair" --video
+"$BIN" build --intent examples/language/duel.intent.json --appearance director --out "$GUIDE/pair" --video
 "$BIN" prompt "$GUIDE/pair" --short --note '甲穿深色外套，乙穿白衬衫。' --out "$GUIDE/take.txt"
 "$BIN" reference "$GUIDE/pair" --video --all --portable --out "$GUIDE/review"
 ```
@@ -59,12 +59,12 @@ GUIDE=$(mktemp -d ./out/guide.XXXXXX)
 BIN=./target/release/eirru
 mkdir -p out
 PAIR=$(mktemp -d ./out/duel.XXXXXX)
-"$BIN" build --prompt-file examples/language/duel.txt --name duel --out "$PAIR/project"
+"$BIN" build --intent examples/language/duel.intent.json --appearance action --out "$PAIR/project"
 "$BIN" reference "$PAIR/project" --video --appearance action --out "$PAIR/movie"
 "$BIN" reference "$PAIR/project" --all --video --portable --out "$PAIR/review"
 ```
 
-macOS 交付包使用 `BIN=./bin/eirru`。已准备好的 [场景 JSON](../examples/duel.json) 也能直接用 `render` 或 `animate` 重放。当前中文打斗模板编排一对人物的八次交锋，支持高位、中段、格挡和下潜。仅切换「动作白模」会保留当前剧情。[把已有过街项目改为双人镜头](natural-language.zh-CN.md#双人近身打斗)
+macOS 交付包使用 `BIN=./bin/eirru`。已准备好的 [场景 JSON](../examples/duel.json) 也能直接用 `render` 或 `animate` 重放。当前双人打斗意图编排一对人物的八次交锋，支持高位、中段、格挡和下潜。仅切换「动作白模」会保留当前剧情。[把已有过街项目改为双人镜头](natural-language.zh-CN.md#双人近身打斗)
 
 ## 导演白模
 
@@ -108,14 +108,14 @@ TAKE=$(mktemp -d ./out/reference.XXXXXX)
 
 macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 秒侧拍 `$TAKE/minimal/reference.mp4` 和逐帧关节数据 `$TAKE/minimal/poses.jsonl`。第二条生成可单独传递的 8 秒过街对比页 `$TAKE/review/compare.html`。预览页不需要服务器。自己导出 MP4 需要 FFmpeg 和 ffprobe。
 
-新项目和独立场景的 `reference` 默认使用导演白模，已有项目保留已保存的外观。`render`、`animate` 读取 V0.1 与 V0.2 场景时沿用历史白模，V0.3 场景默认用导演白模。前面的 `duel.txt` 明确指定了动作白模。项目可以执行 `edit 项目目录 --appearance minimal` 保存偏好，再次编辑会沿用。只想比较外观时直接用 `reference`，项目历史保持不变。
+新项目和独立场景的 `reference` 默认使用导演白模，已有项目保留已保存的外观。`render`、`animate` 读取 V0.1 与 V0.2 场景时沿用历史白模，V0.3 场景默认用导演白模。前面的 `--appearance action` 明确指定了动作白模。项目可以执行 `edit 项目目录 --appearance minimal` 保存偏好，再次编辑会沿用。只想比较外观时直接用 `reference`，项目历史保持不变。
 
-[参考模式用法](reference.zh-CN.md) · [V0.4.1 步态验收](verification/v0.4.1.zh-CN.md) · [V0.4 验收](verification/v0.4.zh-CN.md) · [自然语言与 Agent 用法](natural-language.zh-CN.md) · [V0.3 验收](verification/v0.3.zh-CN.md) · [设计文档](Director-Engine.zh-CN.md) · [中文与 JSON 样例](../examples/language/)
+[参考模式用法](reference.zh-CN.md) · [V0.4.1 步态验收](verification/v0.4.1.zh-CN.md) · [V0.4 验收](verification/v0.4.zh-CN.md) · [结构化布局与 Agent 用法](natural-language.zh-CN.md) · [V0.3 验收](verification/v0.3.zh-CN.md) · [设计文档](Director-Engine.zh-CN.md) · [布局与修改样例](../examples/language/)
 
 ## 让人物走上坡、转弯再下坡
 
 ```sh
-"$BIN" build --prompt-file examples/language/footing-turn.txt --out "$TAKE/ramp" --video
+"$BIN" build --intent examples/language/footing-turn.intent.json --appearance minimal --out "$TAKE/ramp" --video
 "$BIN" validate examples/footing-turn.json --all-frames --json
 "$BIN" reference examples/footing-hill.json --all --video --portable --out "$TAKE/hill"
 ```
@@ -123,6 +123,8 @@ macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 �
 第一条命令会按「一名行人从左往右走上坡 3.2 米，右转横穿坡面 1.4 米，再右转下坡」搭建镜头。第二条按帧检查接地与构图。第三条导出一个可单独传递的 HTML，内含同一动作的六段视频。
 
 ## 从一句话开始
+
+将下面两句需求依次交给 Agent。对应的 CLI 操作分别读取布局意图和局部修改清单。
 
 “在门左边放一把椅子，让人物面向它。” → “把椅子挪到右边，其他保持不变。”
 
@@ -134,17 +136,17 @@ macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 �
 BIN=./target/release/eirru
 mkdir -p out
 ROOM=$(mktemp -d ./out/room.XXXXXX)
-"$BIN" build '在门左边放一把椅子，让人物面向它' --out "$ROOM" --name doorway
-"$BIN" edit "$ROOM" '把椅子挪到右边，其他保持不变' --base-revision 1 --lock camera,door,actor.position
+"$BIN" build --intent examples/language/doorway.intent.json --out "$ROOM"
+"$BIN" patch "$ROOM" examples/language/chair-right.json --base-revision 1 --lock camera,door,actor.position
 "$BIN" query "$ROOM" --history --json
 ```
 
-在 `$ROOM/rev-000001/` 与 `$ROOM/rev-000002/` 中分别查看 `preview.png` 和 `plan.png`。每版的 `intent.json` 保存布景关系，`scene.json` 可以交给 `validate`、`render` 或 `animate`。不需要 GPU 时可在创建和修改命令中加入 `--no-preview`。常用中文句式离线解析，支持范围可用 `eirru capabilities` 查询。外部 Agent 也可用本地 MCP 提交结构化意图并获取图片，全程无需在引擎配置模型密钥。
+在 `$ROOM/rev-000001/` 与 `$ROOM/rev-000002/` 中分别查看 `preview.png` 和 `plan.png`。每版的 `intent.json` 保存布景关系，`scene.json` 可以交给 `validate`、`render` 或 `animate`。不需要 GPU 时可在创建和修改命令中加入 `--no-preview`。Agent 可用 `eirru capabilities` 查询可用的对象和关系，再用 `eirru build --intent FILE --dry-run` 检查布局。
 
 | 继续试用 | 实际输出 |
 | --- | --- |
 | 把书桌往右挪三十厘米 | [台灯和盒子随桌移动，盆栽不动](../artifacts/v0.3/study-pair.png) |
-| 给房间添置家具，随后只移动柜子 | [Agent 前后对比](../artifacts/v0.3/studio-pair.png) · [可重放的 MCP 对话](../examples/language/agent.jsonl) |
+| 给房间添置家具，随后只移动柜子 | [Agent 前后对比](../artifacts/v0.3/studio-pair.png) · [房间布局](../examples/language/studio.intent.json) · [移动柜子](../examples/language/move-cabinet.json) |
 | 让人物穿过门洞后停留一秒 | [五秒视频](../artifacts/v0.3/through/export-000001/reference.mp4) · [逐秒抽帧](../artifacts/v0.3/through/export-000001/contact.png) |
 | 让车先行，再过街。车开快一点 | [中文搭建的原速版](../artifacts/v0.3/street/rev-000001/video/reference.mp4) · [加速版](../artifacts/v0.3/street/rev-000002/video/reference.mp4) |
 

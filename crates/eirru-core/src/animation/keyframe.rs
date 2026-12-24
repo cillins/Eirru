@@ -18,15 +18,26 @@ impl Curve {
     }
 }
 
-/// A JSON decimal or arithmetic such as 13 + 2/24 - 1/24 may be a few
-/// floating-point steps beyond a frame boundary. A cut or visibility toggle
-/// must take effect on that frame. Keep intentional subframe times intact.
-pub(super) fn sync_time(t: &mut f64, fps: u32) {
-    let fps = fps as f64;
-    let nearest = (*t * fps).round() / fps;
-    if (*t - nearest).abs() <= 4. * f64::EPSILON * t.abs() {
-        *t = nearest;
+pub const FRAME_ALIGNMENT_TOLERANCE_S: f64 = 0.5e-6;
+
+/// JSON authors often serialize seconds to six or seven decimal places.
+/// Normalize once before validating and sampling, so a cut, its cue and a
+/// visibility key use the very same instant. Never round negatives to zero.
+pub fn align_frame_time(seconds: f64, fps: u32) -> f64 {
+    if fps == 0 {
+        return seconds;
     }
+    let fps = f64::from(fps);
+    let nearest = (seconds * fps).round() / fps;
+    if nearest > 0. && (seconds - nearest).abs() <= FRAME_ALIGNMENT_TOLERANCE_S {
+        nearest
+    } else {
+        seconds
+    }
+}
+
+pub(super) fn sync_time(t: &mut f64, fps: u32) {
+    *t = align_frame_time(*t, fps);
 }
 
 pub(super) trait Key {

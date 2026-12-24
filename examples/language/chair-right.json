@@ -1,0 +1,10 @@
+[
+  {
+    "op": "place",
+    "id": "chair",
+    "place": {
+      "anchor": "door",
+      "side": "right"
+    }
+  }
+]

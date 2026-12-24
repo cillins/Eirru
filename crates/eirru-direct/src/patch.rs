@@ -58,7 +58,7 @@ pub fn parse_changes(bytes: &[u8]) -> Result<Vec<Change>> {
     Ok(changes)
 }
 
-pub(crate) fn retime(plan: &mut Intent, factor: f64, absolute: Option<f64>) -> Result<String> {
+fn retime(plan: &mut Intent, factor: f64) -> Result<String> {
     let seq = plan
         .sequence
         .as_ref()
@@ -75,7 +75,7 @@ pub(crate) fn retime(plan: &mut Intent, factor: f64, absolute: Option<f64>) -> R
         let start = crate::solve::position(plan, &car.id)?;
         f64::from(start[0].abs()) * 2. / (seq.duration_s * 0.375)
     };
-    let speed = absolute.unwrap_or(old * factor);
+    let speed = old * factor;
     if !speed.is_finite() || speed <= 0. || !factor.is_finite() || factor <= 0. {
         return Err(Issue::new(
             "INVALID_FACTOR",
@@ -147,7 +147,7 @@ pub fn patch(base: &Intent, changes: &[Change]) -> Result<Draft> {
                         "过街调速请用 drive 和 cross_center",
                     ));
                 }
-                assumptions.push(retime(&mut p, *speed_factor, None)?);
+                assumptions.push(retime(&mut p, *speed_factor)?);
             }
             Change::Shot { shot } => p.shot = shot.clone(),
             Change::Sequence { sequence } => p.sequence = sequence.clone(),

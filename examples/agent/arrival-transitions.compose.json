@@ -1,0 +1,32 @@
+{
+  "schema": "eirru.compose/1",
+  "fps": 24,
+  "output": {"width": 1280, "height": 720},
+  "appearance": "director",
+  "shots": [
+    {
+      "id": "arrival", "scene": "station", "shot": 1,
+      "intent": "从河岸上方推向拱形站棚，列车从钟楼旁驶出。"
+    },
+    {
+      "id": "opening", "scene": "entrance", "shot": 1,
+      "transition": {"type": "dissolve", "duration_s": 0.5}
+    },
+    {"id": "threshold", "scene": "entrance", "shot": 2, "transition": {"type": "cut"}},
+    {
+      "id": "waiting", "scene": "hall", "duration_s": 1.5,
+      "intent": "沿两排座椅之间的过道推近旅客的背影，列车从窗外向右掠过。"
+    },
+    {
+      "id": "ferry", "scene": "station", "shot": 3, "in_s": 1.25, "duration_s": 2,
+      "transition": {"type": "fade_black", "duration_s": 0.5},
+      "intent": "时间跳到发车后，水面的渡船从桥洞驶出。"
+    },
+    {"id": "departure", "scene": "station", "shot": 4}
+  ],
+  "scenes": {
+    "station": "river-station.model.json",
+    "entrance": "sliding-doors.model.json",
+    "hall": "station-hall.model.json"
+  }
+}

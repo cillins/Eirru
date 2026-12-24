@@ -1,0 +1,30 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "doorway",
+  "world": {
+    "template": "doorway"
+  },
+  "entities": [
+    {
+      "id": "chair",
+      "kind": "chair",
+      "place": {
+        "anchor": "door",
+        "side": "left"
+      }
+    },
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "door",
+        "side": "front"
+      },
+      "facing": "chair"
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed"
+  }
+}

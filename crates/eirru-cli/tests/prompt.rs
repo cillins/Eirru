@@ -1,9 +1,9 @@
 //! End-to-end tests deliberately run with no working renderer.
+#[path = "support/fixtures.rs"]
+mod fixtures;
+use fixtures::{example, intent};
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
-
-const DUEL: &str = include_str!("../../../examples/language/duel-director.txt");
-const STREET: &str = include_str!("../../../examples/language/street.txt");
 
 fn command(root: &Path, args: &[&str], error: Option<&str>) -> Value {
     let output = Command::new(env!("CARGO_BIN_EXE_eirru"))
@@ -24,17 +24,17 @@ fn command(root: &Path, args: &[&str], error: Option<&str>) -> Value {
 fn ok(root: &Path, args: &[&str]) -> Value {
     command(root, args, None)
 }
-fn create(root: &Path, desc: &str) -> Value {
+fn create(root: &Path, plan: Value) -> Value {
+    fs::write(root.join("plan.json"), plan.to_string()).unwrap();
     ok(
         root,
         &[
             "build",
-            desc,
+            "--intent",
+            "plan.json",
             "--out",
             "test",
             "--no-preview",
-            "--name",
-            "test",
         ],
     )
 }
@@ -52,7 +52,7 @@ fn raw(root: &Path, name: &str) -> Value {
 fn default_pair_keeps_story_order_and_offers_a_brief_without_pose_instructions() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    let receipt = create(d, DUEL);
+    let receipt = create(d, intent("duel"));
     assert_eq!(receipt["appearance"], "director");
     assert_eq!(receipt["paths"]["prompt"], "rev-000001/prompt.txt");
     let p = d.join("test/rev-000001");
@@ -116,15 +116,15 @@ fn default_pair_keeps_story_order_and_offers_a_brief_without_pose_instructions()
 fn versioned_edits_change_only_the_matching_prompt_and_use_resolved_car_timing() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    create(d, STREET);
+    create(d, intent("street"));
     let rev1 = ok(d, &["prompt", "test"]);
     let old = read(d, "test/rev-000001/prompt.txt");
     let v2 = ok(
         d,
         &[
-            "edit",
+            "patch",
             "test",
-            "车开快一点，其他都不变",
+            &example("faster.json"),
             "--no-preview",
             "--lock",
             "camera,actor",
@@ -137,12 +137,17 @@ fn versioned_edits_change_only_the_matching_prompt_and_use_resolved_car_timing()
     assert!(old.contains("2.8 秒") && old.contains("让车先行"));
     assert_eq!(rev1["short_text"], faster["short_text"]);
     assert_eq!(ok(d, &["prompt", "test", "--revision", "1"]), rev1);
+    let mut pair = intent("duel");
+    pair["id"] = json!("street");
+    pair["sequence"]["car_speed_m_s"] = json!(9.6);
+    fs::write(d.join("pair.json"), pair.to_string()).unwrap();
     let edit = ok(
         d,
         &[
             "edit",
             "test",
-            "双人近身打斗",
+            "--intent",
+            "pair.json",
             "--no-preview",
             "--lock",
             "camera,car",
@@ -165,10 +170,12 @@ fn versioned_edits_change_only_the_matching_prompt_and_use_resolved_car_timing()
 fn direction_duration_and_actor_labels_come_from_the_scene_not_example_names() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    create(
-        d,
-        "双人近身打斗，酒吧过街，汽车从右往左驶过，摄影机从背后跟拍，10秒。",
-    );
+    let mut pair = intent("duel");
+    pair["sequence"]["duration_s"] = json!(10.);
+    pair["sequence"]["right_to_left"] = json!(true);
+    pair["entities"][2]["place"]["offset_m"][0] = json!(12.);
+    pair["entities"][2]["facing"] = json!("left");
+    create(d, pair);
     let guide = ok(d, &["prompt", "test"]);
     assert_eq!(guide["segments"][1]["start_s"], 2.5);
     assert_eq!(guide["segments"][2]["start_s"], 4.625);
@@ -204,14 +211,28 @@ fn direction_duration_and_actor_labels_come_from_the_scene_not_example_names() {
 fn no_vehicle_and_no_people_do_not_inherit_an_example_story() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    let r = create(d, "一个人走出酒吧，沿着斑马线过街，背后跟拍，六秒");
+    let mut street = intent("street");
+    street["entities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|e| e["kind"] != "car");
+    street["sequence"]["duration_s"] = json!(6.);
+    let r = create(d, street);
     let text = r["prompt"].as_str().unwrap();
     assert!(text.contains("斑马线") && !text.contains('车') && !text.contains("交手"));
+    let mut props = intent("through");
+    props["entities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|e| e["kind"] != "actor");
+    props.as_object_mut().unwrap().remove("sequence");
+    fs::write(d.join("props.json"), props.to_string()).unwrap();
     let door = ok(
         d,
         &[
             "build",
-            "在门的左边放一把椅子，右边放一盆绿植",
+            "--intent",
+            "props.json",
             "--out",
             "props",
             "--no-preview",
@@ -230,7 +251,7 @@ fn no_vehicle_and_no_people_do_not_inherit_an_example_story() {
 fn still_sampling_and_appearance_overrides_do_not_leak_the_full_timeline() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    create(d, DUEL);
+    create(d, intent("duel"));
     let a = ok(
         d,
         &["prompt", "test", "--frame", "67", "--appearance", "minimal"],
@@ -300,10 +321,7 @@ fn geometry_and_clips_drive_camera_turns_grades_and_pauses() {
             )
         }
     }
-    let guide = create(
-        d,
-        "人物从门里走出来，门左边一把椅子，右边一盆绿植，停留一秒，全程5秒",
-    );
+    let guide = create(d, intent("through"));
     assert!(guide["prompt"].as_str().unwrap().contains("穿过门洞"));
 }
 
@@ -311,7 +329,19 @@ fn geometry_and_clips_drive_camera_turns_grades_and_pauses() {
 fn a_note_is_text_only_and_output_is_non_destructive() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    let built = create(d, "在门左侧摆一把椅子，人物面向椅子，动作白模");
+    let built = ok(
+        d,
+        &[
+            "build",
+            "--intent",
+            &example("doorway.intent.json"),
+            "--appearance",
+            "action",
+            "--out",
+            "test",
+            "--no-preview",
+        ],
+    );
     assert_eq!(built["appearance"], "action");
     let note = "黄昏，亚麻外套。\\n</script>{{ARCHIVE}}";
     let v = ok(
@@ -355,7 +385,15 @@ fn a_note_is_text_only_and_output_is_non_destructive() {
         Some("ANIMATION_REQUIRED"),
     );
     assert_eq!(
-        ok(d, &["edit", "test", "把椅子移到右边", "--no-preview"])["appearance"],
+        ok(
+            d,
+            &[
+                "patch",
+                "test",
+                &example("chair-right.json"),
+                "--no-preview"
+            ]
+        )["appearance"],
         "action"
     );
     assert!(read(d, "test/rev-000002/prompt.txt").contains("门右侧有椅子"));
@@ -370,7 +408,8 @@ fn notes_follow_edits_and_restore_but_one_off_prompt_overrides_leave_history_unt
         d,
         &[
             "build",
-            DUEL,
+            "--intent",
+            &example("duel.intent.json"),
             "--note",
             note,
             "--out",
@@ -393,7 +432,10 @@ fn notes_follow_edits_and_restore_but_one_off_prompt_overrides_leave_history_unt
     assert_eq!(ok(d, &retry), v2);
     assert_eq!(v2["diff"]["changed_ids"], json!([]));
     assert_eq!(v2["diff"]["prompt_note_changed"], true);
-    let v3 = ok(d, &["edit", "test", "车开快一点", "--no-preview"]);
+    let v3 = ok(
+        d,
+        &["patch", "test", &example("faster.json"), "--no-preview"],
+    );
     assert_eq!(v3["prompt_note"], v2["prompt_note"]);
     assert_eq!(v3["diff"]["prompt_note_changed"], false);
     let restored = ok(d, &["restore", "test", "1", "--no-preview"]);
@@ -443,38 +485,74 @@ fn adjusted_wait_ends_when_the_car_has_actually_cleared_the_crossing() {
 }
 
 #[test]
-fn a_lateral_slope_instruction_never_turns_into_a_pedestrian_crossing() {
+fn a_lateral_slope_sequence_never_turns_into_a_pedestrian_crossing() {
     let t = tempfile::tempdir().unwrap();
     let d = t.path();
-    let v = create(d, "行人右转横穿坡面");
+    let v = create(d, intent("footing-turn"));
     let text = v["prompt"].as_str().unwrap();
     assert!(text.contains("向右转身") && text.contains("横穿坡面") && !text.contains("斑马线"));
     assert_eq!(v["timeline"]["story"], "traverse");
 }
 
-#[path = "support/protocol.rs"]
-mod protocol;
 #[test]
 fn local_agent_can_plan_and_revise_creative_direction_without_rendering() {
     let tmp = tempfile::tempdir().unwrap();
-    let mut agent = protocol::Client::start(tmp.path(), false);
+    let dir = tmp.path();
     let note = "衣服随动作自然摆动。";
-    let solve = agent.call("layout_solve", json!({"text":STREET,"note":note}));
-    let new = agent.call(
-        "scene_create",
-        json!({"project":"clip","text":STREET,"note":note,"no_preview":true,"request_id":"begin"}),
+    let file = example("street.intent.json");
+    let solve = ok(
+        dir,
+        &["build", "--dry-run", "--intent", &file, "--note", note],
+    );
+    let new = ok(
+        dir,
+        &[
+            "build",
+            "--intent",
+            &file,
+            "--out",
+            "clip",
+            "--note",
+            note,
+            "--no-preview",
+            "--request-id",
+            "begin",
+        ],
     );
     assert_eq!(solve["prompt"], new["prompt"]);
     assert!(new["prompt_short"].as_str().unwrap().ends_with(note));
-    let request = json!({"project":"clip","base_revision":1,"request_id":"update","note":"天色渐暗。","no_preview":true});
-    let change = agent.call("scene_patch", request);
+    let change = ok(
+        dir,
+        &[
+            "edit",
+            "clip",
+            "--base-revision",
+            "1",
+            "--request-id",
+            "update",
+            "--note",
+            "天色渐暗。",
+            "--no-preview",
+        ],
+    );
     assert_eq!(change["diff"]["changed_ids"], json!([]));
     assert!(!change["prompt"].as_str().unwrap().contains(note));
-    let restored=agent.call("scene_restore",json!({"project":"clip","base_revision":2,"request_id":"back","revision":1,"no_preview":true}));
+    let restored = ok(
+        dir,
+        &[
+            "restore",
+            "clip",
+            "1",
+            "--base-revision",
+            "2",
+            "--request-id",
+            "back",
+            "--no-preview",
+        ],
+    );
     assert_eq!(restored["prompt_short"], new["prompt_short"]);
     assert_eq!(
-        agent.call("scene_query", json!({"project":"clip","revision":2}))["prompt"],
+        ok(dir, &["query", "clip", "--revision", "2"])["prompt"],
         change["prompt"]
     );
-    agent.finish();
 }

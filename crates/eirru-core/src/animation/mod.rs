@@ -8,10 +8,13 @@ mod balance;
 mod camera;
 mod compile;
 mod duel;
+mod framing;
+pub use framing::{FramingReview, FramingWarning};
 mod gait;
 mod grounding;
 mod ik;
 mod keyframe;
+pub use keyframe::{FRAME_ALIGNMENT_TOLERANCE_S, align_frame_time};
 mod transform;
 pub use transform::TransformSample;
 mod retime;
@@ -174,6 +177,8 @@ pub struct Animation {
     #[serde(skip)]
     subject: Option<usize>,
     #[serde(skip)]
+    framing_targets: framing::Plan,
+    #[serde(skip)]
     pair: Option<[usize; 2]>,
     #[serde(skip)]
     floor: support::Floor,
@@ -292,8 +297,15 @@ impl Animation {
         self.at(frame as f64 / self.fps() as f64, Some(frame))
     }
 
+    /// Inspect an authored timestamp using the same precision as input keys.
     /// The exact endpoint can be inspected, but is never an encoded frame.
     pub fn sample_time(&self, time_s: f64) -> Result<Sample, SceneError> {
+        self.sample_time_exact(align_frame_time(time_s, self.fps()))
+    }
+
+    /// Evaluate a computed continuous time, e.g. a retimed source sample.
+    /// Decimal input tolerance here could leak the next shot into a slow edit.
+    pub fn sample_time_exact(&self, time_s: f64) -> Result<Sample, SceneError> {
         if !time_s.is_finite() || !(0.0..=self.duration_s()).contains(&time_s) {
             return Err(SceneError::new(
                 "TIME_OUT_OF_RANGE",

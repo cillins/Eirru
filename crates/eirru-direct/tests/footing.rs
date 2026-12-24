@@ -1,9 +1,25 @@
 use eirru_core::Document;
-use eirru_direct::{Intent, SlopeMode, Solved, create, edit, solve};
-use serde_json::json;
+use eirru_direct::{Intent, Kind, SlopeMode, Solved, solve};
+use serde_json::{Value, json};
 
-fn plan(prompt: &str) -> (Intent, Solved) {
-    let mut p = create(prompt, "hill", 42).unwrap().intent;
+fn ramp() -> Value {
+    serde_json::from_str(include_str!(
+        "../../../examples/language/footing.intent.json"
+    ))
+    .unwrap()
+}
+
+fn route(distance: f32, seconds: f64, slope: Value) -> Value {
+    let mut v = ramp();
+    v["entities"][0]["place"]["offset_m"] = json!([-distance / 2., 0]);
+    v["sequence"]["duration_s"] = json!(seconds);
+    v["sequence"]["distance_m"] = json!(distance);
+    v["sequence"]["slope"] = slope;
+    v
+}
+
+fn plan(input: Value) -> (Intent, Solved) {
+    let mut p = Intent::parse(&serde_json::to_vec(&input).unwrap()).unwrap();
     let result = solve(&mut p).unwrap();
     assert_eq!(result.validation["all_landmarks_in_frame"], true);
     assert_eq!(result.validation["warnings"], json!([]));
@@ -20,9 +36,9 @@ fn plan(prompt: &str) -> (Intent, Solved) {
 }
 
 #[test]
-fn chinese_uphill_return_persists_a_real_ramp_turn_and_descent() {
-    let (p, r) = plan(include_str!("../../../examples/language/footing.txt"));
-    let slope = p.sequence.unwrap().slope.unwrap();
+fn structured_uphill_return_persists_a_real_ramp_turn_and_descent() {
+    let (p, r) = plan(ramp());
+    let slope = p.sequence.as_ref().unwrap().slope.unwrap();
     assert_eq!(slope.mode, SlopeMode::Return);
     assert_eq!(slope.grade, 0.18);
     let clips = &r.validation["clips"];
@@ -36,10 +52,21 @@ fn chinese_uphill_return_persists_a_real_ramp_turn_and_descent() {
 
 #[test]
 fn downhill_grade_edits_keep_the_shot_and_travel_direction() {
-    let (p, r) = plan("一名行人从右往左走下坡3米，坡度12%，固定机位，4秒");
+    let mut v = route(3., 4., json!({"grade":-0.12}));
+    v["sequence"]["right_to_left"] = json!(true);
+    v["entities"][0]["place"]["offset_m"] = json!([1.5, 0]);
+    v["entities"][0]["facing"] = json!("left");
+    let (p, r) = plan(v);
     assert_eq!(r.scene["terrain"]["direction_xz"], json!([-1.0, 0.0]));
     assert!((r.validation["clips"][0]["to"][1].as_f64().unwrap() + 0.36).abs() < 1e-6);
-    let mut next = edit(&p, "坡度改为20％").unwrap().intent;
+    let mut next = p.clone();
+    next.sequence
+        .as_mut()
+        .unwrap()
+        .slope
+        .as_mut()
+        .unwrap()
+        .grade = -0.2;
     let revised = solve(&mut next).unwrap();
     assert_eq!(r.scene["camera"], revised.scene["camera"]);
     assert_eq!(r.scene["timeline"], revised.scene["timeline"]);
@@ -48,13 +75,18 @@ fn downhill_grade_edits_keep_the_shot_and_travel_direction() {
         revised.validation["grounding"]["actor"]["supported_frames"],
         96
     );
-    assert_eq!(p.sequence.unwrap().slope.unwrap().grade, -0.12);
+    assert_eq!(p.sequence.as_ref().unwrap().slope.unwrap().grade, -0.12);
 }
 
 #[test]
 fn a_crest_is_a_continuous_walk_not_a_shortcut_between_endpoints() {
-    let (p, r) = plan("人物从左往右先上坡再下坡，走过6米，坡度20%，跟拍6秒");
-    assert_eq!(p.sequence.unwrap().slope.unwrap().mode, SlopeMode::Crest);
+    let mut v = route(6., 6., json!({"grade":0.2,"mode":"crest"}));
+    v["shot"]["movement"] = json!("follow");
+    let (p, r) = plan(v);
+    assert_eq!(
+        p.sequence.as_ref().unwrap().slope.unwrap().mode,
+        SlopeMode::Crest
+    );
     assert_eq!(r.validation["clips"].as_array().unwrap().len(), 1);
     let Document::Animated(a) = Document::parse(&serde_json::to_vec(&r.scene).unwrap()).unwrap()
     else {
@@ -63,22 +95,37 @@ fn a_crest_is_a_continuous_walk_not_a_shortcut_between_endpoints() {
     let middle = a.sample_time(3.).unwrap();
     assert!((middle.scene.motion(0).unwrap().position[1] - 0.54).abs() < 1e-5);
     assert!(a.clips()[0].length_m > 6.1);
-    let invalid = create("人物走上坡，坡度65%", "bad", 42).unwrap_err();
-    assert_eq!(invalid.code, "INVALID_TERRAIN");
-    let mut car = create("一辆汽车从左往右上坡4米", "bad", 42).unwrap().intent;
+    let mut invalid = p.clone();
+    invalid
+        .sequence
+        .as_mut()
+        .unwrap()
+        .slope
+        .as_mut()
+        .unwrap()
+        .grade = 0.65;
+    assert_eq!(solve(&mut invalid).unwrap_err().code, "INVALID_TERRAIN");
+    let mut car = p;
+    car.entities[0].kind = Kind::Car;
     assert_eq!(solve(&mut car).unwrap_err().code, "UNSUPPORTED_STORY");
 }
 
 #[test]
 fn quarter_turns_cross_the_slope_in_actor_space_and_preserve_distance() {
-    let example = include_str!("../../../examples/language/footing-turn.txt");
-    for (prompt, z) in [
-        (example.to_owned(), 1.4),
-        (example.replace("右转", "左转"), -1.4),
-        (example.replace("从左往右", "从右往左"), -1.4),
-    ] {
-        let (p, r) = plan(&prompt);
-        assert_eq!(p.sequence.unwrap().distance_m, 3.2);
+    let example: Value = serde_json::from_str(include_str!(
+        "../../../examples/language/footing-turn.intent.json"
+    ))
+    .unwrap();
+    for (across, reverse, z) in [(1.4, false, 1.4), (-1.4, false, -1.4), (1.4, true, -1.4)] {
+        let mut v = example.clone();
+        v["sequence"]["slope"]["across_m"] = json!(across);
+        v["sequence"]["right_to_left"] = json!(reverse);
+        if reverse {
+            v["entities"][0]["place"]["offset_m"] = json!([1.6, 0]);
+            v["entities"][0]["facing"] = json!("left");
+        }
+        let (p, r) = plan(v);
+        assert_eq!(p.sequence.as_ref().unwrap().distance_m, 3.2);
         let c = r.validation["clips"].as_array().unwrap();
         assert_eq!(c.len(), 5);
         assert_eq!(c[1]["action"], "turn");
@@ -93,23 +140,34 @@ fn quarter_turns_cross_the_slope_in_actor_space_and_preserve_distance() {
 
 #[test]
 fn slope_and_turn_angles_are_distinct_and_unavailable_turns_are_rejected() {
-    let (p, r) = plan("行人走上坡3米，坡度18%后右转180度再下坡，固定机位");
-    let slope = p.sequence.unwrap().slope.unwrap();
+    let (p, r) = plan(route(3., 8., json!({"grade":0.18,"mode":"return"})));
+    let slope = p.sequence.as_ref().unwrap().slope.unwrap();
     assert_eq!(slope.grade, 0.18);
     assert_eq!(slope.mode, SlopeMode::Return);
     assert_eq!(r.validation["clips"].as_array().unwrap().len(), 3);
-    let (p, _) = plan("一名行人连续上下坡4米，坡度10度，跟拍");
-    let slope = p.sequence.unwrap().slope.unwrap();
+    let (p, _) = plan(route(
+        4.,
+        8.,
+        json!({"grade":10_f32.to_radians().tan(),"mode":"crest"}),
+    ));
+    let slope = p.sequence.as_ref().unwrap().slope.unwrap();
     assert_eq!(slope.mode, SlopeMode::Crest);
     assert!((slope.grade - 10_f32.to_radians().tan()).abs() < 1e-6);
-    let (p, r) = plan("人物走下坡3米，左转90度横穿坡面2米，固定机位，6秒");
-    assert_eq!(p.sequence.unwrap().slope.unwrap().across_m, Some(-2.));
+    let (p, r) = plan(route(3., 6., json!({"grade":-0.18,"across_m":-2.})));
+    assert_eq!(
+        p.sequence.as_ref().unwrap().slope.unwrap().across_m,
+        Some(-2.)
+    );
     assert_eq!(r.validation["clips"].as_array().unwrap().len(), 3);
-    for s in [
-        "行人上坡后右转45度",
-        "行人走上坡，右转后左转下坡",
-        "行人上坡横穿坡面再下坡",
+    for (mode, across) in [
+        (SlopeMode::Crest, 1.4),
+        (SlopeMode::Straight, 0.),
+        (SlopeMode::Return, 81.),
     ] {
-        assert_eq!(create(s, "bad", 42).unwrap_err().code, "UNSUPPORTED_STORY");
+        let mut invalid = p.clone();
+        let slope = invalid.sequence.as_mut().unwrap().slope.as_mut().unwrap();
+        slope.mode = mode;
+        slope.across_m = Some(across);
+        assert_eq!(solve(&mut invalid).unwrap_err().code, "INVALID_TERRAIN");
     }
 }

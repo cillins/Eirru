@@ -23,23 +23,24 @@
 BIN=./target/release/eirru
 mkdir -p out
 RUN=$(mktemp -d ./out/footing.XXXXXX)
-"$BIN" build --prompt-file examples/language/footing-turn.txt --out "$RUN/bend" --video
-"$BIN" edit "$RUN/bend" '坡度改为15%' --video
+"$BIN" build --intent examples/language/footing-turn.intent.json --appearance minimal --out "$RUN/bend" --video
+jq '.sequence.slope.grade = 0.15' "$RUN/bend/rev-000001/intent.json" > "$RUN/grade.json"
+"$BIN" edit "$RUN/bend" --intent "$RUN/grade.json" --base-revision 1 --lock camera --video
 "$BIN" validate examples/footing-turn.json --all-frames --json
 "$BIN" reference examples/footing-turn.json --video --all --portable --out "$RUN/check"
 "$BIN" animate examples/footing-hill.json --appearance minimal --out "$RUN/hill"
 ```
 
-中文搭景使用空场地和一名行人。默认坡度 18%，也可写「坡度 10 度」。距离按水平投影计算，折返时表示单程。可直接编辑已保存的 `director.intent/0.3` 中的 `sequence.slope`，或用 `build --intent` 提交修改后的完整意图。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
+上例用 `jq` 生成修改后的意图，也可手动编辑副本。使用 `studio` 空场地和一名行人，在 `sequence.slope.grade` 填写有符号的坡度比，如 `0.18` 表示上坡 18%。距离按水平投影计算，折返时表示单程。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
 
-| 镜头 | 中文描述 | `sequence.slope` |
+| 镜头 | 调度说明 | `sequence.slope` |
 | --- | --- | --- |
 | 直行下坡 | 一名行人从右往左走下坡 3 米，坡度 12% | `{"grade":-0.12,"mode":"straight"}` |
 | 翻过坡顶 | 一名行人先上坡再下坡，一共走过 6 米，坡度 20% | `{"grade":0.2,"mode":"crest"}` |
-| [原路折返](../artifacts/v0.5/ramp/rev-000001/video/reference.mp4) | [上坡，转身后原路下坡](../examples/language/footing.txt) | `{"grade":0.18,"mode":"return"}` |
-| [横穿后下坡](../artifacts/v0.5/traverse/rev-000001/video/reference.mp4) | [上坡，右转横穿坡面，再右转下坡](../examples/language/footing-turn.txt) | `{"grade":0.19,"mode":"return","across_m":1.4}` |
+| [原路折返](../artifacts/v0.5/ramp/rev-000001/video/reference.mp4) | [上坡，转身后原路下坡](../examples/language/footing.intent.json) | `{"grade":0.18,"mode":"return"}` |
+| [横穿后下坡](../artifacts/v0.5/traverse/rev-000001/video/reference.mp4) | [上坡，右转横穿坡面，再右转下坡](../examples/language/footing-turn.intent.json) | `{"grade":0.19,"mode":"return","across_m":1.4}` |
 
-`across_m` 为人物相对自身朝向转 90° 后横穿的距离，右转为正，左转为负。`straight` 横穿后停下，`return` 再转一次同方向的直角，沿坡返回初始高度。中文模板支持这两种直角路线和原路折返。其他走向可以用 [动画时间线](animation.zh-CN.md) 的 `walk`、`turn` 组合。
+`across_m` 为人物相对自身朝向转 90° 后横穿的距离，右转为正，左转为负。`straight` 横穿后停下，`return` 再转一次同方向的直角，沿坡返回初始高度。坡面意图支持这两种直角路线和原路折返。其他走向可以用 [动画时间线](animation.zh-CN.md) 的 `walk`、`turn` 组合。
 
 ## 自定义坡面
 

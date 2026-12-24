@@ -335,7 +335,3 @@ pub fn story(args: &StoryArgs) -> Result<(Value, String)> {
     }
     .map(respond)
 }
-
-pub fn search(root: &Path, query: &str) -> Result<Vec<Value>> {
-    storage::list(&root.join(DEFAULT_DIR), Kind::Asset, query)
-}

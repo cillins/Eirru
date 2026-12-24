@@ -64,10 +64,10 @@
 
 ## 03　Rust 核心和调用方式
 
-**建议先做一个可执行程序。** 远程 Agent 可直接调用 CLI。把读写协议和求解逻辑做成 Rust 库，后续 MCP、桌面预览器、批处理工具复用同一套实现。
+**建议先做一个可执行程序。** 远程 Agent 可直接调用 CLI。把读写协议和求解逻辑做成 Rust 库，后续桌面预览器和批处理工具复用同一套实现。
 
 ```text
-用户需求 → Agent → CLI / MCP → 命令校验与版本管理
+用户需求 → Agent → CLI → 命令校验与版本管理
                                      ↓
           意图场景 → 空间与时间求解 → 已求解场景
                                      ↓
@@ -81,7 +81,7 @@
 | `director-core` | 用 serde 读写场景，用 glam 计算变换。维护稳定 ID、字段校验、空间关系、镜头与按时间取样。无 GPU 时仍能测试。 |
 | `director-render` | 使用 wgpu 和 WGSL，将场景画到离屏纹理，读回并保存 PNG。负责相机投影、深度测试、基础光照与后续对象 ID 通道。 |
 | `director-cli` | 解析参数、读写文件、返回机器可读的结果与退出码。日志走 stderr。首版不绑定模型供应商，无需 API 密钥。 |
-| 后续适配层 | MCP 负责工具发现和调用。视频编码走独立适配器。可选界面用 egui + winit，按事件重绘。首版无需窗口。 |
+| 后续适配层 | CLI 通过 `capabilities` 提供能力清单。视频编码走独立适配器。可选界面用 egui + winit，按事件重绘。首版无需窗口。 |
 
 ### 为什么建议先用 wgpu
 
@@ -163,36 +163,32 @@ relations:
 
 ## 06　给 Agent 的工具和状态协议
 
-先让 CLI 承载同一套命令。后续用 [MCP 工具接口](https://modelcontextprotocol.io/specification/latest/server/tools) 暴露能力，避免维护两套行为。所有提案接口均需输入校验、可读错误和结构化返回。
+Agent 用 `eirru --json capabilities` 查询可用能力，再生成结构化输入。CLI 负责校验、求解和返回结果。失败时根据 `error.code` 和 `error.path` 定位问题。
 
-| 工具组 | 用途与最少回执 |
+| 命令 | 用途与回执 |
 |---|---|
-| `capabilities`、`asset_search` | 查询支持的版本、模板、动作、渲染后端、输出通道与资源。仅声明当前可用能力。 |
-| `scene_create`、`scene_query` | 创建项目或按对象、区域、时间查询。默认给摘要、版本、ID、锚点，按需取详情。 |
-| `scene_patch`、`scene_restore` | 带基准版本提交原子变更。返回新版本、变动的对象和失效的检查。恢复历史版本也产生新版本。 |
-| `layout_solve`、`shot_create`、`animation_set` | 提交语义关系和拍摄意图，返回已求解轨迹、未满足约束与替代建议。 |
-| `scene_validate`、`preview_render` | 查询指定帧的可见性、碰撞、屏幕占比。返回图片路径、时间点和问题列表。 |
-| `video_export` | 绑定场景版本、帧率与导出配置，返回任务 ID 或产物清单。长任务可查询、取消和恢复。 |
+| `capabilities`、`asset list --query` | 查询支持的版本、模板、动作和已入库的资产。 |
+| `model`、`model batch` | 单步试形或执行完整建模方案，输出可编辑场景。 |
+| `build --intent`、`query` | 创建项目或查询版本、对象 ID、锚点和历史。 |
+| `patch`、`edit`、`restore` | 带基准版本提交原子变更。返回新版本和变动的对象。恢复历史版本也产生新版本。 |
+| `build --intent FILE --dry-run` | 试算语义关系和拍摄意图，检查布局、约束和提示词。 |
+| `validate`、`render` | 查询指定帧的投影，按需渲染主视图或项目俯视图。 |
+| `reference --video`、`animate` | 根据项目版本或场景文件导出动画，返回产物清单。 |
 
 ### 增量修改示例
 
-```json
-{
-  "op": "scene_patch", "scene_id": "street", "base_revision": 7,
-  "request_id": "take-02-car-speed",
-  "changes": [
-    {"op":"retime","id":"car_pass","speed_factor":1.2,
-     "keep_event":"cross_center"}
-  ],
-  "locked": ["man_path", "camera_01"]
-}
+[调速操作](../examples/language/faster.json)将车速提高 20%，保持过街事件时间不变。以 `street` 项目的第 7 版为例，锁定人物和相机后提交。
+
+```sh
+eirru --json patch street examples/language/faster.json --base-revision 7 \
+  --request-id take-02-car-speed --lock camera,actor
 ```
 
 相同请求 ID 和相同内容的重试返回原回执，避免网络中断重复插入动作。相同 ID 携带不同内容应报错。先在临时副本验证，成功后原子提交。如果当前版本已变，返回 `REVISION_CONFLICT`、当前版本和差异摘要，由 Agent 重新读取并决定是否重试。
 
 ### 权限与成本边界
 
-场景只接受声明式数据。资源路径限制在项目目录或已配置的只读素材库，禁止在场景中嵌入任意命令。限制实体数、分辨率、总帧数与重试预算。初期使用本地 stdio，远程 Agent 在目标机器上启动进程。无需公开服务端口，也不用把凭据写入项目或日志。
+场景只接受声明式数据。资源路径限制在项目目录或已配置的只读素材库，禁止在场景中嵌入任意命令。限制实体数、分辨率、总帧数与重试预算。Agent 在目标机器上运行 CLI，读取标准输出中的 JSON 回执。无需公开服务端口，也不用把凭据写入项目或日志。
 
 ## 07　动作调度、相机与时间采样
 
@@ -358,7 +354,7 @@ RUN=$(mktemp -d ./out/acceptance/doorway/XXXXXX)
 | 阶段 | 交付 | 通过条件 |
 |---|---|---|
 | V0.1 离屏静帧 | Rust CLI、基础几何体与 PNG | 第 11 节通过，真实场景修改能改变画面。 |
-| V0.2 自主搭建 | 关系、锚点、模板、查询、增量修改、MCP | 只给一句未预置的要求，Agent 独立生成图，再根据追问仅修改指定对象。 |
+| V0.2 自主搭建 | 关系、锚点、模板、查询、增量修改、CLI | 只给一句未预置的要求，Agent 独立生成图，再根据追问仅修改指定对象。 |
 | V0.3 动态白模 | 走停动作、移动路径、跟拍、固定步长导出 | 生成八秒过街样片，顺序、时长、运动方向正确。同步开展第 09 节小样实验。 |
 | V0.4 自动修正 | 可见性、碰撞、关键帧和差异报告 | 故意用墙遮住主体，Agent 发现并修复，锁定物体保持不变。 |
 | V0.5 审阅界面 | 对话、播放器、分镜和版本对比 | 用户可以一句话调整机位，不需要打开变换工具。CLI 工作流独立可用。 |
@@ -405,7 +401,7 @@ Director-Engine.zh-CN.md 的第 01、03、04、10、11 节。
 
 5. 交付源码、锁文件、样例、运行说明、检查回执与实际生成的图片。
    最后报告远程文件路径、命令、成功项、阻塞项和复现方法。
-   本轮先停在 V0.1。不做 GUI、MCP 服务、LLM 集成、视频编码或付费调用。
+   本轮先停在 V0.1。不做 GUI、LLM 集成、视频编码或付费调用。
 ```
 
 ### 看完远程回执，如何决定下一步

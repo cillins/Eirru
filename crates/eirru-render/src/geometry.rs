@@ -309,18 +309,15 @@ impl Geometry {
         pose: &eirru_core::TransformSample,
         part: eirru_core::RigPart,
     ) -> bool {
-        use eirru_core::{Bone::*, Profile, VehicleKind};
-        let (shape, offset, size) = match part.bone {
-            Head => (Profile::Sphere, vec3(0., 0., -0.043), Vec3::splat(0.344)),
-            Torso => (
-                Profile::Cylinder,
-                vec3(0., 0.189, 0.),
-                vec3(0.37, 0.578, 0.37),
-            ),
-            Pelvis => return true,
-            UpperArmL | UpperArmR | ForearmL | ForearmR | PalmL | PalmR => return !part.keep_arms,
-            ThighL | ThighR | ShinL | ShinR | BootL | BootR => return !part.keep_legs,
-            _ => return false,
+        use eirru_core::{Bone::Head, DirectorPart, VehicleKind};
+        let (shape, offset, size) = match part.director_part() {
+            DirectorPart::Original => return false,
+            DirectorPart::Hidden => return true,
+            DirectorPart::Proxy {
+                shape,
+                offset,
+                size,
+            } => (shape, offset, size),
         };
         if !scene.show_proxy(index, self.level) {
             return true;

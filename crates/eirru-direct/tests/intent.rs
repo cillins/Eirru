@@ -1,13 +1,26 @@
 use eirru_core::Document;
-use eirru_direct::{Intent, Kind, Side, Solved, create, edit, solve};
+use eirru_direct::{Intent, Kind, Side, Solved, parse_changes, patch, solve};
 use serde_json::{Value, json};
 
-fn make(text: &str) -> (Intent, Solved) {
-    let mut intent = create(text, "test", 41)
-        .unwrap_or_else(|e| panic!("{text}: {e:?}"))
-        .intent;
-    let solved = solve(&mut intent).unwrap_or_else(|e| panic!("{text}: {e:?}"));
+fn parse(mut input: Value) -> Intent {
+    input["schema"] = json!(eirru_direct::INTENT_SCHEMA);
+    input["id"] = json!("test");
+    Intent::parse(&serde_json::to_vec(&input).unwrap()).unwrap()
+}
+
+fn make(input: Value) -> (Intent, Solved) {
+    let mut intent = parse(input);
+    let solved = solve(&mut intent).unwrap();
     (intent, solved)
+}
+
+fn change(base: &Intent, op: Value) -> eirru_direct::Result<Intent> {
+    let steps = parse_changes(&serde_json::to_vec(&[op]).unwrap())?;
+    Ok(patch(base, &steps)?.intent)
+}
+
+fn retime(factor: f64) -> Value {
+    json!({"op":"retime","id":"drive","keep_event":"cross_center","speed_factor":factor})
 }
 fn item<'a>(data: &'a Solved, id: &str) -> &'a Value {
     data.layout["entities"]
@@ -21,13 +34,27 @@ fn x(data: &Solved, id: &str) -> f64 {
     item(data, id)["position"][0].as_f64().unwrap()
 }
 
-const CHAIR: &str = "在门左边放一把椅子，让人物面向它";
-const STREET: &str = "一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。摄影机从背后跟拍，八秒，一个连续镜头。";
+fn doorway() -> Value {
+    serde_json::from_str(include_str!(
+        "../../../examples/language/doorway.intent.json"
+    ))
+    .unwrap()
+}
+fn street() -> Value {
+    serde_json::from_str(include_str!(
+        "../../../examples/language/street.intent.json"
+    ))
+    .unwrap()
+}
 
 #[test]
 fn door_and_camera_stay_put_when_chair_moves() {
-    let (a, before) = make(CHAIR);
-    let mut next = edit(&a, "把椅子挪到右边，其他保持不变").unwrap().intent;
+    let (a, before) = make(doorway());
+    let mut next = change(
+        &a,
+        json!({"op":"place","id":"chair","place":{"anchor":"door","side":"right"}}),
+    )
+    .unwrap();
     let after = solve(&mut next).unwrap();
     assert!(x(&before, "chair") < 0. && x(&after, "chair") > 0.);
     assert_eq!(before.scene["camera"], after.scene["camera"]);
@@ -53,25 +80,42 @@ fn door_and_camera_stay_put_when_chair_moves() {
 
 #[test]
 fn distance_units_and_relative_edits() {
-    let (a, s) = make("在门的左侧八十厘米摆一把木椅，门口站一位身高一米七五的女士看向椅子");
-    let (_, other) = make("椅子放在门左侧0.8米，让人物面向它");
+    let (a, s) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left","gap_m":0.8}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"size_m":[0.6416667,1.75,0.3888889],"facing":"chair"}
+        ]
+    }));
+    let (_, other) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left","gap_m":0.8}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"chair"}
+        ]
+    }));
     assert_eq!(x(&s, "chair"), x(&other, "chair"));
     assert!((x(&s, "chair") + 1.855).abs() < 1e-4);
     assert!((a.entity("actor").unwrap().size()[1] - 1.75).abs() < 1e-4);
-    let mut p = edit(&a, "把它往左挪半米").unwrap().intent;
+    let mut p = change(&a, json!({"op":"move","id":"chair","offset_m":[-0.5,0]})).unwrap();
     let moved = solve(&mut p).unwrap();
     assert!((x(&moved, "chair") - x(&s, "chair") + 0.5).abs() < 1e-5);
 }
 
 #[test]
 fn tabletop_and_look_target_follow_a_changed_dependency() {
-    let (a, s) = make("门的右侧放一张书桌，桌上摆一盏台灯，门左边放一盆绿植，让人物面向台灯");
+    let (a, s) = make(json!({
+        "entities": [
+            {"id":"table","kind":"table","place":{"anchor":"door","side":"right"}},
+            {"id":"lamp","kind":"lamp","place":{"anchor":"table","side":"on"},"size_m":[0.27,0.45,0.27]},
+            {"id":"plant","kind":"plant","place":{"anchor":"door","side":"left"}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"lamp"}
+        ]
+    }));
     assert_eq!(x(&s, "table"), x(&s, "lamp"));
     assert_eq!(
         item(&s, "table")["anchors"]["top"],
         item(&s, "lamp")["position"]
     );
-    let mut p = edit(&a, "把桌子向右移30厘米，其他不变").unwrap().intent;
+    let mut p = change(&a, json!({"op":"move","id":"table","offset_m":[0.3,0]})).unwrap();
     let moved = solve(&mut p).unwrap();
     for name in ["table", "lamp"] {
         assert!((x(&moved, name) - x(&s, name) - 0.3).abs() < 1e-5);
@@ -81,14 +125,22 @@ fn tabletop_and_look_target_follow_a_changed_dependency() {
 }
 
 #[test]
-fn duplicated_kinds_require_disambiguation() {
-    let (a, s) = make("门两侧各放一把椅子，一名男子站在门前");
+fn duplicated_kinds_are_addressed_by_stable_ids() {
+    let (a, s) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}},
+            {"id":"chair_2","kind":"chair","place":{"anchor":"door","side":"right"}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"}}
+        ]
+    }));
     assert!(x(&s, "chair") < 0. && x(&s, "chair_2") > 0.);
     assert_eq!(
-        edit(&a, "把椅子右移半米").unwrap_err().code,
-        "AMBIGUOUS_TARGET"
+        change(&a, json!({"op":"move","id":"missing","offset_m":[0.5,0]}))
+            .unwrap_err()
+            .code,
+        "UNKNOWN_TARGET"
     );
-    let mut p = edit(&a, "把第二把椅子往右移二十厘米").unwrap().intent;
+    let mut p = change(&a, json!({"op":"move","id":"chair_2","offset_m":[0.2,0]})).unwrap();
     let moved = solve(&mut p).unwrap();
     assert_eq!(x(&moved, "chair"), x(&s, "chair"));
     assert!((x(&moved, "chair_2") - x(&s, "chair_2") - 0.2).abs() < 1e-5);
@@ -96,7 +148,7 @@ fn duplicated_kinds_require_disambiguation() {
 
 #[test]
 fn cycle_missing_object_overlap_and_blocked_exit_rejected() {
-    let (a, _) = make(CHAIR);
+    let (a, _) = make(doorway());
     for (id, reference, side, code) in [
         ("chair", "chair", Side::Left, "RELATION_CYCLE"),
         ("actor", "absent", Side::Front, "UNKNOWN_TARGET"),
@@ -111,11 +163,14 @@ fn cycle_missing_object_overlap_and_blocked_exit_rejected() {
     let placement = p.entity("chair").unwrap().place.clone();
     p.add(Kind::Stool, placement).unwrap();
     assert_eq!(solve(&mut p).unwrap_err().code, "COLLISION");
+    let mut invalid = doorway();
+    invalid["entities"][0]["kind"] = json!("spaceship");
     assert_eq!(
-        create("让一个人坐在椅子上", "a", 1).unwrap_err().code,
-        "UNSUPPORTED_ACTION"
+        Intent::parse(&serde_json::to_vec(&invalid).unwrap())
+            .unwrap_err()
+            .code,
+        "INVALID_INTENT"
     );
-    assert!(create("在门边放一艘宇宙飞船", "a", 1).is_err());
 }
 
 fn movie(s: &Solved) -> Box<eirru_core::Animation> {
@@ -127,11 +182,11 @@ fn movie(s: &Solved) -> Box<eirru_core::Animation> {
 
 #[test]
 fn street_and_followup_keep_the_event_and_actors() {
-    let (p, s) = make(STREET);
+    let (p, s) = make(street());
     let a = movie(&s);
     assert_eq!(a.frame_count(), 192);
     assert_eq!(s.validation["warnings"], json!([]));
-    let mut updated = edit(&p, "车开快一点，其他都不变").unwrap().intent;
+    let mut updated = change(&p, retime(1.2)).unwrap();
     let b = movie(&solve(&mut updated).unwrap());
     for i in 0..192 {
         let x = a.sample_frame(i).unwrap();
@@ -150,7 +205,15 @@ fn street_and_followup_keep_the_event_and_actors() {
 
 #[test]
 fn novel_shots_change_width_direction_timing_and_view() {
-    let (_, s) = make("一个行人在路口等汽车从右往左开过，再穿过马路，路宽七米，背后跟拍十秒，30帧");
+    let (_, s) = make(json!({
+        "world": {"template":"street","door_width_m":2.06,"door_height_m":2.55,"road_width_m":7.0},
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"exit"},"facing":"back"},
+            {"id":"car","kind":"car","place":{"anchor":"road","offset_m":[12.0,0.0]},"facing":"left"}
+        ],
+        "shot": {"view":"behind","movement":"follow"},
+        "sequence": {"story":"crossing","subject":"actor","duration_s":10.0,"fps":30,"right_to_left":true}
+    }));
     let a = movie(&s);
     assert_eq!(a.frame_count(), 300);
     let finish = a.sample_time(10.).unwrap();
@@ -175,54 +238,124 @@ fn novel_shots_change_width_direction_timing_and_view() {
             .position[0]
             > 0.
     );
-    let (_, s) = make("一名女子从左往右步行三米，侧面跟拍，四秒");
+    let (_, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"center","offset_m":[-1.5,0.0]},"facing":"right"}
+        ],
+        "shot": {"view":"front","movement":"follow"},
+        "sequence": {"story":"traverse","subject":"actor","duration_s":4.0,"fps":24,"distance_m":3.0}
+    }));
     assert_eq!(movie(&s).frame_count(), 96);
-    let (_, s) = make("一个人站在中间，镜头环绕九十度，五秒");
+    let (_, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"actor","kind":"actor"}
+        ],
+        "shot": {"view":"front","movement":"orbit","orbit_deg":90.0},
+        "sequence": {"story":"hold","subject":"actor","duration_s":5.0,"fps":24}
+    }));
     assert_eq!(movie(&s).frame_count(), 120);
 }
 
 #[test]
-fn direction_and_reference_are_independent_of_gender_words() {
-    let (plan, before) =
-        make("一扇门，门口站一位女士，门左侧摆一把木椅，门右侧放一盏落地灯，让她看向椅子");
+fn changing_facing_retargets_the_actor_only() {
+    let (plan, before) = make(json!({
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"chair"},
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}},
+            {"id":"lamp","kind":"lamp","place":{"anchor":"door","side":"right"}}
+        ]
+    }));
     assert_eq!(item(&before, "actor")["facing"], "chair");
-    let mut updated = edit(&plan, "让她面向台灯").unwrap().intent;
+    let mut updated = change(&plan, json!({"op":"face","id":"actor","target":"lamp"})).unwrap();
     let after = solve(&mut updated).unwrap();
     assert_eq!(item(&after, "actor")["facing"], "lamp");
     assert_eq!(item(&after, "lamp"), item(&before, "lamp"));
-    let (_, implicit) = make("一个人站在门前，望向门右侧的一把椅子");
+    let (_, implicit) = make(json!({
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"chair"},
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"right"}}
+        ]
+    }));
     assert_eq!(item(&implicit, "actor")["facing"], "chair");
     assert!(x(&implicit, "chair") > 0.);
 }
 
 #[test]
 fn screen_left_and_subject_left_are_different_constraints() {
-    let (_, local) = make("人物站在房间中央，镜头从右前拍，人物面向镜头，他左手边放一把椅子");
-    let (_, screen) = make("人物站在房间中央，镜头从右前拍，人物面向镜头，画面左边放一把椅子");
+    let (_, local) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"actor","kind":"actor","facing":"camera"},
+            {"id":"chair","kind":"chair","place":{"anchor":"actor","side":"left","space":"local"}}
+        ],
+        "shot": {"view":"right","movement":"fixed"}
+    }));
+    let (_, screen) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"actor","kind":"actor","facing":"camera"},
+            {"id":"chair","kind":"chair","place":{"anchor":"center","side":"left","space":"screen"}}
+        ],
+        "shot": {"view":"right","movement":"fixed"}
+    }));
     assert!(x(&local, "chair") > 0.);
     assert!(x(&screen, "chair") < 0.);
     assert_eq!(item(&local, "chair")["place"]["space"], "local");
     assert_eq!(item(&screen, "chair")["place"]["space"], "screen");
     assert!(item(&screen, "chair")["center_px"][0].as_f64().unwrap() < 640.);
-    let mut cyclic = create("一个人在房间中心，左手边一把椅子，人物看向椅子", "x", 42)
-        .unwrap()
-        .intent;
+    let mut cyclic = parse(json!({"world":{"template":"studio"},"entities":[
+        {"id":"actor","kind":"actor","facing":"chair"},
+        {"id":"chair","kind":"chair","place":{"anchor":"actor","side":"left","space":"local"}}
+    ]}));
     assert_eq!(solve(&mut cyclic).unwrap_err().code, "RELATION_CYCLE");
 }
 
 #[test]
 fn studio_furniture_pairs_and_tabletops_obey_counts_and_dimensions() {
-    let (p, s) = make("在门两侧各放两把椅子，门口站一个人");
+    let (p, s) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}},
+            {"id":"chair_2","kind":"chair","place":{"anchor":"door","side":"right"}},
+            {"id":"chair_3","kind":"chair","place":{"anchor":"door","side":"left","gap_m":1.21}},
+            {"id":"chair_4","kind":"chair","place":{"anchor":"door","side":"right","gap_m":1.21}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"}}
+        ]
+    }));
     assert_eq!(
         p.entities.iter().filter(|e| e.kind == Kind::Chair).count(),
         4
     );
     assert!(x(&s, "chair_3") < x(&s, "chair") && x(&s, "chair_4") > x(&s, "chair_2"));
-    let (_, s) = make("门左侧一把椅子，门右侧一把椅子，人物面朝左边那把椅子");
+    let (_, s) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}},
+            {"id":"chair_2","kind":"chair","place":{"anchor":"door","side":"right"}},
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"chair"}
+        ]
+    }));
     assert_eq!(item(&s, "actor")["facing"], "chair");
-    let (_, s) = make("一张桌子放在中间，桌面摆两盆绿植，左边一盏灯");
+    let (_, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"table","kind":"table"},
+            {"id":"plant","kind":"plant","place":{"anchor":"table","side":"on","offset_m":[-0.21,0.0]}},
+            {"id":"plant_2","kind":"plant","place":{"anchor":"table","side":"on","offset_m":[0.21,0.0]}},
+            {"id":"lamp","kind":"lamp","place":{"anchor":"table","side":"left"}}
+        ]
+    }));
     assert!(x(&s, "plant") < 0. && x(&s, "plant_2") > 0.);
-    let (plan, s) = make("沙发前摆茶几，茶几上摆一盏台灯和一个小盒子，左边放一盆绿植");
+    let (plan, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"sofa","kind":"sofa"},
+            {"id":"table","kind":"table","place":{"anchor":"sofa","side":"front"},"size_m":[1.06,0.43,0.64]},
+            {"id":"lamp","kind":"lamp","place":{"anchor":"table","side":"on","offset_m":[-0.16999997,0.0]},"size_m":[0.27,0.45,0.27]},
+            {"id":"box","kind":"box","place":{"anchor":"table","side":"on","offset_m":[0.17500004,0.0]},"size_m":[0.26,0.22,0.26]},
+            {"id":"plant","kind":"plant","place":{"anchor":"sofa","side":"left"}}
+        ]
+    }));
     assert_eq!(
         item(&s, "lamp")["position"][1],
         item(&s, "table")["anchors"]["top"][1]
@@ -230,15 +363,32 @@ fn studio_furniture_pairs_and_tabletops_obey_counts_and_dimensions() {
     let mut invalid = plan.clone();
     invalid.entity_mut("box").unwrap().place.offset_m[0] = 0.8;
     assert_eq!(solve(&mut invalid).unwrap_err().code, "NO_SUPPORT");
-    let (_, s) = make("房间中央摆一张床，左右各摆一个床头柜");
+    let (_, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"bed","kind":"bed"},
+            {"id":"cabinet","kind":"cabinet","place":{"anchor":"bed","side":"left"},"size_m":[0.51,0.6,0.42]},
+            {"id":"cabinet_2","kind":"cabinet","place":{"anchor":"bed","side":"right"},"size_m":[0.51,0.6,0.42]}
+        ]
+    }));
     assert!(x(&s, "cabinet") < 0. && x(&s, "cabinet_2") > 0.);
 }
 
 #[test]
 fn camera_truck_and_orbit_do_not_move_the_previous_prop() {
-    let (base, s) = make("门左侧有一把椅子，竖屏9:16");
+    let (base, s) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}}
+        ],
+        "resolution": [720,1280]
+    }));
     assert_eq!(base.resolution, [720, 1280]);
-    let mut next = edit(&base, "镜头向右移动半米").unwrap().intent;
+    let mut shot = json!(base.shot);
+    for key in ["eye", "target"] {
+        let x = shot["camera"][key][0].as_f64().unwrap();
+        shot["camera"][key][0] = json!(x + 0.5);
+    }
+    let mut next = change(&base, json!({"op":"shot","shot":shot})).unwrap();
     let shifted = solve(&mut next).unwrap();
     for key in ["eye", "target"] {
         let x = |v: &Solved| v.scene["camera"][key][0].as_f64().unwrap();
@@ -246,19 +396,38 @@ fn camera_truck_and_orbit_do_not_move_the_previous_prop() {
     }
     assert_eq!(s.scene["objects"], shifted.scene["objects"]);
     assert_eq!(
-        edit(&base, "镜头随便挪一下").unwrap_err().code,
-        "UNSUPPORTED_SHOT"
+        change(&base, json!({"op":"shot","shot":{"movement":"unknown"}}))
+            .unwrap_err()
+            .code,
+        "INVALID_CHANGE"
     );
-    let (_, orbit) = make("一把椅子在门左侧，镜头环绕九十度，五秒");
+    let (_, orbit) = make(json!({
+        "entities": [
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}}
+        ],
+        "shot": {"view":"front","movement":"orbit","orbit_deg":90.0},
+        "sequence": {"story":"hold","subject":"chair","duration_s":5.0,"fps":24}
+    }));
     assert_eq!(movie(&orbit).frame_count(), 120);
     assert_eq!(orbit.scene["timeline"]["camera"]["mode"], "orbit");
-    let (_, rear) = make("人物站在门外，镜头从背后拍摄");
+    let (_, rear) = make(json!({
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"door","side":"front"}}
+        ],
+        "shot": {"view":"behind","movement":"fixed"}
+    }));
     assert!(rear.scene["camera"]["eye"][2].as_f64().unwrap() < 0.);
 }
 
 #[test]
 fn travel_segments_check_door_height_path_clearance_and_hold() {
-    let (_, s) = make("一个人从门里走出来，门左边放一把靠背椅，停留一秒，固定镜头，五秒");
+    let (_, s) = make(json!({
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"door","offset_m":[0.0,-1.1]},"facing":"front"},
+            {"id":"chair","kind":"chair","place":{"anchor":"door","side":"left"}}
+        ],
+        "sequence": {"story":"traverse","subject":"actor","duration_s":5.0,"fps":24,"distance_m":3.0,"axis":"forward","stop_s":1.0}
+    }));
     let a = movie(&s);
     let z = |t: f64| {
         a.sample_time(t)
@@ -271,41 +440,58 @@ fn travel_segments_check_door_height_path_clearance_and_hold() {
     };
     assert!(z(0.) < 0. && z(2.) > 0.);
     assert_eq!(z(4.), z(5.));
-    for prompt in [
-        "门前放一把椅子，人物走出门",
-        "身高两米一的男人走出门，门高2米",
-    ] {
-        let mut plan = create(prompt, "walk", 7).unwrap().intent;
+    let through: Value = serde_json::from_str(include_str!(
+        "../../../examples/language/through.intent.json"
+    ))
+    .unwrap();
+    let mut blocked = through.clone();
+    blocked["entities"][1]["place"]["side"] = json!("front");
+    let mut low = through;
+    low["entities"][0]["size_m"] = json!([0.77, 2.1, 0.46666667]);
+    low["world"]["door_height_m"] = json!(2.);
+    for mut plan in [parse(blocked), parse(low)] {
         assert_eq!(solve(&mut plan).unwrap_err().code, "PATH_BLOCKED");
     }
-    let (_, reverse) = make("一个人从右边走到左边，持续四秒");
+    let (_, reverse) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"actor","kind":"actor","place":{"anchor":"center","offset_m":[2.0,0.0]},"facing":"left"}
+        ],
+        "sequence": {"story":"traverse","subject":"actor","duration_s":4.0,"fps":24,"right_to_left":true}
+    }));
     let start = movie(&reverse).sample_frame(0).unwrap();
     assert!(start.scene.motions().next().unwrap().position[0] > 0.);
 }
 
 #[test]
 fn generic_motion_limits_and_cues_are_explicit() {
-    for (text, code) in [
-        ("", "INVALID_PROMPT"),
-        ("一个人在飞船旁站着", "UNSUPPORTED_ASSET"),
-        ("骑车过马路", "UNSUPPORTED_ACTION"),
-        ("放十七把椅子", "INVALID_COUNT"),
-        ("人物站着，镜头跟拍，60秒，121帧", "INVALID_FPS"),
+    for bytes in [
+        b"".as_slice(),
+        "门左放椅子".as_bytes(),
+        br#"{"text":"scene"}"#,
     ] {
-        assert_eq!(create(text, "x", 0).unwrap_err().code, code, "{text}");
+        assert_eq!(Intent::parse(bytes).unwrap_err().code, "INVALID_INTENT");
     }
-    let (base, _) = make(STREET);
+    let (base, _) = make(street());
+    let mut invalid = base.clone();
+    invalid.sequence.as_mut().unwrap().fps = 121;
+    assert!(solve(&mut invalid).is_err());
     assert_eq!(
-        edit(&base, "让人物走快一点").unwrap_err().code,
-        "UNSUPPORTED_EDIT"
+        change(
+            &base,
+            json!({"op":"retime","id":"walk","keep_event":"cross_center","speed_factor":1.2})
+        )
+        .unwrap_err()
+        .code,
+        "UNKNOWN_CLIP"
     );
     assert_eq!(
-        edit(&base, "把车速降低100%").unwrap_err().code,
+        change(&base, retime(0.)).unwrap_err().code,
         "INVALID_FACTOR"
     );
-    let mut slower = edit(&base, "车速改为每秒三米").unwrap().intent;
+    let mut slower = change(&base, retime(3. / 8.)).unwrap();
     assert_eq!(solve(&mut slower).unwrap_err().code, "TIME_CONFLICT");
-    let mut faster = edit(&base, "让车提速25%，相机保持不变").unwrap().intent;
+    let mut faster = change(&base, retime(1.25)).unwrap();
     let speed = movie(&solve(&mut faster).unwrap())
         .sample_time(2.8)
         .unwrap();
@@ -334,7 +520,12 @@ fn every_asset_compiles_and_legacy_inputs_keep_strict_fields() {
         let mut restored = Intent::parse(&bytes).unwrap();
         assert_eq!(solve(&mut restored).unwrap().scene, solved.scene);
     }
-    let (_, s) = make("一盆绿植");
+    let (_, s) = make(json!({
+        "world": {"template":"studio"},
+        "entities": [
+            {"id":"plant","kind":"plant"}
+        ]
+    }));
     let mut scene = s.scene;
     scene["schema"] = json!(eirru_core::SCHEMA);
     for o in scene["objects"].as_array_mut().unwrap() {

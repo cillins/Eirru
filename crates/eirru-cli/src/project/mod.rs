@@ -1,8 +1,7 @@
-//! Local, revisioned scene projects. The CLI and the stdio adapter call the
-//! same functions. The text of an instruction never supplies a filesystem path.
+//! Local, revisioned projects built from structured intents and patches.
 mod diff;
 mod inspection;
-pub(crate) use inspection::{inspect, snapshot, video_export};
+pub(crate) use inspection::{cached_video, sample, snapshot};
 mod preview;
 mod storage;
 
@@ -11,10 +10,7 @@ use eirru_core::Appearance;
 use eirru_direct::{Draft, Intent, Solved};
 use serde::Serialize;
 use serde_json::{Value, json};
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{fs, path::Path};
 use storage::{load, load_intent, path, read, revisions, write};
 
 impl From<eirru_direct::Issue> for Failure {
@@ -25,39 +21,11 @@ impl From<eirru_direct::Issue> for Failure {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Source {
-    Text(String),
+enum Source {
+    OptionsOnly,
     Intent(Box<Intent>),
     Changes(Vec<eirru_direct::Change>),
     Restore(u64),
-}
-
-#[derive(Debug, Default, clap::Args)]
-#[group(multiple = false)]
-pub struct Instruction {
-    /// A Chinese scene description or follow-up instruction
-    #[arg(value_name = "TEXT")]
-    text: Option<String>,
-    /// Read a UTF-8 description from a file instead
-    #[arg(long)]
-    prompt_file: Option<PathBuf>,
-    /// Submit a complete director.intent/0.3 from an agent
-    #[arg(long)]
-    intent: Option<PathBuf>,
-}
-
-impl Instruction {
-    fn source(&self) -> Result<Source, Failure> {
-        if let Some(path) = &self.intent {
-            return Ok(Source::Intent(Box::new(Intent::parse(&read(path)?)?)));
-        }
-        if let Some(path) = &self.prompt_file {
-            return Ok(Source::Text(
-                String::from_utf8(read(path)?).map_err(|e| Failure::file("READ_ERROR", path, e))?,
-            ));
-        }
-        Ok(Source::Text(self.text.clone().unwrap_or_default()))
-    }
 }
 
 #[derive(Debug, Clone, Default, clap::Args, Serialize)]
@@ -93,39 +61,54 @@ pub struct Guard {
 
 #[derive(Debug, Serialize)]
 pub struct Request {
-    pub op: &'static str,
-    pub source: Source,
-    pub seed: u64,
-    pub scene_id: String,
-    pub guard: Guard,
-    pub options: Options,
+    op: &'static str,
+    source: Source,
+    guard: Guard,
+    options: Options,
+}
+
+pub fn dry_run(path: &Path, options: &Options) -> Result<(Value, String), Failure> {
+    let mut plan = Intent::parse(&read(path)?)?;
+    plan.revision = 1;
+    let level = options
+        .appearance
+        .unwrap_or_else(|| plan.default_appearance());
+    let solved = eirru_direct::solve(&mut plan)?;
+    // Match the f32 decimals written to intent.json and returned by query --full.
+    let intent: Value = serde_json::from_slice(&serde_json::to_vec(&plan).unwrap()).unwrap();
+    let doc = eirru_core::Document::parse(&serde_json::to_vec(&solved.scene).unwrap())?;
+    let guide =
+        prompt::Prompt::document(&doc, level, Some(&plan)).with_note(options.note.as_deref())?;
+    let result = json!({"appearance":level,"prompt":guide.text,"prompt_short":guide.short_text,
+        "intent":intent,"layout":solved.layout,"validation":solved.validation});
+    let text = serde_json::to_string_pretty(&result).unwrap();
+    Ok((result, text))
 }
 
 impl Request {
-    pub fn from_cli(
-        op: &'static str,
-        description: &Instruction,
-        seed: u64,
-        scene_id: &str,
-        guard: Guard,
-        options: Options,
-    ) -> Result<Self, Failure> {
-        if description.text.is_none()
-            && description.prompt_file.is_none()
-            && description.intent.is_none()
-            && !(op == "edit" && (options.appearance.is_some() || options.note.is_some()))
-        {
-            return Err(Failure::input(
-                "INVALID_ARGUMENTS",
-                "TEXT",
-                "请提供描述、--prompt-file 或 --intent。编辑时也可只选 --appearance 或 --note",
-            ));
-        }
+    pub fn build(path: &Path, options: Options) -> Result<Self, Failure> {
         Ok(Self {
-            op,
-            source: description.source()?,
-            seed,
-            scene_id: scene_id.to_string(),
+            op: "build",
+            source: Source::Intent(Box::new(Intent::parse(&read(path)?)?)),
+            guard: Guard::default(),
+            options,
+        })
+    }
+    pub fn edit(path: Option<&Path>, guard: Guard, options: Options) -> Result<Self, Failure> {
+        let source = match path {
+            Some(path) => Source::Intent(Box::new(Intent::parse(&read(path)?)?)),
+            None if options.appearance.is_some() || options.note.is_some() => Source::OptionsOnly,
+            None => {
+                return Err(Failure::input(
+                    "INVALID_ARGUMENTS",
+                    "intent",
+                    "请提供 --intent、--appearance 或 --note，局部修改请用 patch",
+                ));
+            }
+        };
+        Ok(Self {
+            op: "edit",
+            source,
             guard,
             options,
         })
@@ -134,8 +117,6 @@ impl Request {
         Ok(Self {
             op: "edit",
             source: Source::Changes(eirru_direct::parse_changes(&read(path)?)?),
-            seed: 0,
-            scene_id: String::new(),
             guard,
             options,
         })
@@ -144,30 +125,17 @@ impl Request {
         Self {
             op: "restore",
             source: Source::Restore(revision),
-            seed: 0,
-            scene_id: String::new(),
             guard,
             options,
         }
     }
 }
 
-fn draft(
-    root: &Path,
-    base: Option<&Intent>,
-    req: &Request,
-    command: Option<&str>,
-) -> Result<Draft, Failure> {
+fn draft(root: &Path, base: Option<&Intent>, req: &Request) -> Result<Draft, Failure> {
     let mut draft = match (&req.source, base) {
-        (Source::Text(_), None) => {
-            eirru_direct::create(command.unwrap_or_default(), &req.scene_id, req.seed)?
-        }
-        (Source::Text(_), Some(p)) => match command {
-            Some(instruction) => eirru_direct::edit(p, instruction)?,
-            None => Draft {
-                intent: p.clone(),
-                assumptions: vec![],
-            },
+        (Source::OptionsOnly, Some(p)) => Draft {
+            intent: p.clone(),
+            assumptions: vec![],
         },
         (Source::Changes(changes), Some(p)) => eirru_direct::patch(p, changes)?,
         (Source::Intent(plan), _) => {
@@ -226,8 +194,17 @@ fn lookup(root: &Path, versions: &[u64], request: &Request) -> Result<Option<Val
     let wanted: Value = serde_json::from_slice(&serde_json::to_vec(request).unwrap()).unwrap();
     for &n in versions.iter().rev() {
         let dir = path(root, n);
-        let stored = load(&dir.join("request.json"))?;
+        let mut stored = load(&dir.join("request.json"))?;
         if stored["options"]["request_id"] == id {
+            // Older requests stored parser defaults outside the intent. They had
+            // no effect on JSON submissions. Normalize only the comparison copy.
+            if let Some(record) = stored.as_object_mut() {
+                record.remove("seed");
+                record.remove("scene_id");
+                if record.get("source").is_some_and(|v| v["text"] == "") && request.op == "edit" {
+                    record.insert("source".into(), json!(Source::OptionsOnly));
+                }
+            }
             if stored != wanted {
                 return Err(Failure::input(
                     "REQUEST_CONFLICT",
@@ -255,7 +232,7 @@ fn at_revision(root: &Path, n: u64) -> Result<Appearance, Failure> {
     saved_appearance(&load(&path(root, n).join("receipt.json"))?)
 }
 
-pub fn apply(root: &Path, req: Request) -> Result<Value, Failure> {
+fn apply(root: &Path, req: Request) -> Result<Value, Failure> {
     let creating = req.op == "build";
     let _writer = storage::writer(root, creating)?;
     let versions = revisions(root)?;
@@ -313,23 +290,12 @@ pub fn apply(root: &Path, req: Request) -> Result<Value, Failure> {
         .as_ref()
         .and_then(|r| r["prompt_note"].as_str());
 
-    let (command, requested) = if let Source::Text(text) = &req.source {
-        let (command, level) = eirru_direct::split_appearance(text, req.options.appearance)?;
-        let appearance_only =
-            (level.is_some() || req.options.note.is_some()) && command.trim().is_empty();
-        ((!appearance_only).then_some(command), level)
-    } else {
-        (None, req.options.appearance)
-    };
     let mut locked = req.guard.locked.clone();
-    if let (Some(base), Some(s)) = (&base, command.as_deref()) {
-        locked.extend(eirru_direct::requested_locks(base, s)?);
-    }
     locked.sort();
     locked.dedup();
-    let mut draft = draft(root, base.as_ref(), &req, command.as_deref())?;
+    let mut draft = draft(root, base.as_ref(), &req)?;
     let default_level = draft.intent.default_appearance();
-    let appearance = match (requested, &req.source) {
+    let appearance = match (req.options.appearance, &req.source) {
         (Some(level), _) => level,
         (_, Source::Restore(n)) => at_revision(root, *n)?,
         _ => old_level.unwrap_or(default_level),
@@ -349,7 +315,7 @@ pub fn apply(root: &Path, req: Request) -> Result<Value, Failure> {
         .filter(|s| !s.is_empty());
     let solved = eirru_direct::solve(&mut draft.intent)?;
     let speed_edit = base.as_ref().is_some_and(|p| {
-        (matches!(req.source, Source::Text(_)) || matches!(&req.source,Source::Changes(ops) if matches!(&ops[..],[eirru_direct::Change::Retime{..}])))
+        matches!(&req.source,Source::Changes(ops) if matches!(&ops[..],[eirru_direct::Change::Retime{..}]))
             && p.sequence.as_ref().and_then(|s| s.car_speed_m_s)
                 != draft.intent.sequence.as_ref().and_then(|s| s.car_speed_m_s)
     });
@@ -483,7 +449,7 @@ pub fn query(
             let receipt = load(&p.join("receipt.json"))?;
             let request = load(&p.join("request.json"))?;
             items.push(json!({"revision":version,"op":request["op"],"request_id":receipt["request_id"],
-                "text":request["source"]["text"],"appearance":saved_appearance(&receipt)?,"restored_from":request["source"]["restore"],"changed_ids":receipt["diff"]["changed_ids"]}));
+                "text":request["source"]["text"],"changes":request["source"]["changes"],"appearance":saved_appearance(&receipt)?,"restored_from":request["source"]["restore"],"changed_ids":receipt["diff"]["changed_ids"]}));
         }
         result["history"] = json!(items);
     }

@@ -1,7 +1,8 @@
 //! Rigid blocking models. No pose, bone, foot or gait parameters enter this mesh.
 use crate::mesh::Mesh;
+use eirru_core::director_figure as figure;
 use eirru_core::{Object, Scene};
-use glam::{Quat, Vec3, vec3};
+use glam::{Quat, Vec3};
 use std::collections::BTreeMap;
 
 // Linear RGB. Identity is a property of the actor, not the order in which the
@@ -74,38 +75,17 @@ pub(super) fn set_tone(size: Vec3, center_y: f32, moving: bool) -> f32 {
     }
 }
 
-// The cap overlaps the ball slightly so no sliver of sky can appear between
-// them. Only the two rims are eased. The entire middle of the column is straight.
-const HEAD_RADIUS: f32 = 0.11;
-// A concentric sphere and cylinder are invariant under yaw. A small fixed
-// forward offset makes a look left/right readable without adding facial marks.
-const HEAD_CENTER: Vec3 = vec3(0., 1. - HEAD_RADIUS, 0.03);
-const BODY_RADIUS: f32 = 0.133;
-const BODY_TOP: f32 = 0.793;
-
 impl Mesh {
     /// Unit height, rooted at the centre of the base on the support plane.
     pub(super) fn director_figure() -> Self {
         let mut m = Self::default();
-        let (r, h) = (BODY_RADIUS, BODY_TOP);
-        let rings = [
-            (0., 0.),
-            (0., r - 0.009),
-            (0.003, r - 0.003),
-            (0.009, r),
-            (h - 0.015, r),
-            (h - 0.006, r - 0.003),
-            (h - 0.001, r - 0.009),
-            (h, r - 0.015),
-            (h, 0.),
-        ];
-        m.loft_with_sides::<64>(
-            Vec3::ZERO,
+        m.loft_with_sides::<{ figure::SIDES }>(Vec3::ZERO, Quat::IDENTITY, &figure::column(), 1.);
+        m.loft_with_sides::<{ figure::SIDES }>(
+            figure::HEAD_CENTER,
             Quat::IDENTITY,
-            &rings.map(|(y, r)| [y, r, r, 0.]),
+            &figure::head(),
             1.,
         );
-        m.oval_with_segments::<33, 64>(HEAD_CENTER, Vec3::splat(HEAD_RADIUS), 1.);
         m
     }
 }
@@ -113,6 +93,7 @@ impl Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use figure::{BODY_RADIUS, BODY_TOP, HEAD_CENTER, HEAD_RADIUS};
 
     #[test]
     fn every_vertex_belongs_to_a_single_spherical_head_or_cylindrical_body() {

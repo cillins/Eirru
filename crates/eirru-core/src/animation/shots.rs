@@ -37,20 +37,35 @@ pub struct Shot<'a> {
 }
 
 impl Timeline {
-    fn boundaries(&self, count: u32) -> Vec<u32> {
+    // Keep the source time too: retimed compositions can sample between
+    // frames, where the new camera is already active.
+    pub(super) fn shot_starts(&self, count: u32) -> Vec<(u32, f64)> {
         let fps = f64::from(self.fps);
-        let mut frames = vec![0];
+        let mut starts = vec![(0, 0.)];
         for t in self.camera.cuts() {
             // Match the comparison made by sample_frame, including fractional
             // cuts. Empty intervals between two samples have no video frame.
             let lower = (t * fps).floor() as u32;
             let first = lower + u32::from(f64::from(lower) / fps < t);
-            if first < count && frames.last() != Some(&first) {
-                frames.push(first);
+            if first < count {
+                if let Some((frame, time)) = starts.last_mut()
+                    && *frame == first
+                {
+                    *time = t;
+                } else {
+                    starts.push((first, t));
+                }
             }
         }
-        frames.push(count);
-        frames
+        starts
+    }
+
+    fn boundaries(&self, count: u32) -> Vec<u32> {
+        self.shot_starts(count)
+            .into_iter()
+            .map(|(frame, _)| frame)
+            .chain([count])
+            .collect()
     }
 
     pub(super) fn check_shots(
@@ -74,12 +89,14 @@ impl Timeline {
                     message,
                 )
             };
-            let Ok(index) = bounds[..bounds.len() - 1].binary_search(&cue.start_frame) else {
-                return Err(invalid(
-                    "start_frame",
-                    "expected frame 0 or the first rendered frame after a camera cut",
-                ));
-            };
+            let starts = &bounds[..bounds.len() - 1];
+            let index = starts.binary_search(&cue.start_frame).map_err(|_| {
+                let nearest = starts.iter().min_by_key(|f| f.abs_diff(cue.start_frame)).unwrap();
+                invalid("start_frame", &format!(
+                    "frame {} is not a shot boundary; nearest start is frame {nearest} at {} fps",
+                    cue.start_frame, self.fps
+                ))
+            })?;
             if previous >= Some(cue.start_frame) {
                 return Err(invalid(
                     "start_frame",

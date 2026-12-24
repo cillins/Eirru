@@ -1,11 +1,9 @@
 //! Defaults, project persistence and error cases work without a graphics device.
-#[path = "support/protocol.rs"]
-mod protocol;
-use protocol::Client;
+#[path = "support/fixtures.rs"]
+mod fixtures;
+use fixtures::{example, intent};
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
-
-const DOOR: &str = "在门左边放一把椅子，让人物面向它";
 
 fn run(dir: &Path, args: &[&str], error: Option<&str>) -> Value {
     let p = Command::new(env!("CARGO_BIN_EXE_eirru"))
@@ -30,7 +28,14 @@ fn changing_only_level_inherits_restores_and_honors_request_ids() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path();
     let call = |a: &[&str]| run(dir, a, None);
-    let create = call(&["build", DOOR, "--out", "room", "--no-preview"]);
+    let create = call(&[
+        "build",
+        "--intent",
+        &example("doorway.intent.json"),
+        "--out",
+        "room",
+        "--no-preview",
+    ]);
     assert_eq!(create["appearance"], "director");
     let edit = [
         "edit",
@@ -62,14 +67,14 @@ fn changing_only_level_inherits_restores_and_honors_request_ids() {
         assert_eq!(revision(1), revision(2), "{file}");
     }
     let change = call(&[
-        "edit",
+        "patch",
         "room",
-        "把椅子挪到右边，其他保持不变",
+        &example("chair-right.json"),
         "--no-preview",
     ]);
     assert_eq!(change["appearance"], "minimal");
     assert_eq!(change["diff"]["appearance_changed"], false);
-    let third = call(&["edit", "room", "切换成简化体块", "--no-preview"]);
+    let third = call(&["edit", "room", "--appearance", "structure", "--no-preview"]);
     assert_eq!(third["appearance"], "structure");
     let undo = call(&["restore", "room", "2", "--no-preview"]);
     assert_eq!(undo["appearance"], "minimal");
@@ -84,7 +89,8 @@ fn v03_receipts_without_a_level_remain_clay_and_retryable() {
     let dir = tmp.path();
     let request = [
         "build",
-        DOOR,
+        "--intent",
+        &example("doorway.intent.json"),
         "--out",
         "room",
         "--no-preview",
@@ -98,7 +104,11 @@ fn v03_receipts_without_a_level_remain_clay_and_retryable() {
     assert_eq!(run(dir, &request, None), original);
     assert_eq!(run(dir, &["query", "room"], None)["appearance"], "clay");
     let first = fs::read(&file).unwrap();
-    run(dir, &["edit", "room", "骨架模式", "--no-preview"], None);
+    run(
+        dir,
+        &["edit", "room", "--appearance", "pose", "--no-preview"],
+        None,
+    );
     assert_eq!(
         run(dir, &["restore", "room", "1", "--no-preview"], None)["appearance"],
         "clay"
@@ -158,7 +168,18 @@ fn invalid_or_ambiguous_selection_cannot_publish_or_overwrite() {
         Some("OUTPUT_CONFLICT"),
     );
     assert_eq!(fs::read_to_string(marker).unwrap(), "safe");
-    run(dir, &["build", DOOR, "--no-preview", "--out", "room"], None);
+    run(
+        dir,
+        &[
+            "build",
+            "--intent",
+            &example("doorway.intent.json"),
+            "--no-preview",
+            "--out",
+            "room",
+        ],
+        None,
+    );
     run(
         dir,
         &[
@@ -169,16 +190,17 @@ fn invalid_or_ambiguous_selection_cannot_publish_or_overwrite() {
             "minimal",
             "--no-preview",
         ],
-        Some("APPEARANCE_CONFLICT"),
+        Some("INVALID_ARGUMENTS"),
     );
     assert!(!dir.join("room/rev-000002").exists());
 }
 
 #[test]
-fn stdio_advertises_six_modes_and_allows_an_appearance_only_patch() {
+fn cli_advertises_six_modes_and_allows_an_appearance_only_edit() {
     let root = tempfile::tempdir().unwrap();
-    let mut c = Client::start(root.path(), false);
-    let caps = c.call("capabilities", json!({}));
+    let dir = root.path();
+    let call = |args: &[&str]| run(dir, args, None);
+    let caps = call(&["capabilities"]);
     assert_eq!(caps["appearances"].as_array().unwrap().len(), 6);
     assert_eq!(
         caps["appearances"][5],
@@ -188,50 +210,71 @@ fn stdio_advertises_six_modes_and_allows_an_appearance_only_patch() {
         caps["appearances"][4],
         json!({"key":"director","label":"导演白模"})
     );
-    let tools = c.request("tools/list", json!({}));
-    for name in [
-        "layout_solve",
-        "scene_create",
-        "scene_patch",
-        "scene_restore",
-        "preview_render",
-        "video_export",
-    ] {
-        let item = tools["result"]["tools"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|item| item["name"] == name)
-            .unwrap();
-        assert_eq!(
-            item["inputSchema"]["properties"]["appearance"]["enum"],
-            json!(["pose", "minimal", "structure", "clay", "director", "action"])
-        );
+    let file = example("doorway.intent.json");
+    for mode in ["pose", "minimal", "structure", "clay", "director", "action"] {
+        let preview = call(&[
+            "build",
+            "--intent",
+            &file,
+            "--appearance",
+            mode,
+            "--dry-run",
+        ]);
+        assert_eq!(preview["appearance"], mode);
     }
-    let prompt = format!("极简参考模式，{DOOR}");
-    let preview = c.call("layout_solve", json!({"text":prompt}));
-    assert_eq!(preview["appearance"], "minimal");
-    let created = c.call(
-        "scene_create",
-        json!({"project":"demo","text":prompt,"no_preview":true,"request_id":"first"}),
-    );
+    let created = call(&[
+        "build",
+        "--intent",
+        &file,
+        "--appearance",
+        "minimal",
+        "--no-preview",
+        "--out",
+        "demo",
+        "--request-id",
+        "first",
+    ]);
     assert_eq!(created["appearance"], "minimal");
-    let changed=c.call("scene_patch",json!({"project":"demo","base_revision":1,"appearance":"pose","locked":["camera","actor"],"no_preview":true,"request_id":"again"}));
+    let changed = call(&[
+        "edit",
+        "demo",
+        "--base-revision",
+        "1",
+        "--appearance",
+        "pose",
+        "--lock",
+        "camera,actor",
+        "--request-id",
+        "again",
+        "--no-preview",
+    ]);
     assert_eq!(changed["appearance"], "pose");
     assert_eq!(changed["diff"]["changed_ids"], json!([]));
-    for input in [
-        json!({"project":"demo","appearance":"unknown"}),
-        json!({"project":"demo","appearance":2}),
-    ] {
-        let invalid = c.request(
-            "tools/call",
-            json!({"name":"preview_render","arguments":input}),
+    for invalid in ["unknown", "2"] {
+        run(
+            dir,
+            &[
+                "render",
+                "demo",
+                "--appearance",
+                invalid,
+                "--out",
+                "bad.png",
+            ],
+            Some("INVALID_ARGUMENTS"),
         );
-        assert_eq!(invalid["error"]["code"], -32602);
     }
-    let undo=c.call("scene_restore",json!({"project":"demo","base_revision":2,"revision":1,"no_preview":true,"request_id":"restore"}));
+    let undo = call(&[
+        "restore",
+        "demo",
+        "1",
+        "--base-revision",
+        "2",
+        "--request-id",
+        "restore",
+        "--no-preview",
+    ]);
     assert_eq!(undo["appearance"], "minimal");
-    c.finish();
 }
 
 #[test]
@@ -239,10 +282,11 @@ fn director_is_a_persistent_presentation_choice_with_no_change_to_the_shot() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
     let call = |args: &[&str]| run(root, args, None);
-    let street = include_str!("../../../examples/language/street.txt");
+
     call(&[
         "build",
-        street,
+        "--intent",
+        &example("street.intent.json"),
         "--out",
         "street",
         "--appearance",
@@ -252,7 +296,8 @@ fn director_is_a_persistent_presentation_choice_with_no_change_to_the_shot() {
     let edit = call(&[
         "edit",
         "street",
-        "切换到导演白模模式",
+        "--appearance",
+        "director",
         "--lock",
         "camera,actor,car",
         "--no-preview",
@@ -281,7 +326,7 @@ fn director_is_a_persistent_presentation_choice_with_no_change_to_the_shot() {
             "director",
             "--no-preview",
         ],
-        Some("APPEARANCE_CONFLICT"),
+        Some("INVALID_ARGUMENTS"),
     );
     assert_eq!(
         call(&["restore", "street", "1", "--no-preview"])["appearance"],
@@ -297,7 +342,18 @@ fn director_is_a_persistent_presentation_choice_with_no_change_to_the_shot() {
 fn reference_cannot_write_into_published_or_future_revision_directories() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path();
-    run(dir, &["build", DOOR, "--no-preview", "--out", "room"], None);
+    run(
+        dir,
+        &[
+            "build",
+            "--intent",
+            &example("doorway.intent.json"),
+            "--no-preview",
+            "--out",
+            "room",
+        ],
+        None,
+    );
     for destination in ["room/rev-000001/review", "room/rev-000002"] {
         run(
             dir,
@@ -314,12 +370,11 @@ fn crossing_can_gain_an_opponent_with_camera_and_vehicle_locked() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
     let ok = |args: &[&str]| run(root, args, None);
-    let street = include_str!("../../../examples/language/street.txt");
+
     ok(&[
         "build",
-        street,
-        "--name",
-        "street",
+        "--intent",
+        &example("street.intent.json"),
         "--out",
         "source",
         "--appearance",
@@ -328,10 +383,16 @@ fn crossing_can_gain_an_opponent_with_camera_and_vehicle_locked() {
     ]);
     let first = root.join("source/rev-000001/scene.json");
     let original = fs::read(&first).unwrap();
+    let mut pair = intent("duel");
+    pair["id"] = json!("street");
+    fs::write(root.join("pair.json"), pair.to_string()).unwrap();
     let change = ok(&[
         "edit",
         "source",
-        "双人近身打斗镜头，保留过街案例的机位和节奏，动作白模",
+        "--intent",
+        "pair.json",
+        "--appearance",
+        "action",
         "--lock",
         "camera,car",
         "--no-preview",
@@ -347,7 +408,8 @@ fn crossing_can_gain_an_opponent_with_camera_and_vehicle_locked() {
     let edit = ok(&[
         "edit",
         "source",
-        "导演白模",
+        "--appearance",
+        "director",
         "--lock",
         "camera,actor,actor_2,car",
         "--no-preview",
@@ -376,13 +438,12 @@ fn crossing_can_gain_an_opponent_with_camera_and_vehicle_locked() {
 }
 
 #[test]
-fn duel_command_and_agent_intent_choose_director_unless_explicitly_overridden() {
+fn duel_intent_and_project_choose_director_unless_explicitly_overridden() {
     let tmp = tempfile::tempdir().unwrap();
-    let mut client = Client::start(tmp.path(), false);
-    let solve = client.call(
-        "layout_solve",
-        json!({"text":"双人近身打斗，沿用过街案例的机位和节奏"}),
-    );
+    let dir = tmp.path();
+    let file = example("duel.intent.json");
+    let call = |args: &[&str]| run(dir, args, None);
+    let solve = call(&["build", "--intent", &file, "--dry-run"]);
     assert_eq!(solve["appearance"], "director");
     assert!(solve["prompt"].as_str().unwrap().contains("乙先出拳"));
     assert_eq!(solve["validation"]["frame_count"], 192);
@@ -393,14 +454,27 @@ fn duel_command_and_agent_intent_choose_director_unless_explicitly_overridden() 
             .len(),
         8
     );
-    let project = client.call(
-        "scene_create",
-        json!({"project":"duel","intent":solve["intent"],"no_preview":true,"request_id":"paired"}),
-    );
+    fs::write(dir.join("solved.json"), solve["intent"].to_string()).unwrap();
+    let project = call(&[
+        "build",
+        "--intent",
+        "solved.json",
+        "--no-preview",
+        "--request-id",
+        "paired",
+        "--out",
+        "duel",
+    ]);
     assert_eq!(project["appearance"], "director");
     assert_eq!(project["prompt"], solve["prompt"]);
-    let other = client.call("layout_solve", json!({"text":"双人对打，动作白模"}));
+    let other = call(&[
+        "build",
+        "--intent",
+        &file,
+        "--dry-run",
+        "--appearance",
+        "action",
+    ]);
     assert_eq!(other["appearance"], "action");
     assert_eq!(other["validation"]["duel"], solve["validation"]["duel"]);
-    client.finish();
 }

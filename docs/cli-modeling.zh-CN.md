@@ -2,6 +2,10 @@
 
 单步命令适合试一个部件。要反复修改、组合多个物体或安排镜头，把操作写进 `.model.json`，交给 `model batch` 执行。两种方式共用同一套 21 个造型与摆放函数、5 个组装命令。已有支持 `model` 的程序后，建模和校验只需 CPU。
 
+多个布景共用一条成片时间线时，使用 [`eirru compose`](compose.zh-CN.md)。`scenes` 可以引用多个 `.model.json`，`shots` 决定顺序、源镜头、时长和转场。试跑[车站 6 镜](../examples/agent/arrival.compose.json)前确认 `capabilities` 返回 `result.composition.native=true`。
+
+视频生成参考默认硬切，省略 `transition`。用 `eirru compose examples/agent/arrival.compose.json --frame 72 --out after-cut.png` 查看[切换后的第一帧](compose.zh-CN.md#单帧预览转场)，无需导出 MP4。仅在需要时[逐镜开启叠化或淡黑](compose.zh-CN.md#手动开启叠化和淡黑)。带有转场的旧编排可以用 `--cuts-only` 导出硬切版。
+
 ## 直接复制给 Agent
 
 > 用 Eirru CLI 做一张导演白模。拱门两侧各摆一把靠背椅，人物站在中间，面向右椅。相机正对门。保留可修改的建模步骤、场景和预览图。
@@ -107,6 +111,8 @@ cp "$ROOT/examples/agent/sliding-doors.model.json" "$RUN/doors.model.json"
 ```
 
 检查 `review.json` 中 `ok=true`，`result.review.frame_count=96`、`warnings=[]`、`result.timeline.cuts_s=[2.0]`。这份 4 秒动画使用 24 fps，输入帧从 0 开始。`timeline.shots` 记录剧情，动作由 `clips` 执行，切镜由 `timeline.camera.keys` 的 `cut:true` 执行。
+
+写切点时优先用帧号除以帧率，秒数至少保留 6 位小数。把要看全的实例写入该镜的 `subjects`。启用取景检查的版本会在 `result.review.framing_warnings` 里列出局部或整体出画，用 `worst_frame` 查看具体部件和边缘。详见[取景检查](agent-api.zh-CN.md#检查主体是否完整入画)。
 
 | 全片帧号 | 在画面与回执中核对 |
 | --- | --- |

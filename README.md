@@ -36,7 +36,7 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 
 接着试试「只把右椅向画面右侧移动 20 厘米，机位不变」。[CLI 建模上手](docs/cli-modeling.zh-CN.md)演示如何从同一把椅子创建两个独立实例、核对局部改动，再用另一个例子制作 4 秒双镜头动画。
 
-简单静帧可以直接改 [JSON 模板](examples/agent/scene.json)。支持 `model` 的 CLI 可原生执行 21 个通用建模函数，既能单步试尺寸，也能把部件、阵列和机位写进一个 JSON 文件，一次生成整场。需要自定义计算或动作逻辑时也可用 [Python 生成器](examples/agent/colonnade.py)。默认的导演白模用球头和柱身表示人物，保留空间关系和动作节奏。
+Agent 将你的描述转成建模步骤、布局意图或场景 JSON，再交给 Eirru 执行。简单静帧可以直接改 [JSON 模板](examples/agent/scene.json)。支持 `model` 的 CLI 可原生执行 21 个通用建模函数，既能单步试尺寸，也能把部件、阵列和机位写进一个 JSON 文件，一次生成整场。需要自定义计算或动作逻辑时也可用 [Python 生成器](examples/agent/colonnade.py)。默认的导演白模用球头和柱身表示人物，保留空间关系和动作节奏。
 
 你可以直接说「街道只留大轮廓，骑手松开车把的动作要看清」。如果只说「做一段追车」，Agent 可以参考[建模指南](skills/SKILL.md)，先问你想看清车距和机位、骑手动作，还是车身和街道的结构。说「你来定」就能直接开工。
 
@@ -48,14 +48,19 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 | 给墙开洞、沿弯道铺路、做中空轮胎 | [月亮门与步道](examples/agent/moongate.py) · [车轮滚动](examples/agent/wheel.py) · [运行方法](docs/modeling.zh-CN.md#月亮门与车轮) |
 | 成排座椅留过道、弯曲顶梁、环形柱廊与树林 | [候机厅](examples/agent/lounge.py) · [圆亭](examples/agent/rotunda.py) · [预览与运行](docs/modeling.zh-CN.md#候机厅和圆亭) |
 | 走位、运镜、地形 | [动画时间线](docs/animation.zh-CN.md#编写动画场景) · [脚底接地](docs/footing.zh-CN.md) |
+| 把多个场景按顺序剪成一条片 | [原生编排与硬切预览](docs/compose.zh-CN.md) · [13 秒车站短片，3 场 6 镜](examples/agent/arrival.compose.json) |
 | 升桥、关节联动和多镜头切换 | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
 | 用路径带动骑手、司机和车辆 | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
 | 对照两套 30 秒追车预演 | [画面对比与选用建议](examples/canal-chase/COMPARISON.md) · [20 镜与 15 镜 Eirru 工程](examples/canal-chase/README.md) · [Blender 源工程](examples/canal-chase/blender/Undertow.blend) |
-| 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [可选 MCP](docs/natural-language.zh-CN.md#本地-mcp) |
+| 按物体关系布局、局部修改 | [意图与 patch](docs/natural-language.zh-CN.md#agent-的结构化入口) · [按版本预览](docs/natural-language.zh-CN.md#按版本预览和复用视频) |
 | 让 Agent 按故事分镜并给视频模型交付素材 | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
 搭桥和船可以从[小艇穿桥](examples/agent/skiff.png)开始。做建筑、弯道或轮胎时，查看 `eirru --json capabilities` 的 `result.modeling.cli.operations` 或 `result.modeling.python`。用 `opening` 和 `extrude` 在墙上开出[月亮门](examples/agent/moongate.png)，用 `curve` 和 `offset` 从一条中心线生成步道两侧的路沿，用 `revolve` 做石灯和[车轮](examples/agent/wheel.png)。
+
+Eirru 2.0.0 新增原生多场景编排。先用 `eirru --json capabilities` 确认 `result.composition.native=true`。运行 `eirru compose examples/agent/arrival.compose.json --out out/arrival` 即可得到无字幕的 `reference.mp4` 和可独立重放的 `composition.json`。默认硬切，每帧只来自一个镜头。逐镜做视频生成时，加 `--split-shots` 同时导出独立分镜和提示词。
+
+用 `--dry-run` 查切点。运行 `eirru compose examples/agent/arrival.compose.json --frame 72 --out out/after-cut.png` 可以直接看[切换后的第一帧](docs/compose.zh-CN.md#单帧预览转场)。叠化和淡黑只在 JSON 中[手动指定](docs/compose.zh-CN.md#手动开启叠化和淡黑)的镜头上生效。已有转场的编排可加 `--cuts-only` 导出硬切版。
 
 多镜头场景可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
 
@@ -96,7 +101,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 "$BIN" --json render "$RUN/shot.json" --frame 48 --out "$RUN/view.png"
 ```
 
-打开 `view.png` 看中间帧。在 `check.json` 中检查 `ok` 和 `result.review.warnings`。导出整段时运行 `"$BIN" --json animate "$RUN/shot.json" --out "$RUN/movie"`。
+打开 `view.png` 看中间帧。在 `check.json` 中检查 `ok`、`result.review.warnings` 和 `result.review.framing_warnings`。若有[主体出画提醒](docs/agent-api.zh-CN.md#检查主体是否完整入画)，用 `--frame` 查看 `worst_frame`。导出整段时运行 `"$BIN" --json animate "$RUN/shot.json" --out "$RUN/movie"`。
 
 ## 目录导航
 
@@ -112,7 +117,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 | `dist/` | 本地交付包与样片。历史发行文件按版本存入 `dist/archive/` |
 | `target/` · `.tools/` | Cargo 构建目录和可选的本地工具链 |
 
-[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.3.0 验收](docs/verification/v1.3.0.zh-CN.md)
+[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [2.0.0 验收](docs/verification/v2.0.0.zh-CN.md)
 
 ## 从源码构建
 
@@ -131,7 +136,7 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 
 ## 命令回执
 
-除持续运行的 `mcp` 外，使用 `--json` 时每条命令的标准输出是一行 JSON。公共字段为 `ok`、`op` 和 `version`。成功返回 `result`，失败返回 `error.code`、`error.message` 和适用时的 `error.path`。诊断信息写到标准错误。
+使用 `--json` 时每条命令的标准输出是一行 JSON。公共字段为 `ok`、`op` 和 `version`。成功返回 `result`，失败返回 `error.code`、`error.message` 和适用时的 `error.path`。诊断信息写到标准错误。
 
 | 命令 | 成功回执 |
 | --- | --- |
@@ -140,14 +145,16 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 | `prompt SOURCE --short` | 从项目或场景生成提示词，读取 `result.short_text`，无需 GPU。 |
 | `asset inspect FILE`、`asset extract SCENE --instance ID --out FILE` | 查看局部资产参数、尺寸和锚点，或从场景提取实例的资产定义。[保存与复用](docs/library.zh-CN.md) |
 | `story inspect FILE`、`story replay ID --shot ID --out DIR` | 检查剧本或重放归档镜头。 |
-| `reference SOURCE --out DIR` | 从场景 JSON 或项目导出参考。`--all` 生成六档和切换页，`--video` 输出视频，`--portable` 把媒体嵌入页面。 |
-| `build TEXT --out DIR` | 从文字新建项目，返回假设、对象 ID、检查和文件位置。 |
-| `edit DIR TEXT`、`patch DIR FILE` | 从中文或一组结构化修改生成新版本，列出发生变化的字段和锁定项。 |
+| `reference SOURCE --out DIR` | 从场景 JSON 或项目导出参考。`--all` 生成六档和切换页，`--video` 输出视频，`--portable` 把媒体嵌入页面。用 `reference DIR --video --reuse` 复用项目视频。 |
+| `build --intent FILE --out DIR` | 从 `director.intent/0.3` 新建布局项目，返回对象 ID、检查和文件位置。将 `--out DIR` 换成 `--dry-run` 仅试算。 |
+| `edit DIR --intent FILE`、`patch DIR FILE` | 用完整意图或局部修改清单生成新版本。只改外观或备注时用 `edit DIR --appearance …` 或 `--note …`。 |
 | `query DIR [--history] [--full]`、`restore DIR N` | 查询既有版本或以旧版为基础新增一版。 |
-| `capabilities`、`mcp --root DIR` | 查询支持的资产与动作，或通过标准输入输出向本地 Agent 提供工具。 |
+| `capabilities` | 查询支持的建模操作、资产、动作及结构化输入示例。 |
 | `doctor` | 后端、设备类型、软件适配器标记、纹理格式及 3×2 彩色探针的读回验证。 |
 | `validate SCENE` | 场景摘要和每个人偶的 `head_px`、`feet_px`、`height_px`、`in_frame`。 |
-| `render SCENE --out IMAGE` | 场景摘要、设备、路径、文件字节数、对齐后的每行字节数、采样数和分阶段耗时。 |
+| `render SOURCE --out IMAGE` | 从场景文件或项目渲染单帧。项目可用 `--revision N` 选版、`--plan-view` 取俯视图。 |
+| `compose PLAN --frame N --out IMAGE.png` | 按从 0 开始的成片帧号预览。`--json` 给出来源镜头，重叠时还会返回混合权重。 |
+| `compose PLAN --out DIR` | 选镜、裁剪、调速并按顺序成片，默认硬切。`--cuts-only` 忽略已有转场，`--split-shots` 另存独立分镜。 |
 | `animate SCENE --out DIR` | 导出清单、首尾及预览帧、逐帧轨迹、调度结果和视频解码检查。 |
 | `retime SCENE --clip ID --factor 1.2 --anchor 2.8 --out FILE` | 以指定秒数为锚点生成新修订，列出调速前后的时间和速度，保留原文件。 |
 
@@ -178,8 +185,8 @@ cargo test --workspace --locked
 | 命令 | 检查内容 | 结果目录 |
 | --- | --- | --- |
 | `./scripts/accept.sh` | 上述源码检查、发行构建、设备读回、门框遮挡与人物位移 | `out/acceptance/doorway/` |
-| `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、分镜边界、逐镜提示词、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
-| `./scripts/accept-language.sh` | 从描述搭建场景、修改范围与预览像素 | `out/acceptance/language/` |
+| `./scripts/accept-animation.sh` | 视频解码、变速取样、切镜精度、主体出画、转场预览与整片逐像素比对、重放、分镜边界、逐镜提示词、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
+| `./scripts/accept-language.sh` | 从 JSON 意图搭景、局部修改、版本管理与预览像素 | `out/acceptance/language/` |
 | `./scripts/accept-reference.sh` | 六档参考、历史版本、Agent 缓存、双人交锋、导演白模与离线审片 | `out/acceptance/reference/` |
 | `python3 scripts/verify-modeling.py` | 21 种造型与摆放操作、洞口遮挡、资产提取、步桥、小艇、月亮门、车轮、候机厅与圆亭示例 | 临时目录，完成后自动清理 |
 | `python3 scripts/verify-model-cli.py` | 21 个函数逐项对照 SDK，运行 CLI 帮助示例和六份 JSON，检查双椅局部修改、移门切镜与车站净空 | 临时目录，完成后自动清理 |
@@ -197,12 +204,14 @@ python3 scripts/verify-prompts.py
 
 ### Rust 工作区
 
-- [eirru-direct](crates/eirru-direct) 负责中文解析、语义对象、布景约束、修改指令与机位规划。
+- [eirru-direct](crates/eirru-direct) 负责程序化建模、语义对象、布景约束、结构化修改与机位规划。
 - [eirru-core](crates/eirru-core) 负责场景校验、人物骨架、动作和相机取样、让行条件、调速、全片预检及几何投影。
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
 
-1.3.0 新增建模步骤格式 `eirru.model/1`，沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+源码版本为 **2.0.0**，新增多场景编排格式 `eirru.compose/1`，沿用 `eirru.model/1`、`director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。
+
+从 1.x 升级时，让 Agent 将自然语言转成结构化输入，直接调用 CLI 或 Python SDK。旧项目可以继续使用。具体变化见 [CHANGELOG](CHANGELOG.md) 和[迁移示例](docs/natural-language.zh-CN.md#从旧命令迁移)。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 

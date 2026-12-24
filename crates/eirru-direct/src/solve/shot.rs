@@ -22,7 +22,7 @@ fn across(seq: &Sequence) -> Vec3 {
 }
 
 /// The same terrain data is persisted in the resolved scene and used by
-/// IK, the preview, movie export, MCP inspection and offline replay.
+/// IK, the preview, movie export, CLI inspection and offline replay.
 pub(super) fn terrain(plan: &Intent, poses: &Layout) -> Result<Option<eirru_core::Terrain>> {
     let Some(seq) = &plan.sequence else {
         return Ok(None);

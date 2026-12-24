@@ -1,13 +1,10 @@
-//! Natural-language instructions and agent-authored intent share the same
-//! constraint solver. Neither the parser nor the solver requires a GPU.
-mod language;
+//! GPU-independent modeling and constraint solving for structured scene intents.
 mod model;
 pub mod modeling;
 mod patch;
 pub use patch::{Change, parse_changes, patch};
 mod solve;
 
-pub use language::{create, edit, requested_locks, split_appearance};
 pub use model::*;
 pub use solve::solve;
 
@@ -54,21 +51,21 @@ pub fn capabilities() -> Value {
         "appearance_defaults":{"reference":"director","project":"director","project_edit":"inherit","legacy":"clay","duel":"director"},
         "video_prompt":{"locale":"zh-CN","offline":true,"schema":"eirru.prompt/0.8","files":["prompt.txt","prompt-short.txt","prompt.json"],"variants":["text","short_text"]},
         "duel":{"sequence":"crossing","opponent":"second actor id","action":"shuffle","response":["block","duck"],"target":["high","body"],
-            "example":"双人近身打斗，保留过街案例的机位和节奏，导演白模"},
+            "example":"examples/language/duel.intent.json"},
         "views":["front","left","right","high","overhead","behind"],
         "camera_motion":["fixed","follow","orbit","dolly"],
         "sequences":["crossing","traverse","hold"],
         "slope":{"sequence":"traverse","template":"studio","mode":["straight","crest","return"],"grade":0.18,
             "across_m":"人物右转为正，左转为负，折返模式在横穿后再转 90°",
-            "example":"人物走上坡3米，右转横穿坡面1.4米，再右转下坡，坡度18%，固定机位，10秒"},
+            "example":"examples/language/footing-turn.intent.json"},
         "walk_model":eirru_core::WALK_MODEL,
         "pose_export":{"file":"poses.jsonl","positions":"world_m","sides":["-X","+X"],
             "contacts":["heel","sole","toe","air"],"foot_ik":"pose.feet[].ik","review":"grounding"},
         "terrain":{"schemas":[eirru_core::ANIMATION_SCHEMA,eirru_core::SHOT_SCHEMA],
             "profile_m":["horizontal_run","world_y"],"width_m":"positive","max_abs_grade":0.6,
             "direction_xz":[1,0],"origin_xz":[0,0],"actions":["walk","turn","idle","stop"]},
-        "language":"zh-CN","offline":true,
-        "limits":{"entities":MAX_ENTITIES,"prompt_chars":MAX_PROMPT,"fps":120,"frames":7200},
+        "project_inputs":["intent","changes"],"offline":true,
+        "limits":{"entities":MAX_ENTITIES,"note_chars":MAX_PROMPT,"fps":120,"frames":7200},
         "axes":{"units":"m","floor":"XZ","up":"+Y","front":"+Z","offset_m":["x","z"]},
         "change_ops":["add","remove","place","move","face","resize","retime","shot","sequence"],
         "change_example":[{"op":"move","id":"desk","offset_m":[0.2,0.0]}],
@@ -77,7 +74,10 @@ pub fn capabilities() -> Value {
             {"id":"desk","kind":"table","place":{"anchor":"door","side":"right","gap_m":0.5}},
             {"id":"light","kind":"lamp","place":{"anchor":"desk","side":"on"}},
             {"id":"visitor","kind":"actor","place":{"anchor":"door","side":"front"},"facing":"light"}]},
-        "examples":["在门左边放一把椅子，让人物面向它","桌子在门右侧，桌上放一盏台灯，椅子在桌前","一个男人走出酒吧，在路边等车从左往右驶过后过街，背后跟拍八秒"]
+        "examples":["examples/language/doorway.intent.json","examples/language/studio.intent.json",
+            "examples/language/study.intent.json","examples/language/through.intent.json",
+            "examples/language/street.intent.json","examples/language/duel.intent.json",
+            "examples/language/footing.intent.json","examples/language/footing-turn.intent.json"]
     });
     let animation = json!({
         "modeling":{
@@ -107,6 +107,7 @@ pub fn capabilities() -> Value {
             "key_fields":["time_s","at","rotation_deg","scale","visible","interpolation"],
             "rotation_deg":{"axes":["X","Y","Z"],"apply_order":["Z","X","Y"],"unwrapped":true},
             "interpolation":["linear","smooth","step"],
+            "frame_alignment_tolerance_s":eirru_core::FRAME_ALIGNMENT_TOLERANCE_S,
             "camera":{"mode":"keyframes","fields":["time_s","eye","target","up","fov_y_deg","cut","interpolation"]},
             "example":"examples/agent/keyframes.py"
         },
@@ -117,6 +118,13 @@ pub fn capabilities() -> Value {
             "event_fields":["frame","text"],"input_clock":"global_frames","output_clock":"shot_local",
             "end_frame":"exclusive","select":"prompt --shot N","export":"animate --split-shots","paths":"manifest.json#/shots","inspection":"timeline.shots",
             "example":"examples/agent/keyframes.py"
+        },
+        "framing":{
+            "command":"validate --all-frames","appearance":"--appearance",
+            "field":"review.framing_warnings","sample_field":"framing_warnings","advisory":true,
+            "subjects":["timeline.shots[].subjects","camera.subject","sole moving object","sole object"],
+            "codes":["PARTIAL_OUT_OF_FRAME","OUT_OF_FRAME"],
+            "edge_names":["left","right","top","bottom","near","far"]
         },
         "autorig":{
             "schema":eirru_core::SHOT_SCHEMA, "field":"timeline.rigs",

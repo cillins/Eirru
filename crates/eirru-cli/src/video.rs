@@ -11,7 +11,26 @@ use std::{
 };
 use tempfile::{NamedTempFile, tempfile};
 
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Format {
+    pub width: u32,
+    pub height: u32,
+    pub fps: u32,
+}
+
+impl From<&Animation> for Format {
+    fn from(animation: &Animation) -> Self {
+        let size = animation.base().output();
+        Self {
+            width: size.width,
+            height: size.height,
+            fps: animation.fps(),
+        }
+    }
+}
+
 pub struct Encoder {
+    format: Format,
     process: Child,
     errors: File,
     output: PathBuf,
@@ -31,14 +50,13 @@ impl Drop for Encoder {
 }
 
 impl Encoder {
-    pub fn start(dir: &Path, a: &Animation) -> Result<Self, Failure> {
+    pub fn start(dir: &Path, format: Format) -> Result<Self, Failure> {
         let output = dir.join("reference.mp4");
         let io_error = |e| Failure::file("WRITE_ERROR", &output, e);
         let pending = NamedTempFile::new_in(dir).map_err(io_error)?;
         let errors = tempfile().map_err(io_error)?;
-        let size = a.base().output();
-        let dimensions = format!("{}x{}", size.width, size.height);
-        let fps = a.fps().to_string();
+        let dimensions = format!("{}x{}", format.width, format.height);
+        let fps = format.fps.to_string();
         let args: Vec<String> = [
             "-hide_banner",
             "-loglevel",
@@ -91,6 +109,7 @@ impl Encoder {
                 )
             })?;
         Ok(Self {
+            format,
             process,
             errors,
             output,
@@ -125,14 +144,14 @@ impl Encoder {
         Ok(())
     }
 
-    pub fn finish(mut self, a: &Animation, frames: u32) -> Result<Value, Failure> {
+    pub fn finish(mut self, frames: u32) -> Result<Value, Failure> {
         self.process.stdin.take();
         let exit = self.process.wait().map_err(|e| self.error(e))?;
         if !exit.success() {
             return Err(self.error(exit));
         }
         let pending = self.pending.take().unwrap();
-        let stream = verify(pending.path(), a, frames)?;
+        let stream = verify(pending.path(), self.format, frames)?;
         let file = pending
             .persist_noclobber(&self.output)
             .map_err(|e| Failure::file("WRITE_ERROR", &self.output, e.error))?;
@@ -144,7 +163,7 @@ impl Encoder {
     }
 }
 
-fn verify(path: &Path, a: &Animation, frames: u32) -> Result<Value, Failure> {
+fn verify(path: &Path, format: Format, frames: u32) -> Result<Value, Failure> {
     let probe = Command::new("ffprobe")
         .args([
             "-v",
@@ -171,20 +190,20 @@ fn verify(path: &Path, a: &Animation, frames: u32) -> Result<Value, Failure> {
     }
     let data: Value = serde_json::from_slice(&probe.stdout).map_err(|e| fail(e.to_string()))?;
     let stream = &data["streams"][0];
-    let size = a.base().output();
     let duration = stream["duration"]
         .as_str()
         .and_then(|s| s.parse::<f64>().ok());
     if stream["codec_name"] != "h264"
         || stream["pix_fmt"] != "yuv420p"
-        || stream["width"] != size.width
-        || stream["height"] != size.height
-        || stream["avg_frame_rate"] != format!("{}/1", a.fps())
+        || stream["width"] != format.width
+        || stream["height"] != format.height
+        || stream["avg_frame_rate"] != format!("{}/1", format.fps)
         || stream["nb_read_frames"]
             .as_str()
             .and_then(|n| n.parse::<u32>().ok())
             != Some(frames)
-        || !duration.is_some_and(|d| (d - f64::from(frames) / f64::from(a.fps())).abs() <= 0.00001)
+        || !duration
+            .is_some_and(|d| (d - f64::from(frames) / f64::from(format.fps)).abs() <= 0.00001)
     {
         return Err(fail(format!(
             "decoded stream does not match the timeline: {stream}"

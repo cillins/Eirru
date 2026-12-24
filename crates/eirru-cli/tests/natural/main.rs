@@ -1,11 +1,13 @@
-//! V0.3 acceptance starts with Chinese, never a solved example scene.
+//! Exercise raw structured intents and changes before rendering.
+#[path = "../support/fixtures.rs"]
+mod fixtures;
+use fixtures::{example, intent};
+#[path = "../support/failure.rs"]
+mod errors;
+use errors::failure;
 mod pictures;
-#[path = "../support/protocol.rs"]
-mod protocol;
 mod video;
 
-use base64::{Engine, engine::general_purpose::STANDARD};
-use protocol::Client;
 use serde_json::{Value, json};
 use std::{
     env, fs,
@@ -66,7 +68,7 @@ fn near(a: f64, b: f64) {
 
 #[test]
 #[ignore = "requires a working GPU and FFmpeg"]
-fn door_instruction_and_followup_change_pixels_and_preserve_the_door() {
+fn door_intent_and_patch_change_pixels_and_preserve_the_door() {
     let root = folder();
     let first = cli(
         &root,
@@ -74,9 +76,8 @@ fn door_instruction_and_followup_change_pixels_and_preserve_the_door() {
             "build",
             "--appearance",
             "clay",
-            "在门左边放一把椅子，让人物面向它",
-            "--name",
-            "doorway",
+            "--intent",
+            &example("doorway.intent.json"),
             "--out",
             "doorway",
             "--request-id",
@@ -84,9 +85,9 @@ fn door_instruction_and_followup_change_pixels_and_preserve_the_door() {
         ],
     );
     let edit = [
-        "edit",
+        "patch",
         "doorway",
-        "把椅子挪到右边，其他保持不变",
+        &example("chair-right.json"),
         "--base-revision",
         "1",
         "--request-id",
@@ -156,7 +157,7 @@ fn door_instruction_and_followup_change_pixels_and_preserve_the_door() {
 
 #[test]
 #[ignore = "requires a working GPU and FFmpeg"]
-fn different_instruction_moves_only_the_table_and_its_dependents() {
+fn study_patch_moves_only_the_table_and_its_dependents() {
     let root = folder();
     cli(
         &root,
@@ -164,9 +165,8 @@ fn different_instruction_moves_only_the_table_and_its_dependents() {
             "build",
             "--appearance",
             "clay",
-            "在门左侧摆一盆绿植，门右侧放一张书桌，桌上放一盏台灯和一个小盒子，让人物面向台灯",
-            "--name",
-            "study",
+            "--intent",
+            &example("study.intent.json"),
             "--out",
             "study",
             "--request-id",
@@ -176,9 +176,9 @@ fn different_instruction_moves_only_the_table_and_its_dependents() {
     let reply = cli(
         &root,
         &[
-            "edit",
+            "patch",
             "study",
-            "把书桌往右挪三十厘米，门、相机和盆栽保持不变",
+            &example("move-table.json"),
             "--base-revision",
             "1",
             "--request-id",
@@ -218,14 +218,23 @@ fn different_instruction_moves_only_the_table_and_its_dependents() {
 #[ignore = "requires a working GPU and FFmpeg"]
 fn local_agent_can_build_review_and_move_only_one_object() {
     let root = folder();
-    let mut c = Client::start(&root, true);
-    let text =
-        "房间中央放一张桌子，桌上有一盏台灯，桌子左边放一张木椅，椅子朝向桌子，右侧放一个柜子";
-    let trial = c.call("layout_solve", json!({"text":text}));
+    let file = example("studio.intent.json");
+    let trial = cli(&root, &["build", "--intent", &file, "--dry-run"]);
     assert_eq!(trial["validation"]["warnings"], json!([]));
-    let first = c.call(
-        "scene_create",
-        json!({"project":"studio","request_id":"furnish","text":text,"appearance":"clay"}),
+    assert_eq!(trial["intent"]["id"], intent("studio")["id"]);
+    let first = cli(
+        &root,
+        &[
+            "build",
+            "--intent",
+            &file,
+            "--out",
+            "studio",
+            "--request-id",
+            "furnish",
+            "--appearance",
+            "clay",
+        ],
     );
     assert_eq!(
         first["entity_ids"],
@@ -234,28 +243,53 @@ fn local_agent_can_build_review_and_move_only_one_object() {
     let mut changes = Value::Null;
     for rev in 1..=2 {
         if rev == 2 {
-            let result=c.call("scene_patch",json!({"project":"studio","base_revision":1,"text":"把柜子向右挪四十厘米","locked":["lamp","table","camera","chair"],"request_id":"move-cabinet"}));
+            let result = cli(
+                &root,
+                &[
+                    "patch",
+                    "studio",
+                    &example("move-cabinet.json"),
+                    "--base-revision",
+                    "1",
+                    "--lock",
+                    "lamp,table,camera,chair",
+                    "--request-id",
+                    "move-cabinet",
+                ],
+            );
             changes = result["diff"].clone();
             assert_eq!(changes["changed_ids"], json!(["cabinet"]));
             assert_eq!(result["warnings"], json!([]));
         }
-        let result = c.invoke("preview_render", json!({"project":"studio","revision":rev}));
-        let image = &result["content"][1];
-        assert_eq!(image["mimeType"], "image/png");
-        let raw = STANDARD.decode(image["data"].as_str().unwrap()).unwrap();
+        let output = format!("studio-{rev}.png");
+        cli(
+            &root,
+            &[
+                "render",
+                "studio",
+                "--revision",
+                &rev.to_string(),
+                "--out",
+                &output,
+            ],
+        );
+        let raw = fs::read(root.join(output)).unwrap();
+        assert!(raw.starts_with(b"\x89PNG"));
         assert_eq!(
             raw,
             fs::read(root.join(format!("studio/rev-{rev:06}/preview.png"))).unwrap()
         );
-        let validated = c.call("scene_validate", json!({"project":"studio","revision":rev}));
+        let validated = cli(
+            &root,
+            &["query", "studio", "--revision", &rev.to_string(), "--full"],
+        );
         assert_eq!(validated["validation"]["warnings"], json!([]));
     }
-    c.finish();
     let images = pictures::pair(&root, "studio");
     assert!(pictures::different(&images, 780..1230, 265..590) > 8000);
     assert_eq!(pictures::different(&images, 90..750, 200..570), 0);
     save(
         root.join("studio-report.json"),
-        json!({"diff":changes,"displacement_m":0.40,"verified_mcp_images":2,"unchanged_left_pixels":true}),
+        json!({"diff":changes,"displacement_m":0.40,"verified_cli_images":2,"unchanged_left_pixels":true}),
     );
 }

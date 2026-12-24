@@ -204,53 +204,53 @@ pub struct Side {
 impl Scene {
     /// World-space joints in metres, ordered by object and then local −X, +X.
     pub fn joints(&self) -> impl Iterator<Item = JointSample> + '_ {
-        self.objects
-            .iter()
-            .enumerate()
-            .filter_map(|(index, object)| {
-                let Object::Mannequin {
-                    id,
-                    feet,
-                    height,
-                    forward,
-                } = object
-                else {
-                    return None;
-                };
-                let pose = self
-                    .motion(index)
-                    .and_then(|m| m.render_pose())
-                    .cloned()
-                    .unwrap_or_else(|| Pose::idle(0.));
-                let rig = Rig::new(&pose, *height);
-                let yaw = Quat::from_rotation_y(forward[0].atan2(forward[2]));
-                let world = |p: Vec3| (Vec3::from(*feet) + yaw * (p / rig.scale)).to_array();
-                let sides = std::array::from_fn(|i| {
-                    let side = [-1., 1.][i];
-                    let [s, e, w] = arm_centers(side);
-                    let arm = |p: Vec3| world(rig.torso(s + rig.shoulder(side, i) * (p - s)));
-                    let [h, k, a] = leg_centers(side);
-                    let (hip, knee, ankle) = rig.solve_leg(i, h, k, a);
-                    let foot = pose.feet[i];
-                    let [heel, toe] = foot.sole_ends(side);
-                    Side {
-                        shoulder_m: world(rig.torso(s)),
-                        elbow_m: arm(e),
-                        wrist_m: arm(e + rig.elbow(i) * (w - e)),
-                        hip_m: world(hip),
-                        knee_m: world(knee),
-                        ankle_m: world(ankle),
-                        heel_m: world(ankle + heel),
-                        toe_m: world(ankle + toe),
-                        contact: foot.contact(),
-                    }
-                });
-                Some(JointSample {
-                    id: id.clone(),
-                    crown_m: world(rig.crown()),
-                    sides,
-                    pose,
-                })
-            })
+        (0..self.objects.len()).filter_map(|index| self.joint_sample(index))
+    }
+
+    pub(super) fn joint_sample(&self, index: usize) -> Option<JointSample> {
+        let object = &self.objects[index];
+        let Object::Mannequin {
+            id,
+            feet,
+            height,
+            forward,
+        } = object
+        else {
+            return None;
+        };
+        let pose = self
+            .motion(index)
+            .and_then(|m| m.render_pose())
+            .cloned()
+            .unwrap_or_else(|| Pose::idle(0.));
+        let rig = Rig::new(&pose, *height);
+        let yaw = Quat::from_rotation_y(forward[0].atan2(forward[2]));
+        let world = |p: Vec3| (Vec3::from(*feet) + yaw * (p / rig.scale)).to_array();
+        let sides = std::array::from_fn(|i| {
+            let side = [-1., 1.][i];
+            let [s, e, w] = arm_centers(side);
+            let arm = |p: Vec3| world(rig.torso(s + rig.shoulder(side, i) * (p - s)));
+            let [h, k, a] = leg_centers(side);
+            let (hip, knee, ankle) = rig.solve_leg(i, h, k, a);
+            let foot = pose.feet[i];
+            let [heel, toe] = foot.sole_ends(side);
+            Side {
+                shoulder_m: world(rig.torso(s)),
+                elbow_m: arm(e),
+                wrist_m: arm(e + rig.elbow(i) * (w - e)),
+                hip_m: world(hip),
+                knee_m: world(knee),
+                ankle_m: world(ankle),
+                heel_m: world(ankle + heel),
+                toe_m: world(ankle + toe),
+                contact: foot.contact(),
+            }
+        });
+        Some(JointSample {
+            id: id.clone(),
+            crown_m: world(rig.crown()),
+            sides,
+            pose,
+        })
     }
 }

@@ -1,7 +1,7 @@
 //! Shared entry point for the Eirru CLI and the design document's director command.
+mod compose;
 mod export;
 mod library;
-mod mcp;
 mod model;
 mod project;
 mod prompt;
@@ -17,7 +17,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use clap::{Parser, Subcommand};
-use eirru_core::{Appearance, Document, MAX_INPUT_BYTES, Scene, SceneError};
+use eirru_core::{Appearance, Document, FramingReview, MAX_INPUT_BYTES, Scene, SceneError};
 use eirru_render::{RenderError, Renderer};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -29,7 +29,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[command(
     name = "Eirru",
     version,
-    about = "Eirru — direct, edit and render 3D motion references from Chinese or JSON"
+    about = "Eirru — model, edit and render 3D motion references from JSON"
 )]
 struct Args {
     /// Write one machine-readable JSON receipt to stdout
@@ -51,25 +51,26 @@ enum Command {
     Reference(reference::Options),
     /// Generate a Chinese video prompt from a project or scene without rendering
     Prompt(prompt::Options),
-    /// Build a revisioned 3D project from Chinese instructions or an agent intent
+    /// Build a revisioned project from a director.intent/0.3 JSON file
     Build {
-        #[command(flatten)]
-        description: project::Instruction,
-        /// New or empty project directory
+        /// Complete intent including project ID and optional seed
         #[arg(long)]
-        out: PathBuf,
-        #[arg(long, default_value_t = 42)]
-        seed: u64,
-        #[arg(long, default_value = "shot")]
-        name: String,
+        intent: PathBuf,
+        /// New or empty project directory
+        #[arg(long, required_unless_present = "dry_run")]
+        out: Option<PathBuf>,
+        /// Solve the layout and return checks and prompts without writing any files
+        #[arg(long, conflicts_with_all = ["out","request_id","video"])]
+        dry_run: bool,
         #[command(flatten)]
         options: project::Options,
     },
-    /// Apply a follow-up instruction, preserving all earlier revisions
+    /// Replace the project intent or update only appearance or video prompt notes
     Edit {
         project: PathBuf,
-        #[command(flatten)]
-        description: project::Instruction,
+        /// Complete director.intent/0.3 JSON with the existing project ID
+        #[arg(long)]
+        intent: Option<PathBuf>,
         #[command(flatten)]
         guard: project::Guard,
         #[command(flatten)]
@@ -106,22 +107,19 @@ enum Command {
         #[arg(long)]
         full: bool,
     },
-    /// Serve local Agent tools using JSON-RPC on stdin/stdout
-    Mcp {
-        /// Directory containing the named projects accessible to the client
-        #[arg(long)]
-        root: PathBuf,
-    },
     /// List available assets, spatial relations and camera options
     Capabilities,
     /// Request a graphics device and verify a small off-screen pixel readback
     Doctor,
-    /// Check scene data and project head and foot landmarks without using the GPU
+    /// Check scene data, subject framing and actor landmarks without using the GPU
     Validate {
         scene: PathBuf,
         /// Examine the full shot for camera intersections, occlusion and framing
         #[arg(long)]
         all_frames: bool,
+        /// Check the parts visible in this appearance mode
+        #[arg(long, visible_alias = "detail")]
+        appearance: Option<Appearance>,
         #[command(flatten)]
         selection: Selection,
     },
@@ -141,6 +139,8 @@ enum Command {
         #[arg(long, value_name = "SCENE.json")]
         out: PathBuf,
     },
+    /// Assemble a JSON shot list into a film with hard cuts by default
+    Compose(compose::Options),
     /// Export a timeline, PNG references, trajectory and a verified MP4
     Animate {
         scene: PathBuf,
@@ -152,7 +152,14 @@ enum Command {
     },
     /// Render an off-screen frame to a PNG
     Render {
+        /// Scene JSON or project directory (defaults to the project's preview frame)
         scene: PathBuf,
+        /// Project revision (default latest)
+        #[arg(long)]
+        revision: Option<u64>,
+        /// Render a top view of the project layout
+        #[arg(long)]
+        plan_view: bool,
         #[command(flatten)]
         selection: Selection,
         /// Appearance: pose, minimal, structure, clay, director (default for v0.3) or action
@@ -177,11 +184,11 @@ impl Command {
             Self::Patch { .. } => "patch",
             Self::Restore { .. } => "restore",
             Self::Query { .. } => "query",
-            Self::Mcp { .. } => "mcp",
             Self::Capabilities => "capabilities",
             Self::Doctor => "doctor",
             Self::Validate { .. } => "validate",
             Self::Animate { .. } => "animate",
+            Self::Compose(_) => "compose",
             Self::Retime { .. } => "retime",
             Self::Render { .. } => "render",
         }
@@ -309,36 +316,29 @@ fn elapsed_ms(start: Instant) -> f64 {
 
 fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure> {
     match command {
+        Command::Compose(options) => compose::run(options, start),
         Command::Model(opts) => model::run(opts),
         Command::Asset(opts) => library::asset(opts),
         Command::Story(opts) => library::story(opts),
         Command::Reference(opts) => reference::run(opts, start),
         Command::Prompt(opts) => prompt::run(opts),
         Command::Build {
-            description,
+            intent,
             out,
-            seed,
-            name,
             options,
-        } => project::run(
-            out,
-            project::Request::from_cli(
-                "build",
-                description,
-                *seed,
-                name,
-                Default::default(),
-                options.clone(),
-            )?,
-        ),
+            ..
+        } => match out {
+            Some(path) => project::run(path, project::Request::build(intent, options.clone())?),
+            None => project::dry_run(intent, options),
+        },
         Command::Edit {
             project,
-            description,
+            intent,
             guard,
             options,
         } => project::run(
             project,
-            project::Request::from_cli("edit", description, 0, "", guard.clone(), options.clone())?,
+            project::Request::edit(intent.as_deref(), guard.clone(), options.clone())?,
         ),
         Command::Patch {
             project,
@@ -369,9 +369,9 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
             let text = serde_json::to_string_pretty(&value).unwrap();
             Ok((value, text))
         }
-        Command::Mcp { .. } => unreachable!("stdio has its own event loop"),
         Command::Capabilities => {
-            let value = eirru_direct::capabilities();
+            let mut value = eirru_direct::capabilities();
+            value["composition"] = compose::capabilities();
             let text = serde_json::to_string_pretty(&value).unwrap();
             Ok((value, text))
         }
@@ -441,14 +441,22 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
             scene: path,
             selection,
             all_frames,
+            appearance,
         } => {
             let (doc, _) = read_scene(path)?;
+            let level = appearance.unwrap_or_else(|| document_appearance(&doc));
             let review = match (&doc, *all_frames) {
-                (Document::Animated(a), true) => Some(a.review()?),
+                (Document::Animated(a), true) => Some(a.review_with(level)?),
                 (Document::Still(_), true) => return Err(sampling::animation_required()),
                 _ => None,
             };
-            let (scene, mut result) = selection.resolve(doc)?;
+            let mut framing = FramingReview::default();
+            let (scene, mut result) = if review.is_some() {
+                selection.resolve(doc)?
+            } else {
+                selection.inspect(doc, level, &mut framing)?
+            };
+            result["appearance"] = json!(level);
             let mut message = format!(
                 "{} rev {}: {} objects, {}×{} clay",
                 scene.id(),
@@ -467,7 +475,7 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
                 message.push_str(&format!(
                     "\n  Checked {} frames, {} warnings",
                     review.frame_count,
-                    review.warnings.len()
+                    review.warnings.len() + review.framing_warnings.len()
                 ));
                 for (actor, g) in &review.grounding {
                     message.push_str(&format!(
@@ -481,7 +489,12 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
                         w.code, w.target, w.first_frame, w.affected_frames
                     ));
                 }
+                sampling::framing_summary(&mut message, &review.framing_warnings);
                 result["review"] = json!(review);
+            } else if result.get("timeline").is_some() {
+                let warnings = framing.finish();
+                sampling::framing_summary(&mut message, &warnings);
+                result["framing_warnings"] = json!(warnings);
             }
             for p in scene.projections() {
                 if let (Some(head), Some(feet)) = (p.head_px, p.feet_px) {
@@ -500,13 +513,26 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
             out,
             selection,
             appearance,
+            revision,
+            plan_view,
         } => {
-            let doc = read_scene(path)?.0;
-            let appearance = appearance.unwrap_or(match &doc {
-                Document::Animated(a) => a.base().render_appearance(),
-                Document::Still(s) => s.render_appearance(),
-            });
-            let (scene, mut result) = selection.resolve(doc)?;
+            let mut framing = FramingReview::default();
+            let (scene, mut result, appearance) = if path.is_dir() {
+                reference::protect_history(out)?;
+                project::sample(path, *revision, selection, *plan_view, *appearance)?
+            } else {
+                if revision.is_some() || *plan_view {
+                    return Err(Failure::input(
+                        "INVALID_ARGUMENTS",
+                        "scene",
+                        "--revision 和 --plan-view 需要项目目录",
+                    ));
+                }
+                let doc = read_scene(path)?.0;
+                let level = appearance.unwrap_or_else(|| document_appearance(&doc));
+                let (scene, result) = selection.inspect(doc, level, &mut framing)?;
+                (scene, result, level)
+            };
             let mut tmp = prepare_output(path, out)?;
             let init = Instant::now();
             let renderer = Renderer::new()?;
@@ -536,7 +562,7 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
             result["timing_ms"] = json!({
                 "device_and_probe": device_ms, "draw_and_readback": draw_ms, "png_and_write": export_ms, "total": total
             });
-            let message = format!(
+            let mut message = format!(
                 "{}×{} PNG · {appearance} → {} ({} / {:.1} ms)",
                 image.width,
                 image.height,
@@ -544,8 +570,20 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
                 renderer.info().backend,
                 total
             );
+            if !path.is_dir() && result.get("timeline").is_some() {
+                let warnings = framing.finish();
+                sampling::framing_summary(&mut message, &warnings);
+                result["framing_warnings"] = json!(warnings);
+            }
             Ok((result, message))
         }
+    }
+}
+
+fn document_appearance(document: &Document) -> Appearance {
+    match document {
+        Document::Animated(a) => a.base().render_appearance(),
+        Document::Still(s) => s.render_appearance(),
     }
 }
 
@@ -585,16 +623,6 @@ pub fn run() -> ExitCode {
     let start = Instant::now();
     let argv: Vec<OsString> = std::env::args_os().collect();
     match Args::try_parse_from(&argv) {
-        Ok(Args {
-            command: Command::Mcp { root },
-            ..
-        }) => match mcp::serve(&root) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => {
-                eprintln!("MCP I/O: {e}");
-                ExitCode::from(4)
-            }
-        },
         Ok(args) => emit(
             args.command.name(),
             args.json,
@@ -625,6 +653,7 @@ pub fn run() -> ExitCode {
                             | "validate"
                             | "render"
                             | "animate"
+                            | "compose"
                             | "retime"
                             | "build"
                             | "edit"
@@ -632,7 +661,6 @@ pub fn run() -> ExitCode {
                             | "patch"
                             | "query"
                             | "capabilities"
-                            | "mcp"
                     )
                 })
                 .unwrap_or("cli");

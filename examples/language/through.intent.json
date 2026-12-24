@@ -1,0 +1,50 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "through",
+  "world": {
+    "template": "doorway"
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "door",
+        "offset_m": [
+          0.0,
+          -1.1
+        ]
+      },
+      "facing": "front"
+    },
+    {
+      "id": "chair",
+      "kind": "chair",
+      "place": {
+        "anchor": "door",
+        "side": "left"
+      }
+    },
+    {
+      "id": "plant",
+      "kind": "plant",
+      "place": {
+        "anchor": "door",
+        "side": "right"
+      }
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed"
+  },
+  "sequence": {
+    "story": "traverse",
+    "subject": "actor",
+    "duration_s": 5.0,
+    "fps": 24,
+    "distance_m": 3.0,
+    "axis": "forward",
+    "stop_s": 1.0
+  }
+}

@@ -1,5 +1,7 @@
 # 程序化资产与剧本
 
+已有不同场景或要重新剪辑时，直接用 [`eirru compose`](compose.zh-CN.md) 编排镜头。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
+
 想先试戏，按 [Agent 建模 API](agent-api.zh-CN.md) 写代码搭景，直接出白模。想留住一版故事，用 `story save`。如果某个道具在下一部戏里还用得上，再单独用 `asset save`。这三步可以分开做。
 
 这里的命令在项目根目录运行。源码版先构建 `cargo build --release --locked --bins`，macOS 交付包用 `BIN=./bin/eirru`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
@@ -120,7 +122,7 @@ python3 "$WORK/boat/source/sampan.py" --open --length-m 4.5 --out "$WORK/skiff.j
 
 ## 存放与边界
 
-默认库在当前目录的 `eirru-library/`。`--library` 可指向另外的本地目录。新建、查看、渲染和提取工作文件都不会自动发布。可在命令前加 `--json` 获取统一回执。MCP 的 `asset_search` 在内置形状之外，通过 `procedural` 返回其工作根目录下 `eirru-library` 中匹配的已存资产。
+默认库在当前目录的 `eirru-library/`。`--library` 可指向另外的本地目录。新建、查看、渲染和提取工作文件都不会自动发布。可在命令前加 `--json` 获取统一回执。用 `eirru capabilities` 查看内置形状，用 `eirru asset list --query 关键词` 按 ID、名称或标签查找已入库的资产。
 
 ```text
 eirru-library/

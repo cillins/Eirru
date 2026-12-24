@@ -295,3 +295,90 @@ fn follow_uses_the_transformed_first_pose_as_its_reference_point() {
     near(end.camera().eye.into(), Vec3::new(10., 6., 11.));
     near(end.camera().target.into(), Vec3::new(2., 1., 1.));
 }
+
+fn timed_cut(fps: u32, time_s: f64, start: u32, step: bool) -> Value {
+    let mut d = source();
+    d["timeline"] = json!({
+        "fps":fps,"duration_s":4,
+        "camera":{"mode":"keyframes","keys":[
+            {"time_s":0, "eye":[-5,1,0], "target":[0,1,0],
+                "interpolation":if step {"step"} else {"linear"}},
+            {"time_s":time_s, "eye":[5,1,0], "target":[0,1,0], "cut":!step}
+        ]},
+        "transforms":[{"target":"bulb","keys":[
+            {"time_s":0,"visible":false},{"time_s":time_s,"visible":true}
+        ]}],
+        "shots":[{"start_frame":0,"intent":"left"},
+                 {"start_frame":start,"intent":"right","events":[{"frame":start,"text":"on"}]}]
+    });
+    d
+}
+
+#[test]
+fn decimal_cuts_share_the_camera_clock_with_shot_cues_and_visibility() {
+    for (fps, start, authored) in [
+        (24, 82, 3.4166667), // NIMBUS
+        (24, 82, 3.416667),
+        (24, 5, 0.208333),
+        (30, 1, 0.0333333),
+        (60, 7, 0.116667),
+        (120, 2, 0.0166667),
+    ] {
+        for step in [false, true] {
+            let a = parse(&timed_cut(fps, authored, start, step)).unwrap();
+            let exact = f64::from(start) / f64::from(fps);
+            for b in [&a, &parse(&json!(a)).unwrap()] {
+                assert_eq!(b.camera_cuts().collect::<Vec<_>>(), [exact]);
+                let sampled = b.sample_time(authored).unwrap();
+                assert_eq!(sampled.time_s, exact);
+                assert_eq!(sampled.scene.camera().eye[0], 5.);
+                assert_eq!(b.shots()[0].end_frame, start);
+                assert_eq!(b.shots()[1].start_frame, start);
+                assert_eq!(b.shots()[1].cue.unwrap().events[0].frame, start);
+                for (frame, x) in [(start - 1, -5.), (start, 5.)] {
+                    let scene = b.sample_frame(frame).unwrap().scene;
+                    assert_eq!(scene.camera().eye[0], x);
+                    assert_eq!(scene.visible(2), frame == start);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn intentional_subframe_cuts_and_invalid_timestamps_still_obey_strict_order() {
+    let t = 82. / 24. + 0.00001;
+    let a = parse(&timed_cut(24, t, 83, false)).unwrap();
+    assert_eq!(a.camera_cuts().next(), Some(t));
+    assert_eq!(a.frame_camera(82).unwrap().eye[0], -5.);
+    assert_eq!(a.frame_camera(83).unwrap().eye[0], 5.);
+    let err = parse(&timed_cut(24, t, 82, false)).unwrap_err();
+    assert_eq!(err.code, "INVALID_SHOT");
+    assert_eq!(err.path, "timeline.shots[1].start_frame");
+    assert!(err.message.contains("83"));
+    for bad in [-0.0000001, 4.0001] {
+        let mut d = timed_cut(24, 1., 24, false);
+        d["timeline"]["camera"]["keys"][if bad < 0. { 0 } else { 1 }]["time_s"] = json!(bad);
+        assert_eq!(parse(&d).unwrap_err().code, "INVALID_TIME");
+    }
+    let mut duplicate = timed_cut(24, 3.4166667, 82, false);
+    duplicate["timeline"]["camera"]["keys"][0]["time_s"] = json!(82. / 24.);
+    assert_eq!(parse(&duplicate).unwrap_err().code, "INVALID_TIME");
+}
+
+#[test]
+fn a_rounded_duration_keeps_its_clip_endpoint_but_does_not_admit_non_frame_durations() {
+    let mut d = timed_cut(24, 0.208333, 5, false);
+    d["timeline"]["duration_s"] = json!(3.416667);
+    d["timeline"]["clips"] = json!([{
+        "id":"move","target":"arm","action":"move","start_s":0,"end_s":3.416667,"to":[1,0,0]
+    }]);
+    let a = parse(&d).unwrap();
+    assert_eq!(a.frame_count(), 82);
+    assert_eq!(a.duration_s(), 82. / 24.);
+    assert_eq!(a.clips()[0].end_s, a.duration_s());
+    assert_eq!(a.sample_time(3.416667).unwrap().time_s, a.duration_s());
+    assert!(a.sample_frame(82).is_err());
+    d["timeline"]["duration_s"] = json!(3.4167);
+    assert_eq!(parse(&d).unwrap_err().code, "INVALID_DURATION");
+}

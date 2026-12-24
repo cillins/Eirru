@@ -1,17 +1,17 @@
 ---
 name: eirru-model
-description: 用 Eirru CLI 创建和修改三维白模，单步试造型、用 .model.json 批量搭景、保持机位局部改动，校验并导出静帧或多镜头视频参考。也用于按要求初始化 Eirru。
+description: 用 Eirru CLI 创建和修改三维白模，单步试造型、用 .model.json 批量搭景、保持机位局部改动，校验并导出静帧或多镜头视频参考，用 compose 编排多场景，默认硬切成片。也用于按要求初始化 Eirru。
 ---
 
 # Eirru CLI 建模
 
-把用户描述的主体、空间关系和动作落实到可编辑的几何与时间线上。默认用 `model` 试部件，用 `model batch` 保存整场建模步骤。用户提供了工程就先读工程，局部改动保留其他物体、机位和时间。
+由 Agent 理解用户的自然语言，提取主体、尺寸、空间关系和动作，再生成结构化输入。`build`、`edit` 使用 `--intent FILE` 读取布局，`build --intent FILE --dry-run` 可先试算。默认用 `model` 试部件，用 `model batch` 保存整场建模步骤。用户提供了工程就先读工程，局部改动保留其他物体、机位和时间。
 
 ## 选择入口
 
 - **只初始化**时直接执行下方「初始化」，跳过精度选择。已有能用的 CLI，建模时直接复用。
 - **新建或修改模型**时，在用户工作目录运行命令。优先把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化回执中的 `root`、`bin`。没有回执时，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。在 Eirru 根目录可以直接运行。
-- **只校验或导出**已有的 `director.scene/*` 或 `director.animation/*` 时直接用 `validate`、`render`、`animate`。已有 `.model.json` 先生成场景。只有带项目历史的布局工程才走对应的 `edit`、`patch` 流程。
+- **只校验或导出**已有的 `director.scene/*` 或 `director.animation/*` 时直接用 `validate`、`render`、`animate`。已有 `.model.json` 先生成场景。需要按语义对象管理历史时用 `build --intent FILE --out DIR` 创建 `director.intent/0.3` 项目。已有项目先 `query DIR --full`，按稳定 ID 用 `patch DIR FILE` 局部修改，或保留 `id` 和 `shot.camera` 后用 `edit DIR --intent FILE` 替换完整意图。`--note` 只补充视频提示词。
 
 ```sh
 ROOT=$(cd "${EIRRU_ROOT:-${SKILL_DIR:-.}}" && pwd -P)
@@ -83,6 +83,16 @@ SCENE="$RUN/scene.json"
 3. 修改源步骤后输出新场景。把用户说的左右换算到当前相机方向，20 厘米写成 0.2 米。比较前后 `camera`、实例 `at` 和相关物体边界。只改一个实例就保留共享资产。若只有展开场景，保留它的协议和未改字段直接修改副本。
 4. 出错按 `error.path` 定位，例如 `steps[2].obj.$ref` 指第 3 步。检查拼写、引用顺序和输入类型，修正后重跑。检查中间值可临时在最外层用 `"output":{"$ref":"wall"}` 选取结果。全部步骤仍会执行。
 
+## 多场景与剪辑
+
+用户要多场景成片、重排原镜头、调速取段或转场时，先查 `capabilities` 的 `result.composition.native`。为 `true` 时用 `compose`，读 `$ROOT/docs/compose.zh-CN.md` 和 `$ROOT/examples/agent/arrival.compose.json`。单场景内只切机位仍可直接用 `animate`。
+
+1. 写 `eirru.compose/1`。`scenes` 取可复用的名字，值为场景、动画、建模步骤或布局意图，也可以用相对编排文件的路径。把示例复制到其他目录时同步处理相对路径。
+2. 按播放顺序写 `shots`。`scene` 选场景，`shot` 从 1 开始，`in_s` 相对于所选镜头，`duration_s` 为成片中的播放时长。让同一角色跨场景沿用 ID。
+3. 视频生成参考默认硬切，省略 `transition`。只有用户明确要求时，才在进入镜头上指定 `{"type":"dissolve","duration_s":0.5}` 或 `{"type":"fade_black","duration_s":0.5}`。复用含特效的编排做硬切版时，确认 `result.composition.options` 含 `--cuts-only`，在试算、预览和导出时都加这个参数。
+4. 用 `"$BIN" --json compose film.json --dry-run` 核对切点和总时长。读 `result.framing_warnings`，用成片 `worst_frame` 复核意外出画。全硬切时 `result.overlap_frames` 为 0。需要预览且 `result.composition.preview.flag` 为 `--frame` 时，从 `result.shots[].transition.preview_frames` 选成片帧号。车站示例用 `"$BIN" --json compose "$ROOT/examples/agent/arrival.compose.json" --frame 72 --out "$RUN/after-cut.png"`，对照 71 帧看切点。只要求单帧时直接交付该 PNG。
+5. 用 `"$BIN" --json compose film.json --out "$RUN/film"` 一次成片。逐镜生成时加 `--split-shots`，使用 `shots/01/reference.mp4` 和同目录的 `prompt.txt`，其他分镜依此类推。整片为 `reference.mp4`，`composition.json` 可独立重放。
+
 ## 检查与交付
 
 静帧先检查 `result.object_count`、`instances` 及人物 `projections`。有图形设备时，按实际机位查看 PNG 的轮廓、间隙和遮挡。`in_frame` 只表示投影入画。无图形设备时可交付源步骤、场景与 CPU 校验结论，说明未出图。
@@ -92,7 +102,8 @@ LOOK=${LOOK:-director}
 "$BIN" --json render "$SCENE" --appearance "$LOOK" --out "$RUN/preview.png"
 ```
 
-- 动画用 `validate "$SCENE" --all-frames`，读 `result.review.warnings`。用 `render --frame N` 看起止、关键动作及切点两侧。新镜头首帧在 `timeline.camera.keys` 标 `cut:true`，对应 `timeline.shots[].start_frame`。帧从 0 起，`prompt --shot N` 从第 1 镜起。分镜文字只表达意图，运动要有实际轨迹。
+- 动画先定 `timeline.shots[].start_frame`。新机位在 `timeline.camera.keys` 标 `cut:true`，`time_s` 用帧号除以帧率，保留完整精度或至少 6 位小数。帧从 0 起，`prompt --shot N` 从第 1 镜起。运动要有实际轨迹。
+- 每镜把需要看全的主体 ID 放入 `subjects`。先用 `validate "$SCENE" --all-frames` 读 `result.review.warnings`。若 `capabilities` 含 `result.framing`，校验时加与导出一致的 `--appearance "$LOOK"`，同时检查 `result.review.framing_warnings`。用 `render --frame N` 看起止、关键动作、切点两侧和出画最严重的 `worst_frame`。出现 `PARTIAL_OUT_OF_FRAME` 时按 `part` 和 `edges` 复核。保留有意的特写和进出画，意外截断时只调整受影响的机位并复检。
 - 需要视频时运行 `"$BIN" --json animate "$SCENE" --appearance "$LOOK" --out "$RUN/movie"`。编码用 FFmpeg 和 ffprobe，缺少时可用 `--frames-only`。分镜独立交付加 `--split-shots`，按 `manifest.json` 的 `shots` 配对。主片用无字幕的 `reference.mp4`，提示词单独放在 `prompt-short.txt`。
 - 按用户要求交付可编辑的 `.model.json`、展开场景和所需预览。不要把演示场景当成用户成品。只有用户需要复用时再单独入库。
 

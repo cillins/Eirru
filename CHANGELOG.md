@@ -1,5 +1,26 @@
 # Eirru 更新记录
 
+## 2.0.0 · 2026-12-24
+
+Agent 负责理解自然语言并写出建模步骤。Eirru 执行结构化输入，可以用一份 JSON 编排多场景短片，在导出前检查切镜和主体出画。
+
+### 从 1.x 迁移
+
+- **不兼容变更**　移除 `build TEXT`、`edit DIR TEXT`、`--prompt-file` 等内置自然语言建模入口。新建项目用 `build --intent FILE --out DIR`，将 `id` 和可选的 `seed` 写入意图文件。局部调整用 `patch DIR FILE`，整体替换用 `edit DIR --intent FILE`。参见[迁移示例](docs/natural-language.zh-CN.md#从旧命令迁移)。
+- **不兼容变更**　移除本地协议服务和会话示例。Agent 可直接调用 CLI。用 `build --intent FILE --dry-run` 试算布局，`render DIR --revision N --plan-view --out IMAGE` 查看指定版本的俯视图，`reference DIR --video --reuse` 校验并复用项目视频。
+- 历史项目仍可查询、修改和恢复。保留 `model` 的 21 个通用建模函数、JSON 批处理、Python SDK、外观选择、中文视频提示词和 `--note`。沿用已有的建模、意图、场景和动画格式。
+
+### 多场景编排
+
+- 新增 [`eirru compose`](docs/compose.zh-CN.md)。在 `eirru.compose/1` 中指定场景、镜头顺序、入点、时长和速度。一次导出整片，加 `--split-shots` 同时生成独立分镜。导出的 `composition.json` 可单独重放。
+- 默认硬切，保留每镜完整时长。需要[叠化或淡黑](examples/agent/arrival-transitions.compose.json)时在进入镜头中指定。已有编排可用 `--cuts-only` 统一改为硬切。
+- `compose --dry-run` 给出切点和建议预览帧。用 [`compose --frame N`](docs/compose.zh-CN.md#单帧预览转场) 直接查看成片中的一帧，`--json` 回执包含源镜头取样时间和转场权重。可用[车站短片](examples/agent/arrival.compose.json)试跑 3 个场景、6 个镜头。
+
+### 切镜与取景检查
+
+- 修复小数秒舍入导致切镜晚一帧或误报 `INVALID_SHOT` 的问题。输入时间与正整数帧时刻相差不超过 0.5 微秒时自动对齐。24 fps 下，`3.4166667` 秒对应第 82 帧。变速取样保留实际时刻，错误的镜头起始帧仍会被拒绝。
+- 新增[主体出画检查](docs/agent-api.zh-CN.md#检查主体是否完整入画)。`validate --all-frames` 的 `result.review.framing_warnings` 和 `compose --dry-run` 的 `result.framing_warnings` 可定位局部或整体出画，标明镜头、部件、边缘、受影响帧数和最严重帧。单帧预览和导出也会提示，保留用户安排的特写与进出画。
+
 ## [1.3.0](https://github.com/cillins/Eirru/releases/tag/v1.3.0) · 2026-12-24
 
 Agent 可以用 CLI 试做一个部件，也可以把造型、摆放和镜头写进一个 JSON 文件，生成可编辑的白模场景。比如让右椅向右移动 20 厘米时，只需改那把椅子的实例坐标，人物和相机保持原位。
@@ -87,7 +108,7 @@ Eirru 首个正式版。沿用 0.9.0 的建模、动画和渲染能力，新增�
 
 首次公开源码，包含以下能力。
 
-- 用 Python 或 JSON 搭建场景，通过 CLI 校验机位、渲染静帧和导出动画。Agent 可读取仓库内的 Skill，也可调用本地 MCP。
+- 用 Python 或 JSON 搭建场景，通过 CLI 校验机位、渲染静帧和导出动画。Agent 可读取仓库内的 Skill。
 - 用自然语言或结构化意图布局，局部修改场景，保留历史版本。
 - 编排人物和相机运动，支持脚底逆运动学、转弯与坡面接地。默认导演白模使用球头和柱身，可切换六种外观。
 - 生成视频参考片、配套提示词和离线审片页，支持程序化资产、剧本归档和多镜头重放。

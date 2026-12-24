@@ -70,19 +70,19 @@ REVIEW=$(mktemp -d ./out/review.XXXXXX)
 
 `reference` 读取场景文件或项目目录，默认用导演白模。读取项目时优先使用该版本已保存的档位，省略 `--revision N` 取最新版。每次输出选择新目录或空目录。`--all` 与指定某一档互斥。`--portable` 需要 `--all`。不指定 `--video` 时输出静帧，动画默认取约定的预览帧，另可选 `--frame N` 或 `--time S`。`--video` 输出整段动画，不能同时选择单帧或单个时刻。
 
-## 从中文建立项目并保存选择
+## 从布局意图建立项目并保存选择
 
 ```sh
-"$BIN" build '在门左边放一把椅子，让人物面向它，极简参考模式' --out "$REVIEW/room" --name room
+"$BIN" build --intent examples/language/doorway.intent.json --appearance minimal --out "$REVIEW/room"
 "$BIN" edit "$REVIEW/room" --appearance pose --lock door,camera,actor,chair
-"$BIN" edit "$REVIEW/room" '切换成简化体块'
+"$BIN" edit "$REVIEW/room" --appearance structure
 "$BIN" restore "$REVIEW/room" 1
 "$BIN" query "$REVIEW/room" --history --json
 ```
 
 四个版本的档位依次是极简、骨架、体块、极简。只改档位时，`diff.changed_ids` 为空，`diff.appearance_changed` 记录变化。`--lock`、基准版本和请求重试机制仍然生效。只想比较、不想新增版本时使用 `reference`。
 
-中文档位用逗号或句号独立成句，例如“使用骨架模式”“外观信息量切换到极简档”“换成简化体块”“用导演白模模式”“切回白模”。同一请求的文字与参数冲突会返回 `APPEARANCE_CONFLICT`。参数也可以写 `--detail`，命令行支持“骨架”“极简”“体块”“白模”“导演白模”“动作白模”六个中文值。
+用 `--appearance` 显式指定档位。参数也可以写 `--detail`，命令行支持“骨架”“极简”“体块”“白模”“导演白模”“动作白模”六个中文值。
 
 ## 兼容以前的工作流
 
@@ -97,11 +97,19 @@ REVIEW=$(mktemp -d ./out/review.XXXXXX)
 - 静帧和 PNG 序列需要可用的图形适配器。输出 H.264 MP4 还需带 libx264 的 FFmpeg、ffprobe 和偶数宽高。直接播放现成的样片无需安装渲染工具。
 - 骨架、极简剪影、简化体块和动作白模的俯视图保留采样时刻的肢体动作。导演白模的俯视图显示球头和圆柱。旧白模俯视图继续使用原来的中立姿态，以复现历史输出。
 
-## 本地 Agent
+## 按项目版本和外观取图
 
-通过 `eirru mcp --root DIR` 启动原有的 10 个工具。`capabilities` 返回 `appearances` 和入口默认值。`layout_solve`、`scene_create`、`scene_patch`、`scene_restore`、`preview_render`、`video_export` 接受 `appearance`，使用上表中的英文值。
+用 `eirru --json capabilities` 查询 `appearances` 和各入口的默认值。以下命令读取已有的 `street` 项目，临时更换档位。省略 `--revision` 时读取最新版本，省略 `--appearance` 时沿用所选版的外观。
 
-以已存在的 `street` 项目为例，可以调用 `preview_render`，传入 `{"project":"street","revision":1,"frame":67,"appearance":"minimal"}`。再以相同参数更换档位预览。`video_export` 省略 `frame`，它核对源文件摘要、版本、外观和步态，复用匹配的视频。遇到旧步态的有效缓存时，新视频写入项目下独立的 `export-版本号-档位-grounded-v2` 目录，已发布的文件保持原样。临时预览和导出不改变项目选择。若需保存选择，可向 `scene_patch` 传入 `{"project":"street","base_revision":1,"request_id":"style-02","appearance":"pose"}`。
+```sh
+eirru --json render street --revision 1 --frame 67 --appearance minimal --out minimal.png
+eirru --json render street --revision 1 --frame 67 --appearance pose --plan-view --out pose-plan.png
+eirru --json reference street --revision 1 --video --reuse --appearance minimal
+```
+
+`--reuse` 核对源场景摘要、版本、外观、步态和必要文件，优先复用该版本自带的视频。缺少时在项目内另建 `export-…` 目录，旧步态的视频保留。记录不匹配时返回 `INVALID_EXPORT`，不会覆盖旧视频。可从回执的 `result.directory` 读取视频目录。另存文件时用 `--out DIR` 替换 `--reuse`。
+
+如需将档位保存为新版本，可用 `eirru edit street --base-revision 1 --request-id style-02 --appearance pose`。
 
 ## 视频生成时怎么用
 

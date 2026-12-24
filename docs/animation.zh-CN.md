@@ -1,5 +1,7 @@
 # Eirru 动画与时间线
 
+已有不同场景或要重新剪辑时，直接用 [`eirru compose`](compose.zh-CN.md) 编排镜头。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
+
 当前源码在 `director.animation/0.3` 中增加了[物体与相机关键帧](agent-api.zh-CN.md#关键帧与切镜)。可先试 [3 秒升桥](../examples/agent/keyframes.py)，再看[20 镜与 15 镜运河追车对比](../examples/canal-chase/COMPARISON.md)。这些功能尚未包含在 1.0.0 安装包中。
 
 V0.8 在 `animate` 导出目录中附带[两版提示词](reference.zh-CN.md#视频生成时怎么用)。V0.3 动画默认用导演白模，V0.2 动画直接重放时保留原白模。

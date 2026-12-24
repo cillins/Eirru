@@ -1,6 +1,8 @@
 //! CLI receipts and exported trajectory rows share a projection convention.
 use crate::{Failure, summary};
-use eirru_core::{Animation, Document, Object, Sample, Scene};
+use eirru_core::{
+    Animation, Appearance, Document, FramingReview, FramingWarning, Object, Sample, Scene,
+};
 use serde_json::{Value, json};
 
 #[derive(clap::Args)]
@@ -25,7 +27,35 @@ impl Selection {
         Ok(Self { frame, time })
     }
 
+    pub fn preview(&self, doc: Document) -> Result<(Scene, Value), Failure> {
+        if let Document::Animated(a) = &doc
+            && self.frame.is_none()
+            && self.time.is_none()
+        {
+            return Self::at(Some(a.preview_frame()), None)?.resolve(doc);
+        }
+        self.resolve(doc)
+    }
+
     pub fn resolve(&self, document: Document) -> Result<(Scene, Value), Failure> {
+        self.resolve_with(document, |_, _| {})
+    }
+
+    /// Inspect the actual sample before consuming it for a receipt or render.
+    pub fn inspect(
+        &self,
+        document: Document,
+        level: Appearance,
+        framing: &mut FramingReview,
+    ) -> Result<(Scene, Value), Failure> {
+        self.resolve_with(document, |a, s| framing.observe(a, s, level, None))
+    }
+
+    fn resolve_with(
+        &self,
+        document: Document,
+        inspect: impl FnOnce(&Animation, &Sample),
+    ) -> Result<(Scene, Value), Failure> {
         match document {
             Document::Still(scene) => {
                 if self.frame.is_some() || self.time.is_some() {
@@ -39,6 +69,7 @@ impl Selection {
                     Some(t) => a.sample_time(t)?,
                     None => a.sample_frame(self.frame.unwrap_or(0))?,
                 };
+                inspect(&a, &sample);
                 let mut result = summary(&sample.scene);
                 result["timeline"] = schedule(&a);
                 result["sample"] = row(&sample);
@@ -46,6 +77,27 @@ impl Selection {
                 Ok((sample.scene, result))
             }
         }
+    }
+}
+
+pub fn framing_summary(text: &mut String, warnings: &[FramingWarning]) {
+    for w in warnings {
+        let amount = w
+            .overflow_px
+            .map_or_else(String::new, |v| format!(" {v:.1} px"));
+        text.push_str(&format!(
+            "\n  {} · shot {} · {} ({}) · frames {}–{} ({} affected) · worst frame {} · {}{}",
+            w.code,
+            w.shot,
+            w.target,
+            w.part,
+            w.first_frame,
+            w.last_frame,
+            w.affected_frames,
+            w.worst_frame,
+            w.edges.join("/"),
+            amount
+        ));
     }
 }
 

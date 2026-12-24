@@ -16,8 +16,11 @@ pub struct Options {
     /// Scene JSON or a revisioned Eirru project
     source: PathBuf,
     /// New or empty output directory
-    #[arg(long)]
-    out: PathBuf,
+    #[arg(long, required_unless_present = "reuse")]
+    out: Option<PathBuf>,
+    /// Reuse or create a verified project video for this revision and appearance
+    #[arg(long,requires="video", conflicts_with_all=["out","all","note","split_shots"])]
+    reuse: bool,
     /// Project revision to read (default latest)
     #[arg(long)]
     revision: Option<u64>,
@@ -111,10 +114,10 @@ fn write(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
 
 /// Embed only the generated, fixed-name assets. Stream the base64 payload one
 /// file at a time and keep user-controlled metadata out of executable script.
-fn write_viewer(opts: &Options, template: &str, record: &Value) -> Result<(), Failure> {
+fn write_viewer(out: &Path, opts: &Options, template: &str, record: &Value) -> Result<(), Failure> {
     use base64::{Engine, engine::general_purpose::STANDARD, write::EncoderWriter};
     use std::io::{self, Write};
-    let path = opts.out.join("compare.html");
+    let path = out.join("compare.html");
     let (before, after) = template
         .split_once("{{ARCHIVE}}")
         .expect("viewer template archive slot");
@@ -139,7 +142,7 @@ fn write_viewer(opts: &Options, template: &str, record: &Value) -> Result<(), Fa
             }
             for name in files {
                 write!(writer, ",\"{name}\":\"").map_err(err)?;
-                let source = opts.out.join(&name);
+                let source = out.join(&name);
                 let mut file =
                     fs::File::open(&source).map_err(|e| Failure::file("READ_ERROR", &source, e))?;
                 let mut encoded = EncoderWriter::new(&mut *writer, &STANDARD);
@@ -234,12 +237,27 @@ impl Reference {
 // Creating rev-NNNNNN would publish an invalid project revision. Export folders
 // may live in a project, but must stay outside its immutable revision trees.
 pub(crate) fn protect_history(out: &Path) -> Result<(), Failure> {
-    for ancestor in out.ancestors() {
-        if ancestor
-            .file_name()
-            .and_then(|s| s.to_str())
-            .and_then(|s| s.strip_prefix("rev-"))
-            .is_some_and(|n| n.parse::<u64>().is_ok())
+    // Also check the existing part of the path after resolving directory
+    // aliases. A new PNG may still have a parent inside a published revision.
+    let resolved = out.ancestors().find_map(|p| {
+        if p.as_os_str().is_empty() {
+            std::env::current_dir().ok()
+        } else {
+            p.canonicalize().ok()
+        }
+    });
+    for ancestor in out
+        .ancestors()
+        .chain(resolved.iter().flat_map(|p| p.ancestors()))
+    {
+        let Some(name) = ancestor.file_name().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        let reserved = name == ".eirru"
+            || name
+                .strip_prefix("rev-")
+                .is_some_and(|n| n.parse::<u64>().is_ok());
+        if reserved
             && ancestor
                 .parent()
                 .is_some_and(|p| p.join(".eirru").is_file())
@@ -247,7 +265,7 @@ pub(crate) fn protect_history(out: &Path) -> Result<(), Failure> {
             return Err(Failure::input(
                 "OUTPUT_CONFLICT",
                 "--out",
-                "请在已发布的版本目录之外保存参考素材",
+                "输出路径不能覆盖项目锁或写入已发布的版本目录",
             ));
         }
     }
@@ -255,6 +273,21 @@ pub(crate) fn protect_history(out: &Path) -> Result<(), Failure> {
 }
 
 pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
+    let Some(out) = &opts.out else {
+        if !opts.source.is_dir() {
+            return Err(Failure::input(
+                "INVALID_ARGUMENTS",
+                "source",
+                "--reuse 需要项目目录",
+            ));
+        }
+        let manifest = crate::project::cached_video(&opts.source, opts.revision, opts.appearance)?;
+        let text = Path::new(manifest["directory"].as_str().unwrap())
+            .join("reference.mp4")
+            .display()
+            .to_string();
+        return Ok((manifest, text));
+    };
     let source = prompt::Source::read(&opts.source, opts.revision)?;
     let level = if opts.all {
         Appearance::PRIMARY
@@ -312,7 +345,6 @@ pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
         .iter()
         .find(|p| p.appearance == level)
         .expect("primary appearance");
-    let out = &opts.out;
     protect_history(out)?;
     export::prepare(out)?;
     let renderer = Renderer::new()?;
@@ -418,7 +450,7 @@ pub fn run(opts: &Options, start: Instant) -> Result<(Value, String), Failure> {
             .replace("{{WIDTH}}", &scene.output().width.to_string())
             .replace("{{HEIGHT}}", &scene.output().height.to_string())
             .replace("{{REVISION}}", &scene.revision().to_string());
-        write_viewer(opts, &html, &result)?;
+        write_viewer(out, opts, &html, &result)?;
     }
     export::report(&out.join("reference.json"), &result)?;
     result["directory"] = json!(out);

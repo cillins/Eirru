@@ -1,0 +1,64 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "duel",
+  "world": {
+    "template": "street",
+    "door_width_m": 2.06,
+    "door_height_m": 2.55,
+    "bar": true
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "exit",
+        "offset_m": [
+          -0.36,
+          0.0
+        ]
+      },
+      "facing": "back"
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "place": {
+        "anchor": "exit",
+        "offset_m": [
+          1.17,
+          -3.11
+        ]
+      },
+      "size_m": [
+        0.6380001,
+        1.74,
+        0.3866667
+      ],
+      "facing": "left"
+    },
+    {
+      "id": "car",
+      "kind": "car",
+      "place": {
+        "anchor": "road",
+        "offset_m": [
+          -12.0,
+          0.0
+        ]
+      },
+      "facing": "right"
+    }
+  ],
+  "shot": {
+    "view": "behind",
+    "movement": "follow"
+  },
+  "sequence": {
+    "story": "crossing",
+    "subject": "actor",
+    "opponent": "actor_2",
+    "duration_s": 8.0,
+    "fps": 24
+  }
+}

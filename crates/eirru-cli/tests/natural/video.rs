@@ -77,9 +77,8 @@ fn crossing_followup_keeps_every_camera_and_actor_sample() {
         &root,
         &[
             "build",
-            "一个男人走出酒吧，在路边让一辆从左往右驶过的车先行，然后穿过街道。摄影机从背后跟拍，八秒，一个连续镜头。",
-            "--name",
-            "street",
+            "--intent",
+            &example("street.intent.json"),
             "--out",
             "street",
             "--request-id",
@@ -91,9 +90,9 @@ fn crossing_followup_keeps_every_camera_and_actor_sample() {
     let b = cli(
         &root,
         &[
-            "edit",
+            "patch",
             "street",
-            "车开快一点，其他都不变",
+            &example("faster.json"),
             "--request-id",
             "faster",
             "--base-revision",
@@ -163,17 +162,33 @@ fn crossing_followup_keeps_every_camera_and_actor_sample() {
 
 #[test]
 #[ignore = "requires a working GPU, ffmpeg and ffprobe"]
-fn mcp_exports_and_samples_a_new_walk_through_the_door() {
+fn cli_exports_and_samples_a_new_walk_through_the_door() {
     let root = folder();
-    let mut c = Client::start(&root, true);
-    let name = "through";
-    let receipt=c.call("scene_create",json!({"project":name,"request_id":"walk","appearance":"clay","text":"人物从门里走出来，门左边一把椅子，右边一盆绿植，停留一秒，全程5秒"}));
-    assert_eq!(receipt["timeline"]["frame_count"], 120);
-    let m = c.call("video_export", json!({"project":name,"revision":1}));
-    assert_eq!(
-        c.call("video_export", json!({"project":name,"revision":1})),
-        m
+    let receipt = cli(
+        &root,
+        &[
+            "build",
+            "--intent",
+            &example("through.intent.json"),
+            "--out",
+            "through",
+            "--request-id",
+            "walk",
+            "--appearance",
+            "clay",
+        ],
     );
+    assert_eq!(receipt["timeline"]["frame_count"], 120);
+    let export = [
+        "reference",
+        "through",
+        "--revision",
+        "1",
+        "--video",
+        "--reuse",
+    ];
+    let m = cli(&root, &export);
+    assert_eq!(cli(&root, &export), m);
     let dir = PathBuf::from(m["directory"].as_str().unwrap());
     assert_eq!(
         dir,
@@ -192,26 +207,45 @@ fn mcp_exports_and_samples_a_new_walk_through_the_door() {
         near(z(i), z(96));
         assert_eq!(row["motions"][0]["speed_m_s"], 0.);
     }
-    let preview = c.invoke("preview_render", json!({"project":name,"frame":0}));
-    let image = STANDARD
-        .decode(preview["content"][1]["data"].as_str().unwrap())
-        .unwrap();
-    assert_eq!(image, fs::read(dir.join("first.png")).unwrap());
-    let plan = c.invoke(
-        "preview_render",
-        json!({"project":name,"time_s":2.0,"plan_view":true}),
+    cli(
+        &root,
+        &["render", "through", "--frame", "0", "--out", "start.png"],
     );
-    assert_eq!(plan["structuredContent"]["output"]["width"], 960);
-    let failed = c.invoke(
-        "scene_patch",
-        json!({"project":name,"base_revision":1,"request_id":"blocked","text":"把椅子挪到门前"}),
-    );
-    assert_eq!(failed["structuredContent"]["error"]["code"], "PATH_BLOCKED");
     assert_eq!(
-        c.call("scene_query", json!({"project":name}))["current_revision"],
-        1
+        fs::read(root.join("start.png")).unwrap(),
+        fs::read(dir.join("first.png")).unwrap()
     );
-    c.finish();
+    let plan = cli(
+        &root,
+        &[
+            "render",
+            "through",
+            "--time",
+            "2",
+            "--plan-view",
+            "--out",
+            "top.png",
+        ],
+    );
+    assert_eq!(plan["output"]["width"], 960);
+    save(
+        root.join("blocked.json"),
+        json!([{"op":"place","id":"chair","place":{"anchor":"door","side":"front"}}]),
+    );
+    let failed = failure(
+        &root,
+        &[
+            "patch",
+            "through",
+            "blocked.json",
+            "--base-revision",
+            "1",
+            "--request-id",
+            "blocked",
+        ],
+    );
+    assert_eq!(failed["code"], "PATH_BLOCKED");
+    assert_eq!(cli(&root, &["query", "through"])["current_revision"], 1);
     save(
         root.join("through-report.json"),
         json!({"fps":24,"frames":120,"path_z_m":[z(0),z(119)],"last_24_frames_stopped":true,"blocked_edit_rejected":true,"export_reused":true}),

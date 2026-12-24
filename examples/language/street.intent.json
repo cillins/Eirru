@@ -1,0 +1,42 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "street",
+  "world": {
+    "template": "street",
+    "door_width_m": 2.06,
+    "door_height_m": 2.55,
+    "bar": true
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "exit"
+      },
+      "facing": "back"
+    },
+    {
+      "id": "car",
+      "kind": "car",
+      "place": {
+        "anchor": "road",
+        "offset_m": [
+          -12.0,
+          0.0
+        ]
+      },
+      "facing": "right"
+    }
+  ],
+  "shot": {
+    "view": "behind",
+    "movement": "follow"
+  },
+  "sequence": {
+    "story": "crossing",
+    "subject": "actor",
+    "duration_s": 8.0,
+    "fps": 24
+  }
+}

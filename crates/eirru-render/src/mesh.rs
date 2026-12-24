@@ -172,53 +172,12 @@ impl Mesh {
             return Self::gray_cube(tone);
         };
         let mut mesh = Self::default();
-        if profile == Profile::Sphere {
-            let rows: [[f32; 4]; 17] = std::array::from_fn(|i| {
-                let (s, c) = (std::f32::consts::PI * i as f32 / 16.).sin_cos();
-                let r = if i == 0 || i == 16 { 0. } else { s * 0.5 };
-                [-0.5 * c, r, r, 0.]
-            });
-            mesh.loft(Vec3::ZERO, Quat::IDENTITY, &rows, tone);
-        } else if profile == Profile::Leaf {
-            mesh.loft(
-                Vec3::ZERO,
-                Quat::IDENTITY,
-                &[
-                    [-0.50, 0., 0., -0.49],
-                    [-0.40, 0.085, 0.036, -0.46],
-                    [-0.21, 0.34, 0.064, -0.38],
-                    [0.02, 0.50, 0.078, -0.24],
-                    [0.23, 0.435, 0.061, -0.026],
-                    [0.39, 0.25, 0.048, 0.196],
-                    [0.5, 0., 0., 0.49],
-                ],
-                tone,
-            );
-        } else {
-            let a = if profile == Profile::NarrowBase {
-                0.37
-            } else {
-                0.50
-            };
-            let b = if profile == Profile::NarrowTop {
-                0.32
-            } else {
-                0.50
-            };
-            mesh.loft(
-                Vec3::ZERO,
-                Quat::IDENTITY,
-                &[
-                    [-0.5, 0., 0., 0.],
-                    [-0.5, a - 0.015, a - 0.015, 0.],
-                    [-0.485, a, a, 0.],
-                    [0.485, b, b, 0.],
-                    [0.5, b - 0.015, b - 0.015, 0.],
-                    [0.5, 0., 0., 0.],
-                ],
-                tone,
-            );
-        }
+        mesh.loft_with_sides::<{ Profile::SIDES }>(
+            Vec3::ZERO,
+            Quat::IDENTITY,
+            &profile.sections(),
+            tone,
+        );
         mesh
     }
 

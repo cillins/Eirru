@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 #[ignore = "requires headless GPU and FFmpeg"]
-fn legacy_video_remains_immutable_and_mcp_uses_the_new_walk() {
+fn legacy_video_remains_immutable_and_cli_uses_the_new_walk() {
     let root = folder();
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../artifacts/v0.4/through");
     let project = root.join("walk-cache");
@@ -19,14 +19,20 @@ fn legacy_video_remains_immutable_and_mcp_uses_the_new_walk() {
     for name in files {
         fs::copy(source.join(name), project.join(name)).unwrap();
     }
-    let mut client = Client::start(&root, true);
-    let req = json!({"project":"walk-cache","revision":1});
-    let result = client.call("video_export", req.clone());
+    let req = [
+        "reference",
+        "walk-cache",
+        "--revision",
+        "1",
+        "--video",
+        "--reuse",
+    ];
+    let result = cli(&root, &req);
     assert_eq!(result["walk_model"], eirru_core::WALK_MODEL);
     assert_eq!(result["appearance"], "minimal");
     let dir = PathBuf::from(result["directory"].as_str().unwrap());
     assert_ne!(dir, video);
-    assert_eq!(result, client.call("video_export", req.clone()));
+    assert_eq!(result, cli(&root, &req));
     equal(video.join("trajectory.jsonl"), dir.join("trajectory.jsonl"));
     assert_ne!(
         crc32fast::hash(&fs::read(video.join("reference.mp4")).unwrap()),
@@ -38,12 +44,7 @@ fn legacy_video_remains_immutable_and_mcp_uses_the_new_walk() {
     assert!(!video.join("poses.jsonl").exists());
     assert!(!project.join("rev-000002").exists());
     fs::remove_file(dir.join("poses.jsonl")).unwrap();
-    let invalid = client.invoke("video_export", req);
-    assert_eq!(
-        invalid["structuredContent"]["error"]["code"],
-        "INVALID_EXPORT"
-    );
-    client.finish();
+    assert_eq!(failure(&root, &req)["code"], "INVALID_EXPORT");
 }
 
 #[test]

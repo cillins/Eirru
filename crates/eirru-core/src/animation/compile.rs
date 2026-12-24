@@ -245,6 +245,17 @@ impl Animation {
                 "shot cues, rigs, transforms and camera keyframes require director.animation/0.3",
             ));
         }
+        let authored_end = timeline.duration_s;
+        super::keyframe::sync_time(&mut timeline.duration_s, timeline.fps);
+        // A clip ending at the authored duration must end at the normalized
+        // endpoint too. Preserve other continuous clip times and ramps.
+        if timeline.duration_s != authored_end {
+            for clip in &mut timeline.clips {
+                if clip.end_s == authored_end {
+                    clip.end_s = timeline.duration_s;
+                }
+            }
+        }
         let count = timeline.frame_count(&base)?;
         for track in &mut timeline.transforms {
             track.sync_times(timeline.fps);
@@ -340,6 +351,7 @@ impl Animation {
         }
         let mut transforms =
             super::transform::Plan::compile(&base, &timeline, &ids, &tracks, count)?;
+        let framing_targets = timeline.framing_targets(count, &ids, subject, &transforms);
         let mut slots: Vec<Option<ResolvedClip>> =
             (0..timeline.clips.len()).map(|_| None).collect();
         for (&object, track) in &mut tracks {
@@ -502,6 +514,7 @@ impl Animation {
         }
         let animation = Self {
             floor: super::support::Floor::from_scene(&base, &tracks, &transforms),
+            framing_targets,
             transforms,
             base,
             timeline,

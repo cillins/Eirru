@@ -40,12 +40,15 @@ skill = Path('skills')
 root = 'eirru-model' if agent else 'Eirru'
 executables = ('eirru',) if agent else ('eirru', 'director')
 if agent:
-    files = ('docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md',
+    files = ('docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md', 'docs/compose.zh-CN.md',
              'sdk/python/eirru.py', 'sdk/python/eirru_rig.py', 'sdk/python/eirru_model.py',
              'sdk/python/eirru_solid.py', 'sdk/python/eirru_layout.py', 'sdk/python/eirru_shape.py',
              'examples/agent/two-chairs.model.json', 'examples/agent/two-chairs.png',
              'examples/agent/sliding-doors.model.json', 'examples/agent/sliding-doors.png',
              'examples/agent/arcade.model.json', 'examples/agent/arcade.png',
+             'examples/agent/arrival.compose.json', 'examples/agent/station-hall.model.json',
+             'examples/agent/arrival-cut-71.png', 'examples/agent/arrival-cut-72.png',
+             'examples/agent/arrival-transitions.compose.json', 'examples/agent/arrival-dissolve.png',
              'examples/agent/river-station.model.json', 'examples/agent/river-station.png',
              'examples/agent/lounge.model.json', 'examples/agent/lounge.py', 'examples/agent/lounge.png',
              'examples/agent/rotunda.model.json', 'examples/agent/rotunda.py', 'examples/agent/rotunda.png',
@@ -55,7 +58,13 @@ if agent:
              'examples/agent/scene.json', 'examples/agent/colonnade.py', 'examples/agent/keyframes.py',
              'examples/agent/autorig.py', 'examples/canal-chase/canal-run.json',
              'examples/canal-chase/undertow.json', 'examples/canal-chase/check.py',
-             'examples/language/studio.intent.json', 'examples/language/agent.jsonl')
+             'examples/language/studio.intent.json',
+             'examples/language/doorway.intent.json', 'examples/language/study.intent.json',
+             'examples/language/duel.intent.json', 'examples/language/street.intent.json',
+             'examples/language/footing.intent.json', 'examples/language/footing-turn.intent.json',
+             'examples/language/through.intent.json', 'examples/language/chair-right.json',
+             'examples/language/faster.json', 'examples/language/move-cabinet.json',
+             'examples/language/move-table.json')
 else:
     files = ('.editorconfig', '.gitignore', 'README.md', 'AGENTS.md', 'Cargo.toml', 'Cargo.lock')
 items = {name: Path(name) for name in files}

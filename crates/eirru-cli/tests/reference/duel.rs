@@ -4,10 +4,18 @@ use super::*;
 #[ignore = "requires headless GPU and FFmpeg"]
 fn paired_crossing_round_trips_as_a_movie_and_a_frame_addressable_six_mode_review() {
     let root = folder();
-    let text = include_str!("../../../../examples/language/duel.txt");
+
     let build = cli(
         &root,
-        &["build", text, "--out", "duel-project", "--name", "duel"],
+        &[
+            "build",
+            "--intent",
+            &example("duel.intent.json"),
+            "--appearance",
+            "action",
+            "--out",
+            "duel-project",
+        ],
     );
     assert_eq!(build["appearance"], "action");
     let source = root.join("duel-project/rev-000001");

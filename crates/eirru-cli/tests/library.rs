@@ -1,7 +1,4 @@
 //! Local-only library and archive checks. No process from the library is launched.
-#[path = "support/protocol.rs"]
-mod protocol;
-use protocol::Client;
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
 
@@ -93,11 +90,8 @@ fn procedural_assets_are_opt_in_searchable_and_version_pinned() {
             .len(),
         2
     );
-    let mut c = Client::start(d, false);
-    let matches = c.call("asset_search", json!({"query":"乌篷"}));
-    assert_eq!(matches["procedural"][0]["id"], "sampan");
-    assert!(matches["assets"].as_array().unwrap().is_empty());
-    c.finish();
+    let matches = ok(d, &["asset", "list", "--query", "乌篷"]);
+    assert_eq!(matches["entries"][0]["id"], "sampan");
 }
 
 #[test]

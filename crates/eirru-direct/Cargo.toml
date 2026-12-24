@@ -1,6 +1,6 @@
 [package]
 name = "eirru-direct"
-description = "Offline scene intent, Chinese instructions, layout and shot planning"
+description = "Structured scene intent, procedural modeling, layout and shot planning"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

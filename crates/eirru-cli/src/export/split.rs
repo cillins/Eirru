@@ -37,7 +37,7 @@ impl<'a> Split<'a> {
             png(&dir.join("first.png"), image)?;
             self.prompt.write_shot(&dir, shot.index)?;
             if self.video {
-                self.encoder = Some(Encoder::start(&dir, self.animation)?);
+                self.encoder = Some(Encoder::start(&dir, self.animation.into())?);
             }
         }
         if let Some(e) = &mut self.encoder {
@@ -46,11 +46,7 @@ impl<'a> Split<'a> {
         if frame + 1 == shot.end_frame {
             png(&dir.join("last.png"), image)?;
             let count = shot.end_frame - shot.start_frame;
-            let encoded = self
-                .encoder
-                .take()
-                .map(|e| e.finish(self.animation, count))
-                .transpose()?;
+            let encoded = self.encoder.take().map(|e| e.finish(count)).transpose()?;
             let mut paths = json!({
                 "first":format!("{prefix}first.png"), "last":format!("{prefix}last.png"),
                 "video":self.video.then(||format!("{prefix}reference.mp4")),

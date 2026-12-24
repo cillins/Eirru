@@ -1,13 +1,16 @@
 //! Exercise both deployed commands on real GPU outputs. All test assets start
 //! from the public examples, without editing any historical acceptance record.
+#[path = "../support/fixtures.rs"]
+mod fixtures;
+use fixtures::{example, intent};
+#[path = "../support/failure.rs"]
+mod errors;
+use errors::failure;
 mod duel;
 mod footing;
 mod pixels;
-#[path = "../support/protocol.rs"]
-mod protocol;
 mod walk;
 use base64::{Engine, engine::general_purpose::STANDARD};
-use protocol::Client;
 use serde_json::{Value, json};
 use std::{
     env, fs,
@@ -64,8 +67,18 @@ fn equal(a: impl AsRef<Path>, b: impl AsRef<Path>) {
 fn same_camera_six_modes_and_a_restorable_project_setting() {
     let root = folder();
     let p = root.join("room");
-    let prompt = "在门左边放一把椅子，让人物面向它，极简参考模式";
-    let first = cli(&root, &["build", prompt, "--name", "room", "--out", "room"]);
+    let first = cli(
+        &root,
+        &[
+            "build",
+            "--intent",
+            &example("doorway.intent.json"),
+            "--appearance",
+            "minimal",
+            "--out",
+            "room",
+        ],
+    );
     assert_eq!(first["appearance"], "minimal");
     let change = cli(
         &root,
@@ -140,16 +153,15 @@ fn same_camera_six_modes_and_a_restorable_project_setting() {
 #[ignore = "requires headless GPU and FFmpeg"]
 fn six_encodings_match_all_192_original_camera_pose_and_vehicle_samples() {
     let root = folder();
-    let prompt = include_str!("../../../../examples/language/street.txt");
+
     cli(
         &root,
         &[
             "build",
-            prompt,
+            "--intent",
+            &example("street.intent.json"),
             "--out",
             "source",
-            "--name",
-            "street",
             "--no-preview",
         ],
     );
@@ -417,48 +429,82 @@ fn turn_orbit_frame_sequence_and_subframe_stills() {
 
 #[test]
 #[ignore = "requires headless GPU and FFmpeg"]
-fn mcp_preview_overrides_and_cached_movies_are_isolated_by_level() {
+fn cli_preview_overrides_and_cached_movies_are_isolated_by_level() {
     let root = folder();
-    let mut c = Client::start(&root, true);
-    let origin=c.call("scene_create",json!({"project":"through","request_id":"begin","text":"人物从门里走出来，门左边一把椅子，右边一盆绿植，停留一秒，全程5秒","appearance":"minimal","video":true}));
+    let origin = cli(
+        &root,
+        &[
+            "build",
+            "--intent",
+            &example("through.intent.json"),
+            "--request-id",
+            "begin",
+            "--appearance",
+            "minimal",
+            "--video",
+            "--out",
+            "through",
+        ],
+    );
+    assert_eq!(origin["scene_id"], intent("through")["id"]);
     assert_eq!(origin["appearance"], "minimal");
     let mut seen = std::collections::BTreeSet::new();
     let mut levels = json!({});
     for level in ["minimal", "pose", "clay", "director", "action"] {
-        let req = json!({"project":"through","revision":1,"appearance":level});
-        let first = c.call("video_export", req.clone());
+        let req = [
+            "reference",
+            "through",
+            "--revision",
+            "1",
+            "--appearance",
+            level,
+            "--video",
+            "--reuse",
+        ];
+        let first = cli(&root, &req);
         assert_eq!(first["appearance"], level);
-        assert_eq!(first, c.call("video_export", req.clone()));
+        assert_eq!(first, cli(&root, &req));
         let dir = PathBuf::from(first["directory"].as_str().unwrap());
         assert!(seen.insert(dir.clone()));
-        let preview = c.invoke("preview_render", req);
-        assert_eq!(preview["structuredContent"]["appearance"], level);
-        let image = STANDARD
-            .decode(preview["content"][1]["data"].as_str().unwrap())
-            .unwrap();
-        assert!(image == fs::read(dir.join("preview.png")).unwrap());
+        let out = format!("through-{level}.png");
+        let preview = cli(
+            &root,
+            &[
+                "render",
+                "through",
+                "--revision",
+                "1",
+                "--appearance",
+                level,
+                "--out",
+                &out,
+            ],
+        );
+        assert_eq!(preview["appearance"], level);
+        equal(root.join(out), dir.join("preview.png"));
         equal(
             dir.join("trajectory.jsonl"),
             root.join("through/rev-000001/video/trajectory.jsonl"),
         );
         levels[level] = json!({"frames":first["frame_count"],"cached":true,"preview_matched":true});
     }
-    let current = c.call("video_export", json!({"project":"through"}));
+    let current = cli(&root, &["reference", "through", "--video", "--reuse"]);
     assert_eq!(current["appearance"], "minimal");
-    assert_eq!(
-        c.call("scene_query", json!({"project":"through"}))["revision"],
-        1
+    assert_eq!(cli(&root, &["query", "through"])["revision"], 1);
+    let plan = cli(
+        &root,
+        &[
+            "render",
+            "through",
+            "--plan-view",
+            "--out",
+            "through-plan.png",
+        ],
     );
-    let plan = c.invoke(
-        "preview_render",
-        json!({"project":"through","plan_view":true}),
-    );
-    assert_eq!(plan["structuredContent"]["appearance"], "minimal");
-    assert!(
-        STANDARD
-            .decode(plan["content"][1]["data"].as_str().unwrap())
-            .unwrap()
-            == fs::read(root.join("through/rev-000001/plan.png")).unwrap()
+    assert_eq!(plan["appearance"], "minimal");
+    equal(
+        root.join("through-plan.png"),
+        root.join("through/rev-000001/plan.png"),
     );
     // Compare the published top view against the independently sampled 3D pose.
     let doc =
@@ -472,7 +518,7 @@ fn mcp_preview_overrides_and_cached_movies_are_isolated_by_level() {
         .unwrap()
         .scene;
     assert!(scene.motions().any(|m| m.id == "actor" && m.pose.is_some()));
-    let camera = serde_json::from_value(plan["structuredContent"]["camera"].clone()).unwrap();
+    let camera = serde_json::from_value(plan["camera"].clone()).unwrap();
     let overhead = scene.reframe(camera, 960, 640).unwrap();
     let mut bytes = vec![];
     eirru_render::Renderer::new()
@@ -486,18 +532,21 @@ fn mcp_preview_overrides_and_cached_movies_are_isolated_by_level() {
     let mut invalid = get(&path);
     invalid["appearance"] = json!("minimal");
     save(&path, invalid.clone());
-    let rejected = c.invoke(
-        "video_export",
-        json!({"project":"through","appearance":"pose"}),
+    let rejected = failure(
+        &root,
+        &[
+            "reference",
+            "through",
+            "--video",
+            "--reuse",
+            "--appearance",
+            "pose",
+        ],
     );
-    assert_eq!(
-        rejected["structuredContent"]["error"]["code"],
-        "INVALID_EXPORT"
-    );
+    assert_eq!(rejected["code"], "INVALID_EXPORT");
     invalid["appearance"] = json!("pose");
     save(&path, invalid);
     save(root.join("cache-report.json"), levels);
-    c.finish();
 }
 
 #[test]

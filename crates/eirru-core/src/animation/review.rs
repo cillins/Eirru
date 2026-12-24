@@ -1,7 +1,7 @@
 //! Geometric checks for a continuous shot. Camera-wall crossings use the
 //! relative motion of both endpoints, not only two independent point tests.
-use super::{Animation, Grounding};
-use crate::{Object, SceneError};
+use super::{Animation, FramingReview, FramingWarning, Grounding};
+use crate::{Appearance, Object, SceneError};
 use glam::{Quat, Vec3};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -31,6 +31,7 @@ pub struct Review {
     pub camera_subject: Option<String>,
     pub all_landmarks_in_frame: bool,
     pub framing: BTreeMap<String, Framing>,
+    pub framing_warnings: Vec<FramingWarning>,
     pub warnings: Vec<Warning>,
     pub grounding: BTreeMap<String, Grounding>,
 }
@@ -63,6 +64,11 @@ impl Animation {
     /// Geometric warnings are advisory. A deliberate reveal or exit from
     /// frame must not cause the renderer to discard the user's chosen shot.
     pub fn review(&self) -> Result<Review, SceneError> {
+        self.review_with(self.base.render_appearance())
+    }
+
+    pub fn review_with(&self, level: Appearance) -> Result<Review, SceneError> {
+        let mut crops = FramingReview::default();
         let mut framing: BTreeMap<String, Framing> = BTreeMap::new();
         let mut warnings = BTreeMap::new();
         let mut grounding = BTreeMap::new();
@@ -76,6 +82,7 @@ impl Animation {
         let mut previous_time = 0.;
         for frame in 0..self.frame_count() {
             let sample = self.sample_frame(frame)?;
+            crops.observe(self, &sample, level, None);
             let scene = sample.scene;
             self.measure_grounding(&scene, &mut grounding);
             let mut warn = |code: &'static str, target: &str, by: Option<&str>| {
@@ -216,6 +223,7 @@ impl Animation {
             camera_subject: subject.map(str::to_owned),
             all_landmarks_in_frame: framing.values().all(|f| f.first_outside_frame.is_none()),
             framing,
+            framing_warnings: crops.finish(),
             grounding,
             warnings: warnings.into_values().collect(),
         })

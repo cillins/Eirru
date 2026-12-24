@@ -1,0 +1,36 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "footing",
+  "world": {
+    "template": "studio"
+  },
+  "entities": [
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "center",
+        "offset_m": [
+          -1.6,
+          0.0
+        ]
+      },
+      "facing": "right"
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed"
+  },
+  "sequence": {
+    "story": "traverse",
+    "subject": "actor",
+    "duration_s": 8.0,
+    "fps": 24,
+    "distance_m": 3.2,
+    "slope": {
+      "grade": 0.18,
+      "mode": "return"
+    }
+  }
+}

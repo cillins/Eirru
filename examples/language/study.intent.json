@@ -1,0 +1,72 @@
+{
+  "schema": "director.intent/0.3",
+  "id": "study",
+  "world": {
+    "template": "doorway"
+  },
+  "entities": [
+    {
+      "id": "plant",
+      "kind": "plant",
+      "place": {
+        "anchor": "door",
+        "side": "left"
+      }
+    },
+    {
+      "id": "table",
+      "kind": "table",
+      "place": {
+        "anchor": "door",
+        "side": "right"
+      }
+    },
+    {
+      "id": "lamp",
+      "kind": "lamp",
+      "place": {
+        "anchor": "table",
+        "side": "on",
+        "offset_m": [
+          -0.16999997,
+          0.0
+        ]
+      },
+      "size_m": [
+        0.27,
+        0.45,
+        0.27
+      ]
+    },
+    {
+      "id": "box",
+      "kind": "box",
+      "place": {
+        "anchor": "table",
+        "side": "on",
+        "offset_m": [
+          0.17500004,
+          0.0
+        ]
+      },
+      "size_m": [
+        0.26,
+        0.22,
+        0.26
+      ]
+    },
+    {
+      "id": "actor",
+      "kind": "actor",
+      "place": {
+        "anchor": "door",
+        "side": "front"
+      },
+      "facing": "lamp"
+    }
+  ],
+  "shot": {
+    "view": "front",
+    "movement": "fixed"
+  }
+}

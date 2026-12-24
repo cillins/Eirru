@@ -50,7 +50,7 @@ python3 scripts/replay-story.py qiao --version 1 --bin "$BIN" --library "$RUN/li
 - `story.py` 编排每一镜的人物、运镜和中文提示词。`build.py` 把同一布景和接续的走位写入各镜头的独立 JSON，调用 Eirru 导出导演白模，由 FFmpeg 直接拼接视频流。
 - `check.py` 解码母片与各段，逐帧核对画面及时间戳。它检查切镜的终点和起点、两人落点与桥面高度、船身相对位置、布景间距、船篷与桥底的净空。间距使用几何包围盒近似，首镜的两人和第 3 镜的甲按设计在画外。
 
-本例采用脚本编排。中文自动搭景入口的词库未变。`time.json` 中 `setup_s` 已包含 `build_props_s`，`until_mp4_s` 包含搭景、导出和拼接。再次运行的计时不含最初的构思、编写脚本与试镜。
+本例由 Python 脚本编排，Agent 可直接修改脚本并重新导出场景。`time.json` 中 `setup_s` 已包含 `build_props_s`，`until_mp4_s` 包含搭景、导出和拼接。再次运行的计时不含最初的构思、编写脚本与试镜。
 
 ## 用作视频生成参考
 

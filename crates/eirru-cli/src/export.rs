@@ -153,7 +153,7 @@ pub(crate) fn shot(
         check_video_dimensions(a)?;
     }
     prepare(dir)?;
-    let review = a.review()?;
+    let review = a.review_with(appearance)?;
     let source_path = dir.join("scene.json");
     write_file(&source_path, |w| {
         w.write_all(source)
@@ -171,7 +171,7 @@ pub(crate) fn shot(
     };
     let preview = renderer.render_with(&a.sample_frame(a.preview_frame())?.scene, appearance)?;
     png(&dir.join("preview.png"), &preview)?;
-    let mut encoder = video.then(|| Encoder::start(dir, a)).transpose()?;
+    let mut encoder = video.then(|| Encoder::start(dir, a.into())).transpose()?;
     let mut split = opts
         .split_shots
         .then(|| split::Split::new(dir, a, prompt, video));
@@ -215,7 +215,7 @@ pub(crate) fn shot(
             Ok(())
         })
     })?;
-    let encoding = encoder.map(|e| e.finish(a, a.frame_count())).transpose()?;
+    let encoding = encoder.map(|e| e.finish(a.frame_count())).transpose()?;
     let adjusted: Vec<_> = a
         .clips()
         .iter()
@@ -223,7 +223,7 @@ pub(crate) fn shot(
         .map(|c| c.id.as_str())
         .collect();
     let all_in_frame = review.all_landmarks_in_frame;
-    let validation = json!({
+    let mut validation = json!({
         "timeline":sampling::schedule(a),"delayed_clips":adjusted,
         "grounding":review.grounding,
         "framing":review.framing,"camera_subject":review.camera_subject,"warnings":review.warnings,"all_landmarks_in_frame":all_in_frame,
@@ -231,6 +231,11 @@ pub(crate) fn shot(
         "video_verified":encoding.as_ref().map(|_|true),
         "decoded_stream":encoding.as_ref().map(|v|&v["probe"]),
     });
+    // Keep clean validation files byte-compatible with archived references.
+    // The manifest and CLI receipt always carry the complete list.
+    if !review.framing_warnings.is_empty() {
+        validation["framing_warnings"] = json!(review.framing_warnings);
+    }
     report(&dir.join("validation.json"), &validation)?;
     prompt.write(dir)?;
     let mut paths = json!({
@@ -246,6 +251,7 @@ pub(crate) fn shot(
         "assets":{"procedural":true,"external":[],"object_count":scene.objects().len()},
         "output":size, "appearance":appearance,"fps":a.fps(),"duration_s":a.duration_s(),"frame_count":a.frame_count(),
         "preview_frame":a.preview_frame(),"last_frame":a.frame_count()-1,
+        "framing_warnings":review.framing_warnings,
         "last_time_s":f64::from(a.frame_count()-1)/f64::from(a.fps()),
         "gpu":renderer.info(),"msaa_samples":preview.samples,"encoding":encoding,"paths":paths,
     });
@@ -283,6 +289,7 @@ pub(crate) fn shot(
             c.id, c.requested_start_s, c.start_s, c.peak_speed_m_s
         ));
     }
+    sampling::framing_summary(&mut message, &review.framing_warnings);
     if !review.warnings.is_empty() {
         message.push_str(&format!(
             "\n  {} geometric warnings · see validation.json",

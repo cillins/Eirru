@@ -1,0 +1,40 @@
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"seat","op":"round_box","center":[0,0.44,0],"size":[0.63,0.11,0.56],"radius":0.05,"segments":2},
+    {"id":"back","op":"round_box","center":[0,0.77,0.28],"size":[0.63,0.69,0.12],"radius":0.05,"segments":2,"rotation_deg":[12,0,0],"tint":[0.27,0.31,0.34]},
+    {"id":"leg","op":"box","center":[0,0.21,0],"size":[0.09,0.42,0.23],"tint":[0.24,0.24,0.24]},
+    {"id":"seats","op":"array_grid","template":[{"$ref":"seat"},{"$ref":"back"},{"$ref":"leg"}],"columns":6,"rows":5,"spacing":[0.74,1.62],"center":[3.64,0,0.1]},
+    {"id":"opposite","op":"mirror","parts":{"$ref":"seats"}},
+    {"id":"floor","op":"box","center":[0,-0.08,0.8],"size":[24,0.16,15.6]},
+    {"id":"roof","op":"box","center":[0,5.5,0.8],"size":[24,0.42,15.6]},
+    {"id":"beam","op":"box","center":[0,5.15,0],"size":[24,0.32,0.26],"tint":[0.53,0.55,0.56]},
+    {"id":"ribs","op":"array_grid","template":{"$ref":"beam"},"rows":6,"columns":1,"spacing":[0,2.6]},
+    {"id":"pillar","op":"box","center":[0,2.68,-6.9],"size":[0.13,5.36,0.18],"tint":[0.45,0.5,0.5]},
+    {"id":"windows","op":"array_grid","template":{"$ref":"pillar"},"rows":1,"columns":12,"spacing":[2,0]},
+    {"id":"header","op":"box","center":[0,4.19,-6.9],"size":[24,0.14,0.18],"tint":[0.45,0.5,0.5]},
+    {"id":"edge","op":"box","center":[0,0.23,-6.9],"size":[24,0.46,0.18]},
+    {"id":"station","op":"asset","parts":[{"$ref":"floor"},{"$ref":"roof"},{"$ref":"ribs"},{"$ref":"windows"},{"$ref":"header"},{"$ref":"edge"},{"$ref":"seats"},{"$ref":"opposite"}]},
+    {"id":"shell","op":"round_box","size":[13.8,2.87,3.15],"center":[0,1.56,0],"radius":0.35,"segments":3},
+    {"id":"stripe","op":"box","center":[0,0.76,0],"size":[13.58,0.21,3.17],"tint":[0.22,0.32,0.38]},
+    {"id":"pane","op":"box","center":[0,1.8,0],"size":[1.035,0.94,3.18],"tint":[0.11,0.155,0.18]},
+    {"id":"glass","op":"array_grid","template":{"$ref":"pane"},"columns":8,"rows":1,"spacing":[1.26,0]},
+    {"id":"door","op":"box","center":[0,1.35,0],"size":[1.13,2.17,3.17],"tint":[0.63,0.68,0.7]},
+    {"id":"doors","op":"array_grid","template":{"$ref":"door"},"columns":2,"rows":1,"spacing":[11.57,0]},
+    {"id":"coaches","op":"array_grid","template":[{"$ref":"shell"},{"$ref":"stripe"},{"$ref":"glass"},{"$ref":"doors"}],"columns":3,"rows":1,"spacing":[14.17,0]},
+    {"id":"cars","op":"asset","parts":{"$ref":"coaches"}},
+    {"id":"train","op":"instance","asset":{"$ref":"cars"},"at":[-5.5,0,-10]},
+    {"id":"hall","op":"scene",
+      "items":[{"$ref":"station"},{"$ref":"train"},{"id":"visitor","kind":"mannequin","feet":[-0.18,0,-0.45],"height":1.75,"forward":[0,0,-1]}],
+      "camera":{"eye":[1.08,1.81,6.5],"target":[0,1.55,-2.2],"up":[0,1,0],"fov_y_deg":41,"near":0.05,"far":80},
+      "timeline":{
+        "fps":24,"duration_s":1.5,
+        "clips":[{"id":"depart","target":"train","action":"move","start_s":0,"end_s":1.5,"to":[2,0,-10]}],
+        "camera":{"mode":"keyframes","keys":[
+          {"time_s":0,"eye":[1.08,1.81,6.5],"target":[0,1.55,-2.2]},
+          {"time_s":1.5,"eye":[0.57,1.7,5.11],"target":[0,1.4,-2.5]}
+        ]}
+      }
+    }
+  ]
+}

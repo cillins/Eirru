@@ -1,9 +1,7 @@
-//! Read only the published files of one revision. Preview frames are returned
-//! in memory, and additional video exports live outside the revision history.
+//! Sample a single project revision. Additional exports live outside its history.
 use super::{load, load_intent, path, preview, read, revisions, storage};
 use crate::{Failure, export, prompt::Prompt, sampling::Selection};
 use eirru_core::{Appearance, Document, WALK_MODEL};
-use eirru_render::Renderer;
 use serde_json::{Value, json};
 use std::{fs, path::Path, time::Instant};
 
@@ -64,51 +62,34 @@ pub(crate) fn snapshot(
     Ok(source)
 }
 
-pub fn inspect(
+pub(crate) fn sample(
     root: &Path,
     revision: Option<u64>,
-    frame: Option<u32>,
-    time: Option<f64>,
-    picture: bool,
+    selection: &Selection,
     plan_view: bool,
-    override_level: Option<Appearance>,
-) -> Result<(Value, Option<Vec<u8>>), Failure> {
-    let n = select(root, revision)?;
-    let dir = path(root, n);
-    let doc = Document::parse(&read(&dir.join("scene.json"))?)?;
-    let default_frame = match &doc {
-        Document::Animated(a) if time.is_none() && frame.is_none() => Some(a.preview_frame()),
-        _ => None,
-    };
-    let (scene, mut report) = Selection::at(frame.or(default_frame), time)?.resolve(doc)?;
-    let appearance = override_level.unwrap_or(super::at_revision(root, n)?);
-    report["appearance"] = json!(appearance);
-    let intent = load_intent(root, n)?;
-    if !picture {
-        let mut current = intent;
-        let check = eirru_direct::solve(&mut current)?;
-        report["validation"] = check.validation;
-        report["layout"] = check.layout;
-        return Ok((report, None));
+    level: Option<Appearance>,
+) -> Result<(eirru_core::Scene, Value, Appearance), Failure> {
+    let source = snapshot(root, revision)?;
+    let appearance = level.unwrap_or(source.appearance);
+    let (mut scene, mut report) = selection.preview(source.doc)?;
+    if plan_view {
+        let intent = source.intent.ok_or_else(|| {
+            Failure::input(
+                "INVALID_PROJECT",
+                "intent",
+                "俯视图需要该版本的 intent.json",
+            )
+        })?;
+        scene = preview::overhead(&intent, &scene, appearance)?;
+        report["output"] = json!(scene.output());
+        report["projections"] = json!(scene.projections());
     }
-    let view = if plan_view {
-        preview::overhead(&intent, &scene, appearance)?
-    } else {
-        scene
-    };
-    let image = Renderer::new()?.render_with(&view, appearance)?;
-    let mut data = Vec::new();
-    image
-        .write_png(&mut data)
-        .map_err(|e| Failure::file("PNG_ERROR", &dir, e))?;
     report["view"] = json!(if plan_view { "plan" } else { "camera" });
-    report["output"] = json!(view.output());
-    report["projections"] = json!(view.projections());
-    report["camera"] = json!(view.camera());
-    Ok((report, Some(data)))
+    report["camera"] = json!(scene.camera());
+    Ok((scene, report, appearance))
 }
 
-pub fn video_export(
+pub(crate) fn cached_video(
     root: &Path,
     revision: Option<u64>,
     override_level: Option<Appearance>,
@@ -210,6 +191,10 @@ fn current_video(dest: &Path, mut manifest: Value, guide: &Prompt) -> Result<Val
     manifest["prompt"] = json!(guide.text);
     manifest["prompt_short"] = json!(guide.short_text);
     manifest["appearance"] = json!(guide.appearance);
-    manifest["directory"] = json!(dest);
+    manifest["directory"] = json!(dest.canonicalize().map_err(|e| Failure::file(
+        "READ_ERROR",
+        dest,
+        e
+    ))?);
     Ok(manifest)
 }
