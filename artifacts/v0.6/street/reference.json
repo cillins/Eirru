@@ -48,7 +48,7 @@
       "video": "director/reference.mp4"
     }
   ],
-  "portable": true,
+  "portable": false,
   "preview_frame": 67,
   "revision": 1,
   "scene_id": "street",
@@ -57,7 +57,7 @@
   "time_s": 2.7916666666666665,
   "version": "0.6.0",
   "video": true,
-  "viewer": "compare.html",
+  "viewer": null,
   "walk_model": "grounded-v2",
   "width": 1280
 }

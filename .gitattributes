@@ -1,0 +1,2 @@
+# Offline review exports embed video and images. Keep the CLI template in source statistics.
+artifacts/**/*.html linguist-generated

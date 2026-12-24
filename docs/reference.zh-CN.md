@@ -2,13 +2,13 @@
 
 自定义几何和机位见 [Agent 建模 API](agent-api.zh-CN.md)。在场景里保持 `output.pass="clay"`，渲染时用 `--appearance` 选择外观。
 
-优先用导演白模确定镜头和节奏。在 [双人交锋](../artifacts/v0.8/duel.html) 或 [过街](../artifacts/v0.8/street.html) 里编辑提示词、保存视频，具体用法见[视频生成时怎么用](#视频生成时怎么用)。
+优先用导演白模确定镜头和节奏。可以直接下载[双人交锋和过街样片及配套提示词](showcase.zh-CN.md#直接试一条视频)，具体用法见[视频生成时怎么用](#视频生成时怎么用)。
 
 需要分清两个人的出手顺序、接触点和闪避时机时，使用 **动作白模**。只指定走位、让行时机、遮挡和运镜时，使用 **导演白模**。让视频模型参考具体步态时，使用 **极简剪影**。检查关节摆动可以切到骨架，检查道具体积或灯光可以切到体块或白模。
 
-[双人交锋视频](../artifacts/v0.7/duel/action/reference.mp4) · [六档审片页](../artifacts/v0.7/duel/compare.html#action) · [动作与机位验收](verification/v0.7.zh-CN.md)
+[双人交锋视频](../artifacts/v0.7/duel/action/reference.mp4) · [六档同帧对比](../artifacts/v0.7/duel/comparison.png) · [动作与机位验收](verification/v0.7.zh-CN.md)
 
-[导演白模过街视频](../artifacts/v0.6/street/director/reference.mp4) · [过街五档切换页](../artifacts/v0.6/street/compare.html#director) · [过街调度与机位复核](verification/v0.6.zh-CN.md)
+[导演白模过街视频](../artifacts/v0.6/street/director/reference.mp4) · [过街五档同帧对比](../artifacts/v0.6/street/comparison.png) · [过街调度与机位复核](verification/v0.6.zh-CN.md)
 
 [上坡、横穿和下坡](../artifacts/v0.5/turn/reference.mp4) · [翻坡跟拍](../artifacts/v0.5/hill/minimal/reference.mp4) · [极简过街](../artifacts/v0.5/street/minimal/reference.mp4) · [原速侧拍](../artifacts/v0.5/profile/minimal/reference.mp4) · [行走与转身](../artifacts/v0.5/orbit/reference.mp4) · [穿过门洞](../artifacts/v0.5/through/reference.mp4) · [新旧步态对比](../artifacts/v0.5/comparison.mp4)
 
@@ -16,13 +16,22 @@ V0.5 会把已有的 `walk` 动作按身高、速度和路程分配步长。脚�
 
 ## 直接试用
 
-在 [坡面转弯离线页](../artifacts/v0.5/footing/compare.html) 点「接地检查」，橙色表示人物右脚，蓝色表示左脚。抬脚时该点消失。点「半速」可放慢预览，点「定位转弯」会跳到下一次转身并暂停。标记按原始机位投影，随画面缩放。接地检查的彩色圆点只在预览中显示，保存的 MP4 保留场景本身的地面刻度。[地面刻度与干净片源的区别](footing.zh-CN.md)
+需要交互审片时，在源码仓库根目录生成单文件页。以下命令需要可用的图形设备、FFmpeg 和 ffprobe。
 
-在文件夹中打开 [双人交锋](../artifacts/v0.8/duel.html)，无需启动服务。V0.8 的六档页面默认选中导演白模，显示简短版提示词。按 `1` 到 `6` 或点击模式按钮即可切换。`#action` 和 `#director` 分别进入动作白模和导演白模。暂停后用左右方向键或上、下一帧按钮逐帧查看，拖动进度条可直接定位。切换时保留当前播放时间和暂停状态。切到动作白模，在 **第 67 帧** 能同时看到出拳、格挡、汽车和斑马线。帧号从 0 开始。
+```sh
+BIN=./target/release/eirru
+mkdir -p out
+PAIR=$(mktemp -d ./out/duel-review.XXXXXX)
+"$BIN" reference examples/duel.json --all --video --portable --out "$PAIR"
+```
+
+用浏览器打开 `$PAIR/compare.html`，无需启动服务。页面默认选中导演白模，显示简短版提示词。按 `1` 到 `6` 或点击模式按钮即可切换。`#action` 和 `#director` 分别进入动作白模和导演白模。暂停后用左右方向键或上、下一帧按钮逐帧查看，拖动进度条可直接定位。切换时保留当前播放时间和暂停状态。切到动作白模，在 **第 67 帧** 能同时看到出拳、格挡、汽车和斑马线。帧号从 0 开始。
 
 双人审片页上方的色点对应甲、乙。在动作白模中，「下一次交锋」跳转到下一个出拳时刻并暂停，也可以用 01 至 08 直接定位。点「接地检查」查看甲的脚底，再点「人物甲」切到乙。切换到导演白模时，脚底标记自动关闭。
 
-[![侧拍，左上骨架、右上极简、左下体块、右下白模](../artifacts/v0.5/profile/comparison.png)](../artifacts/v0.5/profile/compare.html)
+检查上坡、转弯和下坡时的脚底支撑点，参见[接地检查与原速片源](footing.zh-CN.md#用固定机位看脚有没有滑)。
+
+![侧拍，左上骨架、右上极简、左下体块、右下白模](../artifacts/v0.5/profile/comparison.png)
 
 | 按键 | `--appearance` | 画面信息 | 适合检查 |
 | --- | --- | --- | --- |
@@ -113,7 +122,9 @@ eirru --json reference street --revision 1 --video --reuse --appearance minimal
 
 ## 视频生成时怎么用
 
-打开 [双人交锋离线页](../artifacts/v0.8/duel.html) 或 [单人过街离线页](../artifacts/v0.8/street.html)，保留「导演白模」。点「保存参考视频」，把保存的 MP4 放入视频模型的参考视频输入框。点「复制提示词」粘贴到文字输入框。若浏览器阻止剪贴板操作，页面会全选文字，按复制快捷键即可。画面不带编辑器和标记。
+从[双人交锋和过街示例](showcase.zh-CN.md#直接试一条视频)选择同一行的 MP4 和提示词，将视频放入模型的参考视频输入框，再粘贴文字。两条原速片都是导演白模，画面不带编辑器和标记。
+
+如果已[生成离线审片页](#直接试用)，可在页面上选择「导演白模」，点「保存参考视频」和「复制提示词」。若浏览器阻止剪贴板操作，页面会全选文字，按复制快捷键即可。
 
 - **简短版**写明人物对应、镜头、走位和关键事件，尽量把具体表演交给模型。可在末尾加上角色、服装、时代或灯光要求。
 - **分段版**写明实际取样时长、段落起止、来车方向和经过斑马线的时机。用同一条视频、相同模型设置、相同附加要求，对照两段文字的效果。如果可以固定种子，保持种子一致。

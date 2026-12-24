@@ -62,6 +62,27 @@ fn equal(a: impl AsRef<Path>, b: impl AsRef<Path>) {
     );
 }
 
+fn review_prompts(html: &str) -> Value {
+    let encoded = html
+        .split_once("const promptSources=")
+        .unwrap()
+        .1
+        .split_once("atob('")
+        .unwrap()
+        .1
+        .split_once("')")
+        .unwrap()
+        .0;
+    let prompts: Value = serde_json::from_slice(&STANDARD.decode(encoded).unwrap()).unwrap();
+    assert_eq!(prompts.as_object().unwrap().len(), LEVELS.len());
+    for level in LEVELS {
+        for key in ["text", "short_text"] {
+            assert!(!prompts[level][key].as_str().unwrap().trim().is_empty());
+        }
+    }
+    prompts
+}
+
 #[test]
 #[ignore = "requires headless GPU"]
 fn same_camera_six_modes_and_a_restorable_project_setting() {
@@ -634,18 +655,7 @@ fn a_portable_page_embeds_exact_assets_without_scene_data_in_the_script() {
         let dir = root.join(folder);
         let html = fs::read_to_string(dir.join("compare.html")).unwrap();
         assert!(!html.contains("</script><test>"));
-        let encoded = html
-            .split_once("const promptSources=")
-            .unwrap()
-            .1
-            .split_once("atob('")
-            .unwrap()
-            .1
-            .split_once("')")
-            .unwrap()
-            .0;
-        let prompts: Value = serde_json::from_slice(&STANDARD.decode(encoded).unwrap()).unwrap();
-        assert_eq!(prompts.as_object().unwrap().len(), 6);
+        let prompts = review_prompts(&html);
         assert_eq!(prompts["director"]["text"], result["prompt"]);
         for p in prompts.as_object().unwrap().values() {
             for key in ["text", "short_text"] {
@@ -662,10 +672,13 @@ fn a_portable_page_embeds_exact_assets_without_scene_data_in_the_script() {
         let entries: Value = serde_json::from_str(archive).unwrap();
         let entries = entries.as_object().unwrap();
         assert_eq!(entries.len(), if video { 14 } else { 8 });
-        assert!(entries.contains_key("director/preview.png"));
-        assert!(entries.contains_key("action/preview.png"));
-        assert_eq!(entries.contains_key("action/reference.mp4"), video);
-        assert_eq!(entries.contains_key("director/reference.mp4"), video);
+        for level in LEVELS {
+            assert!(entries.contains_key(&format!("{level}/preview.png")));
+            assert_eq!(
+                entries.contains_key(&format!("{level}/reference.mp4")),
+                video
+            );
+        }
         for (name, data) in entries {
             let bytes = STANDARD.decode(data.as_str().unwrap()).unwrap();
             assert!(

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Cross-check the two published V0.8 prompt pairs against the actual MP4s.
 
-Reads the standalone pages directly. No browser, rendering or model access.
-The same check runs in the macOS handoff with ffmpeg and ffprobe installed.
+Uses the archived clips and prompt files with ffmpeg and ffprobe.
+The reference acceptance tests check freshly generated review pages.
 """
-import base64
 import json
 import math
 import subprocess
@@ -19,28 +18,14 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def check_page(name, video, prompt):
-    html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
-    archive = json.loads(html.split("const archive=", 1)[1].split(";\n", 1)[0])
-    encoded = html.split("const promptSources=", 1)[1].split("atob('", 1)[1].split("')", 1)[0]
-    prompts = json.loads(base64.b64decode(encoded, validate=True))
-    assert set(prompts) == {"director", "action", "pose", "minimal", "clay", "structure"}
-    for mode, texts in prompts.items():
-        assert all(texts[key] for key in ("short_text", "text"))
-        assert mode + "/reference.mp4" in archive
-    for key in ("text", "short_text"):
-        assert prompts["director"][key] == prompt[key]
-    assert base64.b64decode(archive["director/reference.mp4"], validate=True) == video
-    return len(prompts)
-
-
 def verify(name, baseline):
     rev = ROOT / name / "rev-000001"
     folder = rev / "video"
     prompt = load(folder / "prompt.json")
     doc = load(folder / "resolved.json")
     video = folder / "reference.mp4"
-    content = video.read_bytes()
+    digest = sha256(video.read_bytes()).hexdigest()
+    assert digest == load(ROOT / "verification.json")[name]["video_sha256"]
     assert prompt["scene_id"] == doc["id"] == name
     assert prompt["revision"] == doc["revision"] == 1
     assert prompt["appearance"] == "director" and prompt["medium"] == "video"
@@ -50,7 +35,6 @@ def verify(name, baseline):
         assert data == (rev / file).read_bytes() == (prompt[key] + "\n").encode()
     for file in ("reference.mp4", "trajectory.jsonl", "poses.jsonl"):
         assert (folder / file).read_bytes() == (ART / baseline / name / "director" / file).read_bytes()
-    modes = check_page(name, content, prompt)
 
     stream = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
@@ -116,9 +100,9 @@ def verify(name, baseline):
     return {
         "frames": len(rows), "fps": fps, "duration_s": prompt["duration_s"],
         "opening": samples, "stop_s": stop, "vehicle_center_s": round(pass_s, 4),
-        "cross_s": cross, "first_cross_frame": first, "embedded_modes": modes,
+        "cross_s": cross, "first_cross_frame": first,
         "short_chars": len(prompt["short_text"]), "full_chars": len(prompt["text"]),
-        "video_sha256": sha256(content).hexdigest(),
+        "video_sha256": digest,
     }
 
 

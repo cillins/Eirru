@@ -105,10 +105,11 @@ fn paired_crossing_round_trips_as_a_movie_and_a_frame_addressable_six_mode_revie
         assert_eq!(cues[k]["frame"], frame);
         assert_eq!(cues[k]["response"], beats[k]["response"]);
     }
-    let movie = STANDARD
-        .decode(archive["action/reference.mp4"].as_str().unwrap())
-        .unwrap();
-    assert!(movie == fs::read(shot.join("reference.mp4")).unwrap());
+    for level in LEVELS {
+        let file = format!("{level}/reference.mp4");
+        let movie = STANDARD.decode(archive[&file].as_str().unwrap()).unwrap();
+        assert!(movie == fs::read(dir.join(&file)).unwrap(), "{file}");
+    }
     let replay = cli(
         &root,
         &[

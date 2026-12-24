@@ -19,14 +19,14 @@
 
 ## 直接试一条视频
 
-[![双人交锋的导演白模视频和可编辑提示词](../artifacts/v0.8/duel-1080.png)](../artifacts/v0.8/duel.html)
+[![双人交锋的导演白模预览，点击查看原速视频](../artifacts/v0.8/duel/rev-000001/video/preview.png)](../artifacts/v0.8/duel/rev-000001/video/reference.mp4)
 
-| 8 秒镜头 | 在浏览器里编辑 | 给模型的原速片 | 配套文字 |
+| 8 秒镜头 | 可编辑场景 | 给模型的原速片 | 配套文字 |
 | --- | --- | --- | --- |
-| 双人近身交锋 | [打开离线页](../artifacts/v0.8/duel.html) | [MP4](../artifacts/v0.8/duel/rev-000001/video/reference.mp4) | [简短版](../artifacts/v0.8/duel/rev-000001/prompt-short.txt) · [分段版](../artifacts/v0.8/duel/rev-000001/prompt.txt) |
-| 单人让车过街 | [打开离线页](../artifacts/v0.8/street.html) | [MP4](../artifacts/v0.8/street/rev-000001/video/reference.mp4) | [简短版](../artifacts/v0.8/street/rev-000001/prompt-short.txt) · [分段版](../artifacts/v0.8/street/rev-000001/prompt.txt) |
+| 双人近身交锋 | [JSON](../artifacts/v0.8/duel/rev-000001/scene.json) | [MP4](../artifacts/v0.8/duel/rev-000001/video/reference.mp4) | [简短版](../artifacts/v0.8/duel/rev-000001/prompt-short.txt) · [分段版](../artifacts/v0.8/duel/rev-000001/prompt.txt) |
+| 单人让车过街 | [JSON](../artifacts/v0.8/street/rev-000001/scene.json) | [MP4](../artifacts/v0.8/street/rev-000001/video/reference.mp4) | [简短版](../artifacts/v0.8/street/rev-000001/prompt-short.txt) · [分段版](../artifacts/v0.8/street/rev-000001/prompt.txt) |
 
-打开任一离线页，点「保存参考视频」和「复制提示词」。将 MP4 放进目标模型的视频参考输入框，再贴入文字。先用简短版看模型能否补全自然动作，再用同一段参考片和相同设置试分段版。重点看两人是否互换身份、交手是否有先后、车尾通过后才起步，以及是否照搬了球头柱身或标识色。页面支持直接改字，关闭前可用「保存 TXT」保留修改。
+下载同一行的 MP4 和提示词。将 MP4 放进目标模型的视频参考输入框，先粘贴简短版，再用同一段参考片和相同设置试分段版。重点看两人是否互换身份、交手是否有先后、车尾通过后才起步，以及是否照搬了球头柱身或标识色。需要在浏览器里编辑文字或逐帧检查时，按下节命令生成离线审片页。
 
 ## 为自己的镜头生成提示词
 
@@ -49,11 +49,11 @@ GUIDE=$(mktemp -d ./out/guide.XXXXXX)
 
 [![甲在斑马线前出拳，乙抬手格挡，蓝色汽车从身后驶过](../artifacts/v0.7/duel/action/preview.png)](../artifacts/v0.7/duel/action/reference.mp4)
 
-[播放 8 秒原速片](../artifacts/v0.7/duel/action/reference.mp4) · [离线审片和六档切换](../artifacts/v0.7/duel/compare.html#action) · [同镜头导演白模](../artifacts/v0.7/duel/director/reference.mp4) · [可编辑项目](../artifacts/v0.7/duel-project/) · [逐帧核对结果](verification/v0.7.zh-CN.md)
+[播放 8 秒原速片](../artifacts/v0.7/duel/action/reference.mp4) · [六档同帧对比](../artifacts/v0.7/duel/comparison.png) · [同镜头导演白模](../artifacts/v0.7/duel/director/reference.mp4) · [可编辑项目](../artifacts/v0.7/duel-project/) · [逐帧核对结果](verification/v0.7.zh-CN.md)
 
 橙红色的甲走出酒吧，紫色的乙从右侧迎上。两人在路边错步交手，车开过后侧步过街，最后保持戒备。沿用原片的 8 秒连续背后跟拍和车辆时序。球头、球拳和简化四肢保留接触、闪避和重心变化，服装与面部留给视频模型生成。
 
-审片页点 **02** 查看第 67 帧的格挡，点 **03** 或 **06** 检查下潜。打开「接地检查」，点「人物甲」切到乙。交锋编号、人物标识和支撑点只在页面上显示。给视频模型用单独的 [MP4](../artifacts/v0.7/duel/action/reference.mp4)。
+运行以下命令后，在浏览器打开 `$PAIR/review/compare.html`。按 `6` 切到动作白模，点 **02** 查看第 67 帧的格挡，点 **03** 或 **06** 检查下潜。打开「接地检查」，点「人物甲」切到乙。交锋编号、人物标识和支撑点只在页面上显示。
 
 ```sh
 BIN=./target/release/eirru
@@ -72,7 +72,7 @@ macOS 交付包使用 `BIN=./bin/eirru`。已准备好的 [场景 JSON](../examp
 
 [![人物在路边等车，橙红色球头柱身与蓝色车辆在斑马线前相遇](../artifacts/v0.6/street/director/preview.png)](../artifacts/v0.6/street/director/reference.mp4)
 
-[播放 8 秒过街视频](../artifacts/v0.6/street/director/reference.mp4) · [V0.6 五档存档](../artifacts/v0.6/street/compare.html#director) · [逐帧验收记录](verification/v0.6.zh-CN.md)
+[播放 8 秒过街视频](../artifacts/v0.6/street/director/reference.mp4) · [V0.6 五档同帧对比](../artifacts/v0.6/street/comparison.png) · [逐帧验收记录](verification/v0.6.zh-CN.md)
 
 用原过街项目的第 1 版直接导出。若使用 macOS arm64 交付包，把第一行改为 `BIN=./bin/eirru`。
 
@@ -83,20 +83,20 @@ SHOT=$(mktemp -d ./out/director.XXXXXX)
 "$BIN" reference artifacts/v0.3/street --revision 1 --appearance director --video --out "$SHOT/street"
 ```
 
-原速视频保存在 `$SHOT/street/reference.mp4`。中文也可写 `--appearance 导演白模`。在新导出的对比页按 `5` 切换到导演白模，`1` 到 `4` 仍对应原有四档。
+原速视频保存在 `$SHOT/street/reference.mp4`。中文也可写 `--appearance 导演白模`。需要切换档位时，按[六档对比示例](#同一镜头切换六种参考)导出审片页。
 
 ## 需要具体步态时
 
 **脚底逆运动学（IK）默认启用。** 行走时锁住承重的脚跟或前掌，脚底随坡面倾斜。转身时先把重心移到支撑腿，再抬起另一只脚调整方向。原项目可以直接重新导出，旧 MP4 保持原样。
 
 - 给视频模型使用的原速极简片源有 [上坡转弯再下坡](../artifacts/v0.5/turn/reference.mp4)、[翻坡侧拍](../artifacts/v0.5/hill/minimal/reference.mp4) 和 [垫上转身](../artifacts/v0.5/pivot/reference.mp4)。
-- 人工审片可打开 [坡面转弯四档页](../artifacts/v0.5/footing/compare.html) 或 [翻坡四档页](../artifacts/v0.5/hill/compare.html)，也可以看 [V0.4.1 与 V0.5 同机位对比](../artifacts/v0.5/comparison.mp4)。[接地用法与验收记录](footing.zh-CN.md)
+- 人工审片可看 [坡面转弯四档对比图](../artifacts/v0.5/footing/comparison.png)、[翻坡四档对比图](../artifacts/v0.5/hill/comparison.png) 和 [V0.4.1 与 V0.5 同机位对比片](../artifacts/v0.5/comparison.mp4)。要检查脚底支撑点，按[接地指南](footing.zh-CN.md#用固定机位看脚有没有滑)生成交互预览。
 
-[![坡面转弯的离线预览，开启接地检查后可见双脚支撑点](../artifacts/v0.5/inspection.png)](../artifacts/v0.5/footing/compare.html)
+[![坡面转弯的离线预览，开启接地检查后可见双脚支撑点](../artifacts/v0.5/inspection.png)](footing.zh-CN.md#用固定机位看脚有没有滑)
 
 ## 同一镜头切换六种参考
 
-用浏览器打开 [双人交锋](../artifacts/v0.8/duel.html)。按数字键 `1` 到 `6` 切换模式，用左右方向键逐帧检查。`5` 是导演白模，`6` 是动作白模。除导演白模外，其余档位可以打开「接地检查」查看支撑点，「定位转弯」会暂停在下一次转身的起点。两者和「半速」都只影响预览。上面的坡面转弯审片页自带地面刻度，给视频模型请使用无刻度的[原速片源](../artifacts/v0.5/turn/reference.mp4)。
+以下命令生成侧拍视频和过街审片页。用浏览器打开 `$TAKE/review/compare.html`，按数字键 `1` 到 `6` 切换模式，用左右方向键逐帧检查。`5` 是导演白模，`6` 是动作白模。除导演白模外，其余档位可以打开「接地检查」查看支撑点。「接地检查」和「半速」都只影响预览。
 
 ```sh
 BIN=./target/release/eirru

@@ -60,6 +60,7 @@ pub fn compare(dir: &Path) -> Value {
     let mut unique = HashSet::new();
     let html = fs::read_to_string(dir.join("compare.html")).unwrap();
     assert!(html.contains("select('director')") && !html.contains("{{"));
+    let prompts = review_prompts(&html);
     let records = get(dir.join("reference.json"));
     assert_eq!(records["primary_appearance"], "director");
     for file in ["prompt.txt", "prompt-short.txt", "prompt.json"] {
@@ -71,6 +72,9 @@ pub fn compare(dir: &Path) -> Value {
         assert_eq!(record["appearance"], *level);
         let guide = get(folder.join("prompt.json"));
         assert_eq!(guide["appearance"], *level);
+        for key in ["text", "short_text"] {
+            assert_eq!(prompts[*level][key], guide[key], "{level} {key}");
+        }
         assert_eq!(record["paths"]["prompt"], "prompt.txt");
         assert_eq!(
             guide["text"],

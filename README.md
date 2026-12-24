@@ -192,7 +192,7 @@ cargo test --workspace --locked
 | `python3 scripts/verify-model-cli.py` | 21 个函数逐项对照 SDK，运行 CLI 帮助示例和六份 JSON，检查双椅局部修改、移门切镜与车站净空 | 临时目录，完成后自动清理 |
 | `python3 scripts/verify-library.py` | 归档两个剧本版本、提取资产、重放 22 镜并核对轨迹和提示词 | `out/acceptance/library/` |
 
-以下命令直接复核 `artifacts/` 中的历史样片，结果输出到终端。
+以下命令直接复核 `artifacts/` 中的历史样片，结果输出到终端。`verify-prompts.py` 用存档视频和轨迹核对提示词中的角色、动作顺序与时机。需要交互审片时，可[按需生成离线页](docs/reference.zh-CN.md#直接试用)。`accept-reference.sh` 会验证新生成的页面。
 
 ```sh
 python3 scripts/verify-walk.py

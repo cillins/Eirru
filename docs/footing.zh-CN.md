@@ -6,18 +6,28 @@
 
 ## 用固定机位看脚有没有滑
 
-打开 [坡面转弯四档页](../artifacts/v0.5/footing/compare.html)，选「接地检查」。地面刻度沿水平方向每隔 0.5 米一条。橙点代表人物右脚的支撑点，蓝点代表左脚。抬起的脚不画点。随着脚跟落地、脚掌放平和前掌蹬离，承重点会在鞋底转移。判断滑动时，观察同一承重点在同一段支撑期间是否偏离地面位置。
+先看[带刻度的转弯视频](../artifacts/v0.5/footing/minimal/reference.mp4)或[四档同帧对比图](../artifacts/v0.5/footing/comparison.png)。需要逐帧检查时，在源码仓库根目录运行以下命令。导出视频需要可用的图形设备、FFmpeg 和 ffprobe。
 
-[![坡面上的双脚交接，一只脚以脚跟着地，另一只脚以前掌蹬离](../artifacts/v0.5/inspection.png)](../artifacts/v0.5/footing/compare.html)
+```sh
+BIN=./target/release/eirru
+mkdir -p out
+REVIEW=$(mktemp -d ./out/foot-review.XXXXXX)
+"$BIN" reference examples/footing-turn.json --video --all --portable --out "$REVIEW/turn"
+"$BIN" reference examples/footing-hill.json --video --all --portable --out "$REVIEW/hill"
+```
+
+在浏览器打开 `$REVIEW/turn/compare.html`，按 `2` 切到极简剪影，选「接地检查」。地面刻度沿水平方向每隔 0.5 米一条。橙点代表人物右脚的支撑点，蓝点代表左脚。抬起的脚不画点。随着脚跟落地、脚掌放平和前掌蹬离，承重点会在鞋底转移。判断滑动时，观察同一承重点在同一段支撑期间是否偏离地面位置。
+
+![坡面上的双脚交接，一只脚以脚跟着地，另一只脚以前掌蹬离](../artifacts/v0.5/inspection.png)
 
 - 点「定位转弯」停在第 76 帧，再点一次到第 141 帧。按左右方向键逐帧检查。第 46 帧是上坡时的双脚交接，第 111 帧横穿坡面，第 184 帧正在下坡。帧号从 0 开始。
 - 按 `1` 至 `4` 切换骨架、极简剪影、简化体块和白模。点「半速」可把预览放慢到 0.5 倍，下载的 MP4 维持原速。检查点只在页面显示。刻度属于审片场景，给生成模型请用上方无刻度片源。
-- [连续翻坡四档页](../artifacts/v0.5/hill/compare.html) 使用跟拍机位。机位移动时，锁在地面的点会随透视改变屏幕位置。多人物镜头的页面显示动作列表中第一位行走或转身的人物，完整数据按人物分别导出。检查点按相机投影显示，可能透过遮挡物可见。
-- 两个页面均已内嵌四档视频，可离线单独打开。新版默认应用脚底 IK。已有场景重新导出即可，已保存的影片和历史版本不会被改写。
+- `$REVIEW/hill/compare.html` 对应[连续翻坡](../artifacts/v0.5/hill/comparison.png)，使用跟拍机位。机位移动时，锁在地面的点会随透视改变屏幕位置。检查点按相机投影显示，可能透过遮挡物可见。
+- 新导出的页面内嵌六档视频，可离线单独打开。导演白模不显示脚底支撑点，检查步态时请切换到有四肢的档位。重新导出不会修改已有视频或项目历史。
 
 ## 自己生成一条
 
-在项目根目录执行，解压版使用 `BIN=./bin/eirru`。仅验证需要的文件都在项目内，导出 MP4 还需可用的 GPU、FFmpeg（libx264）和 ffprobe。
+在源码仓库根目录执行。只运行 `validate` 无需图形设备。修改坡度的命令使用 `jq`。
 
 ```sh
 BIN=./target/release/eirru
@@ -27,11 +37,10 @@ RUN=$(mktemp -d ./out/footing.XXXXXX)
 jq '.sequence.slope.grade = 0.15' "$RUN/bend/rev-000001/intent.json" > "$RUN/grade.json"
 "$BIN" edit "$RUN/bend" --intent "$RUN/grade.json" --base-revision 1 --lock camera --video
 "$BIN" validate examples/footing-turn.json --all-frames --json
-"$BIN" reference examples/footing-turn.json --video --all --portable --out "$RUN/check"
 "$BIN" animate examples/footing-hill.json --appearance minimal --out "$RUN/hill"
 ```
 
-上例用 `jq` 生成修改后的意图，也可手动编辑副本。使用 `studio` 空场地和一名行人，在 `sequence.slope.grade` 填写有符号的坡度比，如 `0.18` 表示上坡 18%。距离按水平投影计算，折返时表示单程。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
+也可手动编辑意图副本。使用 `studio` 空场地和一名行人，在 `sequence.slope.grade` 填写有符号的坡度比，如 `0.18` 表示上坡 18%。距离按水平投影计算，折返时表示单程。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
 
 | 镜头 | 调度说明 | `sequence.slope` |
 | --- | --- | --- |
