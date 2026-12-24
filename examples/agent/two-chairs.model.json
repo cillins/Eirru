@@ -1,0 +1,30 @@
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"floor","op":"box","center":[0,-0.08,0],"size":[14,0.16,14],"tint":[0.59,0.58,0.55]},
+    {"id":"door","op":"opening","shape":"arch","width":1.8,"height":2.68},
+    {"id":"wall","op":"extrude","outline":[10,4],"depth":0.24,"openings":{"$ref":"door"}},
+    {"id":"reveal","op":"opening","shape":"arch","width":1.64,"height":2.6},
+    {"id":"lining","op":"extrude","outline":[2,2.84],"depth":0.16,"at":[0,0,-0.2],"openings":{"$ref":"reveal"},"tint":[0.42,0.43,0.44]},
+    {"id":"base","op":"box","center":[0,0.07,0.14],"size":[4.1,0.14,0.05],"tint":[0.46,0.46,0.44]},
+    {"id":"skirting","op":"array_grid","template":{"$ref":"base"},"rows":1,"columns":2,"spacing":[5.9,0]},
+
+    {"id":"leg","op":"rod","start":[0,0,0],"end":[0,0.42,0],"diameter":0.044,"tint":[0.22,0.23,0.23]},
+    {"id":"legs","op":"array_grid","template":{"$ref":"leg"},"rows":2,"columns":2,"spacing":[0.44,0.42]},
+    {"id":"seat","op":"round_box","center":[0,0.45,0],"size":[0.58,0.1,0.55],"radius":0.04,"tint":[0.44,0.46,0.45]},
+    {"id":"post","op":"rod","start":[0,0.43,-0.21],"end":[0,0.95,-0.29],"diameter":0.04,"tint":[0.22,0.23,0.23]},
+    {"id":"posts","op":"array_grid","template":{"$ref":"post"},"columns":2,"rows":1,"spacing":[0.44,0]},
+    {"id":"back","op":"round_box","center":[0,0.84,-0.27],"size":[0.59,0.24,0.085],"radius":0.04,"rotation_deg":[-9,0,0],"tint":[0.44,0.46,0.45]},
+    {"id":"chair","op":"asset","label":"靠背椅","parts":[{"$ref":"legs"},{"$ref":"seat"},{"$ref":"posts"},{"$ref":"back"}]},
+    {"id":"left_chair","op":"instance","asset":{"$ref":"chair"},"at":[-1.6,0,0.85],"yaw_deg":22},
+    {"id":"right_chair","op":"instance","asset":{"$ref":"chair"},"at":[1.6,0,0.85],"yaw_deg":-22},
+
+    {"id":"two-chairs","op":"scene",
+      "items":[{"$ref":"floor"},{"$ref":"wall"},{"$ref":"lining"},{"$ref":"skirting"},
+        {"$ref":"left_chair"},{"$ref":"right_chair"},
+        {"id":"actor","kind":"mannequin","feet":[0,0,0.85],"height":1.75,"forward":[1,0,0]}],
+      "camera":{"eye":[0,1.5,6.2],"target":[0,1.15,0.85],"up":[0,1,0],"fov_y_deg":31,"near":0.05,"far":60},
+      "output":{"width":1280,"height":720,"pass":"clay"}
+    }
+  ]
+}

@@ -1,11 +1,17 @@
 # Eirru · Agent 建模 API
 
-**用 Python 生成几何，用 CLI 校验、预览和导出。** 简单静帧直接编辑 JSON。一次提交整个场景，几千个部件也只需一次 `render`。已有明确坐标时跳过 `build`、MCP 和资产入库。
+**单个部件用 `eirru model`，整场用 `eirru model batch`。** CLI 原生支持 21 个通用建模函数。可直接用 JSON 编排部件、资产、机位和时间线。需要动态循环、自定义数学函数或自动骨骼时可用 Python SDK。已有明确坐标时跳过 `build`、MCP 和资产入库。
 
 | 任务 | 从哪里开始 | 得到什么 |
 | --- | --- | --- |
+| 首次搭景或只改一个实例 | [CLI 建模上手](cli-modeling.zh-CN.md) → [双椅](../examples/agent/two-chairs.model.json) | 不改机位，移动右椅并核对结果 |
+| 用命令行试造型、重复搭景 | [原生 CLI 建模](#原生-cli-建模) → [拱门步道](../examples/agent/arcade.model.json) | 可复用步骤和可直接渲染的 JSON |
+| 用一个 JSON 文件编排完整预演 | [两镜移门](../examples/agent/sliding-doors.model.json) → [四镜跨河车站](../examples/agent/river-station.model.json) · [六个示例的用法](modeling.zh-CN.md#用-json-搭景) | 物体运动、机位、切镜和提示词 |
 | 放物体、改尺寸、试机位 | [静帧模板](../examples/agent/scene.json) → `validate` → `render` | 可编辑场景、投影、PNG |
 | 弯梁、屋檐、船身、沿路摆放和贴地 | [白模建模指南](modeling.zh-CN.md) → [步桥](../examples/agent/footbridge.py) 或 [小艇穿桥](../examples/agent/skiff.py) | 可改尺寸、路径与截面的造型 |
+| 凹轮廓、门洞、轮胎、弯道边线 | [月亮门与车轮](modeling.zh-CN.md#月亮门与车轮) → [庭院](../examples/agent/moongate.py) 或 [滚动车轮](../examples/agent/wheel.py) | 真实通孔、中空轮胎和多条共用控制点的路径 |
+| 成排座椅、移动整组、给通道留空 | [整组定位与排列](#整组定位与排列) → [候机厅](../examples/agent/lounge.py) | 按实际外沿测量净宽，改变行列数仍保留过道 |
+| 圆角、渐缩立柱、弯梁、闭合环梁 | [倒角、形变与闭合扫掠](#倒角形变与闭合扫掠) → [圆亭](../examples/agent/rotunda.py) | 可复用的立柱、连续环梁与固定位置的树群 |
 | 造重复结构、控制人物和镜头 | [柱廊生成器](../examples/agent/colonnade.py) → `validate --all-frames` → `animate` | 动画 JSON、逐帧轨迹、参考片 |
 | 升桥、转弯、跳跃、组合关节、多机位剪辑 | [关键帧示例](../examples/agent/keyframes.py) → [关键帧与切镜](#关键帧与切镜) | 同一条时间线上的可编辑动画 |
 | 写入镜头意图、关键事件，拆成独立参考片 | [镜头语义与独立分镜](#镜头语义与独立分镜) | 每镜 MP4、首尾图和镜内提示词 |
@@ -28,8 +34,80 @@ python3 "$INIT"
 
 - 检查退出码为 0、`ok` 为 `true` 且 `version` 符合要求，核对 `frames` 和 `warnings`。当前柱廊示例共 96 帧。
 - 后续建模复用 `root`、`bin` 和 `sdk`。`scene` 和 `preview` 指向本地示例场景和预览图。加 `--no-preview` 时，`preview` 为 `null`。
-- 有 `guide` 和 `modeling` 时，它们分别指向建模说明与白模造型指南。仅建模时按需打开。
+- `guide` 指向 Agent 建模说明，`cli_modeling` 指向 CLI 上手指南，`modeling` 指向白模造型指南。仅建模时按需打开，旧版可能缺少部分字段。
 - 仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述未解决的原因。用户另有建模或预览要求时，继续完成指定任务。
+
+## 原生 CLI 建模
+
+先看 `eirru --json capabilities` 的 `result.modeling.cli`。`native=true` 表示当前二进制可以独立建模，`operations` 列出 21 个函数，`helpers` 列出 5 个组装命令，`guide` 和 `examples` 分别指向相对于 Eirru 根目录的[用法文档](cli-modeling.zh-CN.md)和示例。旧版本没有原生建模时，按本地 SDK 的 `result.modeling.python` 选择函数，或用包含新命令的源码构建。`model` 使用米、角度、Y 向上、XZ 地面、+Z 向前。
+
+### 单步、管道与文件
+
+在 Eirru 根目录运行。全局安装的 `eirru` 或初始化回执的 `bin` 也可以直接用。
+
+```sh
+BIN=./bin/eirru
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
+mkdir -p out
+WORK=$(mktemp -d ./out/parts.XXXXXX)
+"$BIN" --json model list
+"$BIN" --json model list bend
+"$BIN" model round-box --size 2,1,3 --radius 0.1 | "$BIN" model bounds --obj -
+"$BIN" model box --id beam --center 0,3,0 --size 6,0.28,0.45 --out "$WORK/beam.json"
+"$BIN" model bend --obj "@$WORK/beam.json" --angle -26 --as asset --out "$WORK/rib.json"
+"$BIN" model opening --shape arch --width 2 --height 2.6 |
+  "$BIN" model extrude --outline 6,3 --depth 0.25 --openings - --as scene --out "$WORK/gate.json"
+"$BIN" --json validate "$WORK/gate.json"
+```
+
+- 命令用 `round-box` 或 `round_box`，标志用 `--yaw-deg` 或 `--yaw_deg`。JSON 参数用 `yaw_deg`。`--angle` 是 `--angle-deg` 的简写。向量支持 `--size 2,1,3` 和 `--size '[2,1,3]'`。多维数组和对象用严格 JSON。布尔标志可以单写 `--closed`，也可传 `--smooth false`。
+- 单个参数可以取自 `@文件名` 或 `-`（标准输入，限用一次）。整组参数支持 `--args '{"size":[2,1,3],"radius":0.1}'`、`--args @params.json` 或 `--args -`，另加标志时不能重复指定同一参数。管道上游不要加 `--json`，这样下游直接读到返回值。
+- `--as value` 是默认值。`--as asset` 把局部部件封装成 `eirru.asset/1`。`--as scene` 接收可摆放的几何或现成场景。只有路径、测量结果或位姿时，先用扫掠、挤出或带模板的阵列创建实体。
+- 省略 `--out` 时标准输出是原始 JSON 值。使用 `--json` 时从 `result.value` 取值。指定 `--out` 只写新文件，`--json` 回执含 `operation`、`steps`、`format`、`bytes` 和 `path`，有协议名时还含 `schema`。`model list` 的清单在 `result.operations` 与 `result.helpers`，`model list OP` 直接返回单个操作的说明。
+
+### JSON 批量执行
+
+以下命令一次完成拉伸、贴面与组合。将 `-` 换成文件路径即可重跑保存的建模步骤。
+
+```sh
+"$BIN" --json model batch - --out "$WORK/arch.json" <<'JSON'
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"door","op":"opening","shape":"arch","width":2,"height":2.6},
+    {"id":"wall","op":"extrude","outline":[6,3],"depth":0.25,"openings":{"$ref":"door"}},
+    {"id":"span","op":"bounds","obj":{"$ref":"wall"}},
+    {"id":"trim","op":"box","size":[{"$ref":"span/size/0"},0.15,0.4]},
+    {"id":"cap","op":"place_on","obj":{"$ref":"trim"},"surface":{"$ref":"wall"}},
+    {"id":"arch","op":"scene","items":[{"$ref":"wall"},{"$ref":"cap"}]}
+  ]
+}
+JSON
+"$BIN" validate "$WORK/arch.json"
+```
+
+1. 输入可用上述对象或直接传步骤数组。`model batch plan.json`、`model batch --file plan.json`、`model batch --args @plan.json` 和从标准输入读取等价。每步包含 `op`、可选 `id` 和函数参数。也可写成 `{"id":"block","op":"box","args":{"id":"leg","size":[1,2,1]}}`。同一步内，`args` 和平铺参数二选一。
+2. 步骤 ID 唯一且不含 `/`。省略时按顺序取 `step_1`、`step_2` 等。创建部件、资产、实例和场景时，步骤 ID 也作为默认的实体 ID。上例用 `block` 引用结果，部件名为 `leg`。变形与移动保留输入的实体 ID。把原件和副本同时放进一个场景时，用 `prefix` 区分它们。
+3. `{"$ref":"wall"}` 取前面步骤的结果。`{"$ref":"span/size/0"}` 用 JSON Pointer 取嵌套字段。`{"$ref":"ring","pluck":"at"}` 逐项提取坐标，可从 `array_radial` 的位姿生成 `sweep_closed` 的路径。引用只读取先前的值，不修改原件。批量文件中的字符串不会触发文件访问、命令或脚本执行。
+4. 默认输出最后一步。要同时取多个结果，可在 `steps` 同级写 `"output":[{"$ref":"wall"},{"$ref":"cap"}]`，然后用 `--as asset` 或 `--as scene` 组装。`scene` 步骤自己的 `output` 设置宽、高和渲染通道。
+5. 最多 4096 步，输入、单个展开值与输出文件各限 8 MiB，保留的步骤结果总计最多 32 MiB，嵌套深度最多 64 层。整批完成前不写文件。失败时按 `error.path` 修正，例如 `steps[2].obj.$ref` 指第 3 步的对象引用。输入错误退出码为 2，文件读写失败为 4。
+
+### 命令速查
+
+下表参数采用 JSON 字段名。用 `eirru --json model list 操作名` 查看完整签名、形状限制与命令行示例。后面的 Python 签名也可用于核对几何含义和默认值。
+
+| 操作 | 输入及返回值 |
+| --- | --- |
+| `curve`、`offset` | `points` 插值为路径，`path` 加 `distance` 生成平行边线。均保留二维或三维输入的维数。 |
+| `sweep`、`sweep_closed`、`loft` | `profile` 与三维 `path` 生成开放或闭合构件。`loft` 使用一组 `sections`。 |
+| `opening`、`extrude`、`revolve` | 生成洞口轮廓，给 `outline` 加 `depth` 及可选 `openings`，或将半径截面 `profile` 旋转成型。 |
+| `round_box`、`bevel`、`taper`、`bend` | `size` 与 `radius` 生成圆角盒。对 `obj` 传 `width`、`factor` 或 `angle_deg` 取得倒角、收分或弯曲后的副本。 |
+| `transform`、`mirror` | `obj` 围绕 `pivot` 变换，`parts` 围绕 `axis` 的 `about` 坐标镜像。镜像返回部件数组。 |
+| `bounds`、`align`、`place_on` | 测量 `obj`，按 `target` 的 `side` 对齐，或落在 `surface`。支撑面可用标高、平顶盒、网格、地形或实例中的 `part`。自定义可调用高度函数只适用于 Python。 |
+| `array_along`、`array_grid`、`array_radial`、`scatter` | 沿线、按网格、绕圆或按最小间距布置。省略 `template` 得到 `[{at,yaw_deg},…]`，提供局部部件或实例得到副本，提供资产得到实例。沿线的 `spacing` 与 `count` 二选一。 |
+| `box`、`rod` | 创建局部部件。传 `size` 和可选 `center` 或传 `start`、`end`、`diameter`。局部形状支持 `id`、`tint`、`tone` 和 `detail`。 |
+| `asset`、`instance` | `parts` 可混合部件和部件列表，`anchors` 可定义位置。`asset` 加 `at`、`yaw_deg`、`scale`、可选 `anchor` 得到实例。 |
+| `scene` | `items` 可混合部件、资产、实例、普通场景物体和上述各项的数组。局部部件自动合成资产，资产自动放在原点。省略相机时按当前几何取景。提供 `timeline` 则生成动画，动画可选 `terrain`。运动镜头建议显式设置 `camera`。 |
 
 ## 先出第一张图
 
@@ -53,7 +131,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.2.0 沿用文件协议，带新版可选字段的场景请用配套 CLI。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。1.3.0 沿用场景协议，带 `mesh` 的场景请用 1.3.0 或更高版本的 CLI。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
 | `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。1.1.0 起支持 `rotation_deg`、`tint`。 |
@@ -64,7 +142,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 | `output` | 必填 `width`、`height` 和 `pass:"clay"`。通过 CLI 的 `--appearance` 选外观。 |
 | `timeline`、`terrain` | 仅用于动画。必须有时间线，坡面按需提供。 |
 
-`box` 默认长方体。可选轮廓为 `cylinder`（沿 Y 的圆柱或椭圆柱）、`narrow_top`、`narrow_base`、`leaf`。圆柱的 X、Z 尺寸为直径。`tone` 为 0 到 1 的线性灰度，使用 `--appearance clay` 查看。默认 `director` 用球头和柱身表达走位，按场景分配色调。其他可选值为 `action`、`pose`、`minimal`、`structure`。
+`box` 默认长方体。可选轮廓为 `cylinder`（沿 Y 的圆柱或椭圆柱）、`sphere`、`narrow_top`、`narrow_base`、`leaf`。圆柱的 X、Z 尺寸为直径。`tone` 为 0 到 1 的线性灰度，使用 `--appearance clay` 查看。默认 `director` 用球头和柱身表达走位，按场景分配色调。其他可选值为 `action`、`pose`、`minimal`、`structure`。
 
 ## 用 Python 批量建模
 
@@ -79,23 +157,114 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 
 原始模板加上 5 组各 7 个部件的门柱，`object_count` 应为 40。`check.json` 中的 `result.instances` 有 5 项。修改 `portal(span=5.2)` 的实参即可一次改变所有门柱间距。动画里 `walk.to` 固定了终点，平移整条路线时同步修改起点和终点。
 
+先运行 `"$BIN" --json capabilities`，按 `result.modeling.python` 逐个确认需要的函数。`b` 指 `eirru.Builder`，例如 `b.sweep_closed` 在回执里叫 `Builder.sweep_closed`。1.2.0 只列出开放扫掠、放样、沿线排列、镜像和贴地。含 `mesh` 的场景需要列表中含 `Builder.extrude` 的 CLI。使用同一目录的 CLI 和整个 `sdk/python`。签名中的 `*` 表示后面的参数必须写名称。
+
+### 基本造型与资产
+
 | Python 接口 | 用法 |
 | --- | --- |
-| `@eirru.asset(id, label=..., version=1, tags=())` | 装饰 `def portal(b, *, span=4.6): ...`。调用 `portal()` 获取含参数和几何的 `eirru.asset/1` 字典。参数支持数值、字符串和布尔值。 |
-| `b.box(center, size, id=..., yaw_deg=0, profile=..., tone=...)` | 加入局部部件。`id` 可自动生成，省略不用的参数。`b.extend(boxes)` 可复用局部盒体。 |
-| `b.rod(start, end, diameter, id=..., tone=..., tint=...)` | 连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
-| `b.sweep(profile, path, up=(0,1,0), sides=16, ...)` | 沿三维折线扫掠。数字表示直径，二元组表示矩形全宽和全高。 |
-| `b.loft(sections, axis="y", profile="rect", sides=16, ...)` | 连接一组矩形或椭圆截面。每行填轴向位置、两个全尺寸，可再加两个横向偏移。 |
-| `eirru.array_along(path, spacing=..., count=..., yaw_offset=0)` | 间距和数量二选一。按三维弧长返回一组可直接传给 `instance(..., **pose)` 的位置和朝向。 |
-| `eirru.mirror(parts, axis="x", about=0, prefix="mirror_")` | 返回镜像部件副本。用 `b.extend(...)` 加入原组合。 |
-| `eirru.place_on(surface, obj, part=None, gap=0)` | 按曲面、平顶盒、地形、固定高度或高度函数摆放。用 `part="deck"` 选中实例内的桥面。返回保留 XZ 和朝向的副本。 |
-| `b.anchor(name, position, yaw_deg=0)` | 定义局部锚点及朝向。 |
-| `eirru.instance(asset, id, at=(0,0,0), yaw_deg=0, scale=1, label=None, anchor=None)` | 返回放入 `instances` 的独立快照。指定 `anchor` 会让该点落在 `at`。生成后的 JSON 中 `at` 是反算出的实例原点。 |
-| `eirru.write(path, document)`、`eirru.read_asset(path)` | 写入新 JSON 文件，或读取局部资产。读取后仍用 CLI 做完整校验。 |
+| `@eirru.asset(id, *, label, version=1, tags=())` | 装饰 `def portal(b, *, span=4.6): ...`。调用 `portal()` 获取含参数和几何的 `eirru.asset/1` 字典。参数支持数值、字符串和布尔值。 |
+| `b.box(center, size, *, id=None, yaw_deg=0, profile=None, tone=None, …)` | 加入局部部件。`id` 可自动生成。用 `b.extend(parts)` 加入一组局部部件。 |
+| `b.rod(start, end, diameter, *, id=None, tone=None, tint=None, detail="core")` | 连接两个不同端点的圆柱，适合扶手、车轴和手臂。 |
+| `b.sweep(profile, path, *, up=(0,1,0), sides=16, closed=False, …)` | 沿三维折线扫掠。数字表示直径，二元组表示矩形全宽和全高。 |
+| `b.loft(sections, *, axis="y", profile="rect", sides=16, …)` | 连接一组矩形或椭圆截面。每行填轴向位置、两个全尺寸，可再加两个横向偏移。 |
+| `b.extrude(outline, depth, *, axis="z", at=(0,0,0), openings=(), …)` | 挤出二维轮廓，或用 `(宽, 高)` 创建底边在 0 的墙。厚度向轴两侧各分一半。沿 Z、Y、X 挤出时，分别输入 XY、XZ、YZ。 |
+| `eirru.opening(shape="rect", *, center=None, width=None, height=None, radius=None, sides=48)` | 返回二维洞口轮廓，传入 `openings=door` 或 `openings=[door, window]`。`rect` 与 `arch` 用全宽、全高，`circle` 用半径。中心默认让底部贴零。 |
+| `b.revolve(profile, *, axis="y", at=(0,0,0), sides=32, closed=False, smooth=True, …)` | 将 `(半径, 轴向位置)` 截面绕轴旋转一周。开放截面封到轴心，中空体用 `closed=True`。 |
+| `eirru.curve(points, *, steps=8, closed=False)` | 返回逐个穿过控制点的二维或三维点列。`steps` 是每段的采样间隔数。 |
+| `eirru.offset(path, distance, *, miter_limit=4)` | 返回等距边线。三维路径在 XZ 平面偏移，保留每个点的 Y。朝 +Z 时正值向 +X，负值向 −X。 |
+| `eirru.array_along(path, *, spacing=None, count=None, yaw_offset=0)` | 间距和数量二选一。按三维弧长返回一组可直接传给 `instance(..., **pose)` 的位置和朝向。 |
+| `eirru.mirror(parts, axis="x", *, about=0, prefix="mirror_")` | 返回镜像部件副本。用 `b.extend(...)` 加入原组合。 |
+| `eirru.place_on(surface, obj, *, part=None, gap=0)` | 按曲面、平顶盒、地形、固定高度或高度函数摆放。用 `part="deck"` 选中实例内的桥面。返回保留 XZ 和朝向的副本。 |
+| `b.anchor(name, position, *, yaw_deg=0)` | 定义局部锚点及朝向。 |
+| `eirru.instance(definition, id, *, at=(0,0,0), yaw_deg=0, scale=1, label=None, anchor=None, detail="core")` | 返回放入 `instances` 的独立快照。指定 `anchor` 会让该点落在 `at`。生成后的 JSON 中 `at` 是反算出的实例原点。 |
+| `eirru.write(path, document, *, compact=False)`、`eirru.read_asset(path)` | 写入新 JSON 文件，或读取局部资产。读取后仍用 CLI 做完整校验。 |
 
 场景内嵌资产快照。改变形状应重新调用生成器。手写 `asset.parts` 时每项使用 `id`、`center`、`size` 与可选轮廓、灰度、摆角，省略 `kind`。不要占用展开后的 `实例ID.部件ID`。需要取回组合体时用 `asset extract "$RUN/shot.json" --instance bay_0 --out "$RUN/portal.json"`。
 
-上述五个造型函数自 1.2.0 起提供，需要同一份 SDK 中的 `eirru.py` 和 `eirru_model.py`。运行 `"$BIN" --json capabilities` 查看 `result.modeling`。没有该字段的旧 CLI 无法读取新曲面。扫掠和放样各生成一个可设置 `id`、`tone`、`tint`、`detail` 的部件。曲面保存为部件局部包围盒内的 `surface.rings` 和 `surface.smooth`，与 `profile` 互斥。用生成器改形状，保留截面顺序和端盖。用法与限制见[白模建模指南](modeling.zh-CN.md)。
+开放扫掠与放样保存 `surface.rings`。闭合扫掠、圆角盒、挤出、旋转成型及空间形变使用归一化到局部包围盒的 `mesh.vertices` 和三角形索引 `mesh.triangles`。部件支持 `id`、`tone`、`tint`、`detail`，`profile`、`surface`、`mesh` 三者互斥。用生成器修改轮廓并重新写出场景，点多时可用 `eirru.write(path, scene, compact=True)`。尺寸、上限和组合方法见[白模建模指南](modeling.zh-CN.md)。
+
+### 整组定位与排列
+
+`transform` 和 `align` 都返回副本。对一组物体操作时直接传列表，整组共用一个支点或包围盒。保留原组时给新组不同的 `prefix`，避免 ID 重复。
+
+| Python 接口 | 用法 |
+| --- | --- |
+| `eirru.transform(obj, *, translate=(0,0,0), rotation_deg=(0,0,0), yaw_deg=0, scale=1, pivot=(0,0,0), prefix="")` | 围绕 `pivot` 等比缩放，按 Z、X、Y 旋转，最后平移。`scale` 必须为正，`yaw_deg` 叠加到 Y 角。人物和车辆只绕 Y 轴旋转。 |
+| `eirru.bounds(obj)` | 返回沿坐标轴的 `min`、`max`、`center`、`size`，每个值按 XYZ 排列。部件和资产用局部坐标，实例用世界坐标。传非空列表可测整组。 |
+| `eirru.align(obj, target, side="center", *, axes=None, gap=0, outside=False)` | 默认三轴居中，`axes="xz"` 保持高度。贴边用 `left/right`、`bottom/top` 或 `back/front`。贴边时省略 `axes`，`outside=True` 贴外侧，正 `gap` 留空。 |
+| `eirru.array_grid(template=None, *, rows, columns, spacing, layers=1, center=(0,0,0), yaw_deg=0, prefix="grid_")` | 列沿 X，行沿 Z，间距为 `(dx,dz)`。多层用 `(dx,dy,dz)`。`yaw_deg` 使整组绕中心旋转。 |
+| `eirru.array_radial(template=None, *, count, radius, center=(0,0,0), start_deg=0, sweep_deg=360, facing="out", yaw_offset=0, prefix="radial_")` | 在 XZ 平面从 +Z 向 +X 计角。整圈不重复首点，局部圆弧含两端。朝外、朝内、沿切线和固定朝向分别用 `out`、`in`、`tangent`、`fixed`。 |
+| `eirru.scatter(template=None, *, count, size, min_distance, center=(0,0,0), seed=0, yaw_range=(0,360), prefix="scatter_")` | 在 `(宽, 深)` 的 XZ 区域内按原点间距散布。相同参数和整数种子复现位置与朝向。无法排满时抛出 `ValueError`。 |
+
+三种排列都根据 `template` 决定返回值。
+
+| 传入什么 | 返回什么 | 接到哪里 |
+| --- | --- | --- |
+| 省略模板 | 每项含 `at`、`yaw_deg` 的列表 | `eirru.instance(asset, id, **pose)`，或取 `pose["at"]` 做路径 |
+| 资产定义，如 `chair()` | 每个位置一份独立实例 | `scene.setdefault("instances", []).extend(items)` |
+| 局部部件或部件列表，如 `beam.parts` | 展平的局部部件副本 | 在资产生成器内调用 `b.extend(items)` |
+| 已有实例或实例列表 | 绕原点旋转后平移的实例副本 | 保留模板相对原点的偏移，加入 `instances` |
+
+**示例 · 为两排座凳留出 2 米净宽。** 下方 Python 片段可各自保存为脚本，从 Eirru 根目录用 `PYTHONPATH=sdk/python python3 -B 脚本名.py` 运行。
+
+```python
+import math
+import eirru as e
+
+@e.asset("stool", label="圆角座凳")
+def stool(b):
+    b.round_box((0, 0.21, 0), (0.52, 0.42, 0.52), 0.05, segments=2)
+
+lane = {"center": [0, 0, 0], "size": [1.8, 0.01, 6]}
+row = e.array_grid(stool(), rows=5, columns=1, spacing=(0, 1.1))
+right = e.align(row, lane, "right", outside=True, gap=0.1)
+left = e.transform(right, pivot=lane["center"], yaw_deg=180, prefix="west_")
+width = e.bounds(right)["min"][0] - e.bounds(left)["max"][0]
+assert math.isclose(width, 2.0)
+print(len(left + right), round(width, 2))
+```
+
+输出 `10 2.0`。过道盒子只用来定位，向场景的 `instances` 加入 `left + right` 即可。完整机位和过道示例见[候机厅](modeling.zh-CN.md#候机厅和圆亭)。
+
+### 倒角、形变与闭合扫掠
+
+`b.round_box` 和 `b.sweep_closed` 直接往 `b.parts` 追加一个部件，返回 `None`。`bevel`、`taper`、`bend` 返回副本。先对局部部件或整份资产做形变，再调用 `instance` 或排列函数。
+
+| Python 接口 | 用法 |
+| --- | --- |
+| `b.round_box(center, size, radius, *, segments=3, id=None, yaw_deg=0, rotation_deg=None, tone=None, tint=None, detail="core")` | 给完整外尺寸，圆角向内收。半径为正且不超过最短边的一半。 |
+| `eirru.bevel(obj, width, *, segments=1)` | 接受普通局部盒体、盒体列表或二维简单多边形。1 段切平角，多段做圆角。二维结果可交给 `b.extrude`。 |
+| `eirru.taper(obj, factor, *, axis="y")` | 从轴向最小端到最大端渐变横截面。`factor=0.7` 让末端缩到 70%，沿 Y 时也可给 `(X 比例, Z 比例)`。 |
+| `eirru.bend(obj, angle_deg, *, axis="x", toward="y", segments=24)` | 按整组跨度弯曲。默认沿 X，正角向 +Y 抬高两端，负角压低两端。`axis` 与 `toward` 必须不同。 |
+| `b.sweep_closed(profile, path, **options)` | 等价于 `b.sweep(profile, path, closed=True, …)`。至少三个不同的三维点。截面、`up`、`sides` 和外观参数同 `sweep`。接缝处没有端盖。 |
+
+**示例 · 8 根柱子托住一圈连续的梁。** 先把柱脚和柱身放进同一个局部坐标系，再用同一半径布柱、取环梁路径。柱顶高 3 米，梁中心高 3.12 米、厚 0.24 米，梁底恰好落在柱顶。
+
+```python
+import eirru as e
+
+@e.asset("portico", label="环形柱廊")
+def portico(b, *, radius=3.0):
+    post = e.Builder()
+    post.box((0, 0.1, 0), (0.6, 0.2, 0.6), id="base")
+    post.box((0, 1.6, 0), (0.4, 2.8, 0.4), id="shaft", profile="cylinder")
+    base, shaft = post.parts
+    column = [e.bevel(base, 0.04), e.taper(shaft, 0.7)]
+    b.extend(e.array_radial(column, count=8, radius=radius, facing="in"))
+    poses = e.array_radial(count=48, radius=radius, center=(0, 3.12, 0))
+    b.sweep_closed((0.55, 0.24), [p["at"] for p in poses], id="ring")
+
+frame = portico()
+print(len(frame["parts"]), round(e.bounds(frame)["max"][1], 2))
+```
+
+输出 `17 3.24`，即 8 对柱脚与柱身加 1 根环梁。用 `e.instance(frame, "hall")` 放置整组。
+
+**另外两种常用改法**
+
+- [拱形顶梁](modeling.zh-CN.md#先做单件的轮廓再成组摆放)用 `rib = e.bend(beam.parts, -26, axis="x", toward="y")` 弯曲局部直梁，再用 `b.extend(rib)` 把结果加入资产。`beam.parts` 仍保留直梁。
+- [圆亭树群](modeling.zh-CN.md#圆亭与树群)用 `trees = e.scatter(count=25, size=(32, 9), center=(0, -0.54, -11.8), min_distance=2.7, seed=23)` 取位置。取 `trees[0]["at"]` 得第一棵树的根部坐标，`min_distance` 只约束树根间距。
 
 ## 动画与导出
 

@@ -2,6 +2,7 @@
 mod export;
 mod library;
 mod mcp;
+mod model;
 mod project;
 mod prompt;
 mod reference;
@@ -40,6 +41,8 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Model geometry natively with single commands or a JSON batch
+    Model(model::Options),
     /// Check, publish and place versioned procedural assets
     Asset(library::AssetArgs),
     /// Archive screenplays, shot snapshots and prompts, or replay one shot
@@ -164,6 +167,7 @@ enum Command {
 impl Command {
     fn name(&self) -> &'static str {
         match self {
+            Self::Model(_) => "model",
             Self::Asset(_) => "asset",
             Self::Story(_) => "story",
             Self::Reference(_) => "reference",
@@ -305,6 +309,7 @@ fn elapsed_ms(start: Instant) -> f64 {
 
 fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure> {
     match command {
+        Command::Model(opts) => model::run(opts),
         Command::Asset(opts) => library::asset(opts),
         Command::Story(opts) => library::story(opts),
         Command::Reference(opts) => reference::run(opts, start),
@@ -612,6 +617,7 @@ pub fn run() -> ExitCode {
                     matches!(
                         *arg,
                         "doctor"
+                            | "model"
                             | "asset"
                             | "story"
                             | "reference"

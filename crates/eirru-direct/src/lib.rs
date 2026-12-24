@@ -2,6 +2,7 @@
 //! constraint solver. Neither the parser nor the solver requires a GPU.
 mod language;
 mod model;
+pub mod modeling;
 mod patch;
 pub use patch::{Change, parse_changes, patch};
 mod solve;
@@ -80,9 +81,21 @@ pub fn capabilities() -> Value {
     });
     let animation = json!({
         "modeling":{
-            "python":["Builder.sweep","Builder.loft","array_along","mirror","place_on"],
+            "python":modeling::python_names(),
+            "cli":modeling::capabilities(),
+            "closed_sweep":true,
+            "layout_examples":["examples/agent/lounge.py","examples/agent/rotunda.py"],
+            "layout":{"grid_spacing":["dx","dz"],"grid_layers_spacing":["dx","dy","dz"],
+                      "radial_facing":["out","in","tangent","fixed"],
+                      "align":["center","left","right","bottom","top","back","front"],
+                      "max_placements":4096},
             "surface":"instances[].asset.parts[].surface",
             "max_rings":512,"max_sides":64,"max_points_per_part":8192,
+            "mesh":"instances[].asset.parts[].mesh",
+            "max_mesh_vertices":eirru_core::TriangleMesh::MAX_VERTICES,
+            "max_mesh_triangles":eirru_core::TriangleMesh::MAX_TRIANGLES,
+            "opening_shapes":["rect","arch","circle"],
+            "solid_example":"examples/agent/moongate.py",
             "guide":"docs/modeling.zh-CN.md","example":"examples/agent/footbridge.py"
         },
         "keyframes":{

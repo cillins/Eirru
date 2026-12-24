@@ -247,3 +247,67 @@ fn surfaces_reject_ambiguous_or_unsafe_sections_before_rendering() {
     data["instances"][0]["asset"]["parts"][1]["surface"] = section_surface();
     assert_eq!(parse(&data).unwrap_err().code, "INVALID_ASSET");
 }
+
+fn tetrahedron() -> Value {
+    json!({
+        "vertices": [[-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[-0.5,0.5,-0.5],[-0.5,-0.5,0.5]],
+        "triangles": [[0,2,1],[0,1,3],[0,3,2],[1,2,3]]
+    })
+}
+
+#[test]
+fn indexed_solids_survive_instancing_animation_and_serialization() {
+    let mut data = animated();
+    data["instances"][0]["asset"]["parts"][0]["mesh"] = tetrahedron();
+    let Document::Animated(anim) = parse(&data).unwrap() else {
+        panic!()
+    };
+    let first = anim.sample_frame(0).unwrap().scene;
+    let next = anim.sample_frame(24).unwrap().scene;
+    assert!(first.mesh(0).is_none());
+    assert_eq!(first.mesh(1).unwrap().triangles().len(), 4);
+    assert!(!first.horizontal_support(1));
+    assert!(first.surface(1).is_none());
+    assert!(first.mesh(2).is_none());
+    assert_ne!(first.objects()[1].origin(), next.objects()[1].origin());
+    assert_eq!(first.mesh(1), next.mesh(1));
+    let Document::Animated(restored) = parse(&json!(anim)).unwrap() else {
+        panic!()
+    };
+    assert_eq!(restored.base().mesh(1), first.mesh(1));
+}
+
+#[test]
+fn reject_malformed_or_conflicting_indexed_solids() {
+    for (path, value) in [
+        ("/vertices", json!([])),
+        ("/vertices/0/0", json!(0.51)),
+        ("/vertices/1", json!([-0.5, -0.5, -0.5])),
+        ("/triangles/0", json!([0, 2, 4])),
+        ("/triangles/0", json!([0, 1, 1])),
+        ("/triangles/0", json!([0, 1, 2])),
+        (
+            "/triangles",
+            json!([[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]]),
+        ),
+        (
+            "/triangles",
+            json!([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3], [0, 2, 1]]),
+        ),
+    ] {
+        let mut data = scene();
+        let mut mesh = tetrahedron();
+        *mesh.pointer_mut(path).unwrap() = value;
+        data["instances"][0]["asset"]["parts"][0]["mesh"] = mesh;
+        let error = parse(&data).unwrap_err();
+        assert_eq!(error.code, "INVALID_ASSET");
+        assert!(error.path.starts_with("instances[0].asset.parts[0].mesh"));
+    }
+    for (field, value) in [("profile", json!("sphere")), ("surface", section_surface())] {
+        let mut data = scene();
+        let part = &mut data["instances"][0]["asset"]["parts"][0];
+        part["mesh"] = tetrahedron();
+        part[field] = value;
+        assert_eq!(parse(&data).unwrap_err().code, "INVALID_ASSET");
+    }
+}

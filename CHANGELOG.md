@@ -1,5 +1,28 @@
 # Eirru 更新记录
 
+## [1.3.0](https://github.com/cillins/Eirru/releases/tag/v1.3.0) · 2026-12-24
+
+Agent 可以用 CLI 试做一个部件，也可以把造型、摆放和镜头写进一个 JSON 文件，生成可编辑的白模场景。比如让右椅向右移动 20 厘米时，只需改那把椅子的实例坐标，人物和相机保持原位。
+
+[Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v1.3.0/Eirru-1.3.0-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v1.3.0/Eirru-1.3.0-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.3.0.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v1.3.0/docs/verification/v1.3.0.zh-CN.md)
+
+### 原生 CLI 和 Agent Skill
+
+- 新增原生 `eirru model`，全部 21 个通用建模函数支持单步参数、JSON、文件和管道输入。`model list [OP]` 可查询参数与返回值。已编译的 CLI 建模时无需 Python 或 GPU。
+- `model batch` 按顺序执行 `eirru.model/1` 步骤，支持 `$ref` 复用、读取字段和提取坐标。`box`、`rod`、`asset`、`instance`、`scene` 帮助组装部件、资产及含时间线的场景。整批通过后才写入新文件。
+- 更新 `eirru-model`，Agent 可按 CLI 支持的能力选择单步、批量或 SDK。`result.modeling.cli.guide` 提供[上手指南](docs/cli-modeling.zh-CN.md)，示范保持机位移动右椅和制作 4 秒双镜头移门动画。
+- 新增[六份纯 JSON 建模示例](docs/modeling.zh-CN.md#用-json-搭景)，包括双椅、格栅移门、拱门步道、候机厅、圆亭和 12 秒四镜头的[跨河车站](examples/agent/river-station.model.json)。使用 `python3 scripts/verify-model-cli.py` 对照 SDK 检查单步与批量结果。
+
+### 造型与摆放
+
+- 新增 `transform`、`bounds` 和 `align`。整组摆放时可以按实际外沿留出过道，改完数量或尺寸后无需重算坐标。`array_grid`、`array_radial` 和 `scatter` 支持网格、环形和有最小间距的随机排列。
+- 新增 `bevel`、`Builder.round_box`、`taper`、`bend` 和 `Builder.sweep_closed`。可以给盒体或轮廓倒角，制作圆角座椅、渐缩柱身、弯梁和没有接缝端盖的环梁。
+- 新增[候机厅](examples/agent/lounge.py)和[圆亭](examples/agent/rotunda.py)两个参数化示例，附[预览与运行步骤](docs/modeling.zh-CN.md#候机厅和圆亭)。
+- `Builder.extrude` 可挤出凹轮廓，用 `opening` 给同一部件切出矩形、拱形、圆形或自定义通孔。`Builder.revolve` 支持封口实心体与中空旋转体。
+- `curve` 生成穿过控制点的平滑路径，`offset` 从同一条路径推导两侧边线，能直接搭配扫掠与沿线排列。
+- 挤出体与旋转体支持镜像、贴地、实例动画和资产提取。镜头穿墙和主体遮挡检查会区分实体与通孔。读取带 `mesh` 的新场景需要 1.3.0 或更高版本的 CLI。
+- 新增[月亮门与步道](examples/agent/moongate.py)和[车轮滚动](examples/agent/wheel.py)两个可编辑示例。用法见[白模建模指南](docs/modeling.zh-CN.md#月亮门与车轮)。
+
 ## [1.2.0](https://github.com/cillins/Eirru/releases/tag/v1.2.0) · 2026-12-24
 
 Agent 可以用一条路径搭出弯曲的桥面和栏杆，用几个截面塑造屋顶或船身，再让人物按桥面实际高度落脚。

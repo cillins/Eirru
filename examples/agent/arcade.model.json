@@ -1,0 +1,27 @@
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"door","op":"opening","shape":"arch","width":3.6,"height":3.25},
+    {"id":"west","op":"opening","shape":"arch","width":1.25,"height":2.1,"center":[-3.55,2]},
+    {"id":"east","op":"opening","shape":"arch","width":1.25,"height":2.1,"center":[3.55,2]},
+    {"id":"wall","op":"extrude","outline":[11,3.8],"depth":0.48,"at":[0,-0.12,0],
+      "openings":[{"$ref":"door"},{"$ref":"west"},{"$ref":"east"}]},
+    {"id":"extent","op":"bounds","obj":{"$ref":"wall"}},
+    {"id":"ledge","op":"box","size":[{"$ref":"extent/size/0"},0.16,0.78],"tint":[0.4,0.4,0.4]},
+    {"id":"cap","op":"place_on","obj":{"$ref":"ledge"},"surface":{"$ref":"wall"}},
+
+    {"id":"ground","op":"box","center":[0,-0.22,0],"size":[32,0.2,40],"tint":[0.38,0.38,0.38]},
+    {"id":"route","op":"curve","points":[[-1,0,10],[1.1,0,5],[0,0,1.6],[0,0,-2],[1.8,0,-9],[4.5,0,-15]],"steps":5},
+    {"id":"path","op":"sweep","profile":[2.5,0.16],"path":{"$ref":"route"}},
+    {"id":"paving","op":"transform","obj":{"$ref":"path"},"translate":[0,-0.08,0]},
+    {"id":"edge","op":"offset","path":{"$ref":"route"},"distance":1.42},
+    {"id":"bollard","op":"rod","start":[0,-0.12,0],"end":[0,0.55,0],"diameter":0.16,"tint":[0.33,0.33,0.33]},
+    {"id":"posts","op":"array_along","template":{"$ref":"bollard"},"path":{"$ref":"edge"},"spacing":1.55},
+
+    {"id":"arcade","op":"scene",
+      "items":[{"$ref":"wall"},{"$ref":"cap"},{"$ref":"ground"},{"$ref":"paving"},{"$ref":"posts"},
+        {"kind":"mannequin","id":"visitor","height":1.76,"feet":[-0.32,0,-0.8],"forward":[0,0,1]}],
+      "camera":{"eye":[2.4,1.74,8.7],"target":[0,1.57,0],"up":[0,1,0],"fov_y_deg":37,"near":0.05,"far":80}
+    }
+  ]
+}

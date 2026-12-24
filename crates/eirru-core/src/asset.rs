@@ -1,5 +1,8 @@
 //! Inert, local-space snapshots of procedural geometry. Generator code lives
 //! outside the renderer. A scene can be rendered offline with no library.
+mod mesh;
+pub use mesh::TriangleMesh;
+
 use crate::{
     MAX_OBJECTS, Object, Profile, Scene, SceneError, oriented_half_extents,
     validation::{check_id, finite},
@@ -36,6 +39,8 @@ struct Part {
     profile: Option<Profile>,
     #[serde(skip_serializing_if = "Option::is_none")]
     surface: Option<SectionSurface>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mesh: Option<TriangleMesh>,
     #[serde(skip_serializing_if = "Option::is_none")]
     rotation_deg: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -316,6 +321,15 @@ impl Asset {
                 }
                 surface.check(&format!("{here}.surface"))?;
             }
+            if let Some(mesh) = &p.mesh {
+                if p.surface.is_some() || p.profile.is_some() {
+                    return Err(error(
+                        format!("{here}.mesh"),
+                        "choose only one of mesh, surface or profile",
+                    ));
+                }
+                mesh.check(&format!("{here}.mesh"))?;
+            }
             if p.tint
                 .is_some_and(|rgb| rgb.iter().any(|v| !(0.0..=1.0).contains(v)))
             {
@@ -442,17 +456,26 @@ impl Instance {
 }
 
 impl Scene {
-    /// The ordinary oriented box remains the conservative extent for a
-    /// section surface. The mesh is shared across samples through the asset.
-    pub fn surface(&self, slot: usize) -> Option<&SectionSurface> {
+    // The oriented box supplies the transform and bounds. Geometry stays in
+    // the asset, shared across all animation samples.
+    fn part(&self, slot: usize) -> Option<&Part> {
         let instance = &self.instances[self.owner(slot)?];
-        instance.asset.parts[slot - instance.slots.start]
-            .surface
-            .as_ref()
+        Some(&instance.asset.parts[slot - instance.slots.start])
+    }
+
+    pub fn surface(&self, slot: usize) -> Option<&SectionSurface> {
+        self.part(slot)?.surface.as_ref()
+    }
+
+    pub fn mesh(&self, slot: usize) -> Option<&TriangleMesh> {
+        self.part(slot)?.mesh.as_ref()
     }
 
     pub fn horizontal_support(&self, slot: usize) -> bool {
-        self.objects[slot].horizontal_box() && self.surface(slot).is_none()
+        self.objects[slot].horizontal_box()
+            && self
+                .part(slot)
+                .is_none_or(|p| p.surface.is_none() && p.mesh.is_none())
     }
 
     /// Filter the instance and the local part independently. Loose primitives

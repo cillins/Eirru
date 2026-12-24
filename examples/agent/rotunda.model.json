@@ -1,0 +1,41 @@
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"base","op":"box","center":[0,0.12,0],"size":[0.78,0.24,0.78],"tint":[0.65,0.65,0.65]},
+    {"id":"foot","op":"bevel","obj":{"$ref":"base"},"width":0.055},
+    {"id":"shaft","op":"box","center":[0,2.07,0],"size":[0.51,3.66,0.51],"profile":"cylinder"},
+    {"id":"tapered","op":"taper","obj":{"$ref":"shaft"},"factor":0.68},
+    {"id":"capital","op":"revolve","profile":[[0.19,3.84],[0.26,3.98],[0.36,4.03],[0.36,4.16]],"sides":16},
+    {"id":"cap","op":"box","center":[0,4.23,0],"size":[0.8,0.14,0.8]},
+    {"id":"pillar","op":"asset","label":"渐缩石柱","parts":[{"$ref":"foot"},{"$ref":"tapered"},{"$ref":"capital"},{"$ref":"cap"}]},
+    {"id":"columns","op":"array_radial","template":{"$ref":"pillar"},"count":12,"radius":4.8,"start_deg":15,"facing":"in"},
+
+    {"id":"ring","op":"array_radial","count":64,"radius":4.8,"center":[0,4.49,0]},
+    {"id":"lintel","op":"sweep_closed","profile":[1.09,0.38],"path":{"$ref":"ring","pluck":"at"}},
+    {"id":"edge","op":"array_radial","count":64,"radius":5.33,"center":[0,4.63,0]},
+    {"id":"rim","op":"sweep","profile":0.17,"closed":true,"tint":[0.35,0.35,0.35],"path":{"$ref":"edge","pluck":"at"}},
+    {"id":"shell","op":"revolve","closed":true,"sides":64,"tint":[0.65,0.65,0.65],"profile":[
+      [5.43,4.66],[5.43,4.81],[4.8,4.96],[3.744,5.76],[2.496,6.34],[1.344,6.63],
+      [0.68,6.71],[0.68,6.54],[1.344,6.46],[2.496,6.17],[3.744,5.59],[4.62,4.66]
+    ]},
+    {"id":"oculus","op":"revolve","closed":true,"profile":[[0.63,6.56],[0.79,6.69],[0.79,6.84],[0.63,6.84]],"tint":[0.35,0.35,0.35]},
+    {"id":"dome","op":"asset","label":"穹顶和环梁","parts":[{"$ref":"lintel"},{"$ref":"rim"},{"$ref":"shell"},{"$ref":"oculus"}]},
+
+    {"id":"ground","op":"box","center":[0,-0.65,0],"size":[68,0.22,66],"tint":[0.65,0.65,0.65]},
+    {"id":"low","op":"revolve","profile":[[6.02,-0.54],[6.02,-0.36]],"sides":64},
+    {"id":"mid","op":"revolve","profile":[[5.7,-0.36],[5.7,-0.18]],"sides":64},
+    {"id":"high","op":"revolve","profile":[[5.38,-0.18],[5.38,0]],"sides":64},
+    {"id":"outline","op":"bevel","obj":[[-1.65,0],[1.65,0],[2.35,8],[-2.35,8]],"width":0.35,"segments":3},
+    {"id":"paving","op":"extrude","outline":{"$ref":"outline"},"depth":0.06,"axis":"y","at":[0,-0.55,5.66]},
+    {"id":"trunk","op":"rod","start":[0,0,0],"end":[0,2.8,0],"diameter":0.28,"tint":[0.35,0.35,0.35]},
+    {"id":"crown","op":"box","center":[0,3.3,0],"size":[2.45,3.6,2.25],"profile":"sphere","tint":[0.65,0.65,0.65]},
+    {"id":"grove","op":"scatter","template":[{"$ref":"trunk"},{"$ref":"crown"}],"count":25,"size":[32,9],"center":[0,-0.54,-11.8],"min_distance":2.7,"seed":23},
+    {"id":"park","op":"asset","label":"台阶、步道与树林","parts":[{"$ref":"ground"},{"$ref":"low"},{"$ref":"mid"},{"$ref":"high"},{"$ref":"paving"},{"$ref":"grove"}]},
+
+    {"id":"rotunda","op":"scene","seed":23,
+      "items":[{"$ref":"park"},{"$ref":"columns"},{"$ref":"dome"},
+        {"kind":"mannequin","id":"visitor","height":1.76,"feet":[0,0,4.1],"forward":[0,0,-1]}],
+      "camera":{"eye":[-1.65,5.25,17.4],"target":[0,1.96,0],"up":[0,1,0],"fov_y_deg":39,"near":0.05,"far":100}
+    }
+  ]
+}

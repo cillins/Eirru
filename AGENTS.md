@@ -4,4 +4,4 @@
 
 仅请求初始化时，跳过建模提问。在本地确认退出码为 0、回执 `ok` 为 `true` 且版本符合要求后，只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时简述原因。若用户同时要求建模或查看示例，继续完成指定任务。
 
-建模任务先读[建模说明](skills/SKILL.md)，按用户想看清的内容选择白模精度。只有不同选择会影响搭景且用户尚未说明时，才结合场景问一次。再参考[建模 API](docs/agent-api.zh-CN.md) 和[示例](examples/agent/)。已有可用的 CLI 时无需重新初始化。
+建模任务先读[建模说明](skills/SKILL.md)，按用户想看清的内容选择白模精度。只有不同选择会影响搭景且用户尚未说明时，才结合场景问一次。已有可用的 CLI 时无需重新初始化。查 `eirru --json capabilities`，支持原生建模时优先用 `model` 单步试形、`model batch` 生成整场。按需查[CLI 用法与局部修改](docs/cli-modeling.zh-CN.md)、[建模 API](docs/agent-api.zh-CN.md) 和[示例](examples/agent/)。

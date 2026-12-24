@@ -189,17 +189,22 @@ impl Animation {
                 let (from, old_delta, old_radius) =
                     previous_local[index].replace(now).unwrap_or(now);
                 let radius = Vec3::splat(half.length().max(old_radius));
+                let mesh = scene.mesh(index);
                 if intersects(old_delta, eye - center, radius)
                     && intersects(from, relative, Vec3::ONE)
+                    && mesh.is_none_or(|m| m.intersects(from * 0.5, relative * 0.5))
                 {
                     warn("CAMERA_INTERSECTION", "camera", Some(object.id()));
                 }
                 if let (Some(points), Some(id)) = (rays, subject)
                     && Some(scene.controller(index)) != self.subject
                     && !vehicle.is_some_and(|r| r.slots.contains(&scene.controller(index)))
-                    && points
-                        .iter()
-                        .any(|&p| intersects(local_eye, rotation * (p - center), half))
+                    && points.iter().any(|&p| {
+                        let target = rotation * (p - center);
+                        intersects(local_eye, target, half)
+                            && mesh
+                                .is_none_or(|m| m.intersects(relative * 0.5, target / half * 0.5))
+                    })
                 {
                     warn("POSSIBLE_OCCLUSION", id, Some(object.id()));
                 }

@@ -40,9 +40,18 @@ skill = Path('skills')
 root = 'eirru-model' if agent else 'Eirru'
 executables = ('eirru',) if agent else ('eirru', 'director')
 if agent:
-    files = ('docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md',
+    files = ('docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md',
              'sdk/python/eirru.py', 'sdk/python/eirru_rig.py', 'sdk/python/eirru_model.py',
+             'sdk/python/eirru_solid.py', 'sdk/python/eirru_layout.py', 'sdk/python/eirru_shape.py',
+             'examples/agent/two-chairs.model.json', 'examples/agent/two-chairs.png',
+             'examples/agent/sliding-doors.model.json', 'examples/agent/sliding-doors.png',
+             'examples/agent/arcade.model.json', 'examples/agent/arcade.png',
+             'examples/agent/river-station.model.json', 'examples/agent/river-station.png',
+             'examples/agent/lounge.model.json', 'examples/agent/lounge.py', 'examples/agent/lounge.png',
+             'examples/agent/rotunda.model.json', 'examples/agent/rotunda.py', 'examples/agent/rotunda.png',
              'examples/agent/footbridge.py', 'examples/agent/skiff.py', 'examples/agent/skiff.png',
+             'examples/agent/moongate.py', 'examples/agent/moongate.png',
+             'examples/agent/wheel.py', 'examples/agent/wheel.png',
              'examples/agent/scene.json', 'examples/agent/colonnade.py', 'examples/agent/keyframes.py',
              'examples/agent/autorig.py', 'examples/canal-chase/canal-run.json',
              'examples/canal-chase/undertow.json', 'examples/canal-chase/check.py',

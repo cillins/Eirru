@@ -118,6 +118,54 @@ impl Mesh {
         mesh
     }
 
+    /// Resolve crease angles in metres so flattening a tyre into its unit
+    /// box does not round over a sharp rim, or split a gently curved face.
+    pub fn solid(solid: &eirru_core::TriangleMesh, size: Vec3, tone: f32) -> Self {
+        let mut mesh = Self::default();
+        let point = |i: u32| Vec3::from(solid.vertices()[i as usize]);
+        let mut adjacent = vec![Vec::new(); solid.vertices().len()];
+        let normal = |tri: [u32; 3]| {
+            let [a, b, c] = tri.map(point);
+            let n = (b - a).cross(c - a).normalize();
+            (n / size).try_normalize().unwrap_or(n)
+        };
+        if solid.smooth() {
+            for &tri in solid.triangles() {
+                let n = normal(tri);
+                // Corner weights make the result independent of the diagonal
+                // chosen to triangulate a curved strip.
+                for (j, &i) in tri.iter().enumerate() {
+                    let u = (point(tri[(j + 1) % 3]) - point(i)) * size;
+                    let v = (point(tri[(j + 2) % 3]) - point(i)) * size;
+                    let angle = u.cross(v).length().atan2(u.dot(v));
+                    adjacent[i as usize].push((n, angle));
+                }
+            }
+        }
+        for &tri in solid.triangles() {
+            let n = normal(tri);
+            for i in tri {
+                let faces = &adjacent[i as usize];
+                // Bound the work per corner even for a very large fan.
+                let smooth = if faces.is_empty() || faces.len() > 128 {
+                    n
+                } else {
+                    faces
+                        .iter()
+                        .copied()
+                        .filter(|(v, _)| v.dot(n) > std::f32::consts::FRAC_1_SQRT_2)
+                        .map(|(v, angle)| v * angle)
+                        .sum()
+                };
+                // The shader applies the inverse scale to local normals.
+                let local = (smooth * size).try_normalize().unwrap_or(n);
+                mesh.indices.push(mesh.vertices.len() as u32);
+                mesh.vertex(point(i), local, tone);
+            }
+        }
+        mesh
+    }
+
     pub fn prop(profile: Option<eirru_core::Profile>, tone: f32) -> Self {
         use eirru_core::Profile;
         let Some(profile) = profile else {
@@ -243,6 +291,49 @@ impl Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn smooth_solid_has_radial_sides_and_flat_end_caps() {
+        let mut vertices = vec![];
+        let mut triangles = vec![];
+        let sides = 16;
+        for z in [-0.5_f32, 0.5] {
+            for i in 0..sides {
+                let (s, c) = (TAU * i as f32 / sides as f32).sin_cos();
+                vertices.push([c * 0.5, s * 0.5, z]);
+            }
+        }
+        for i in 0..sides {
+            let j = (i + 1) % sides;
+            triangles.extend([[i, j, j + sides], [i, j + sides, i + sides]]);
+            if i > 0 && j > 0 {
+                triangles.extend([[0, j, i], [sides, i + sides, j + sides]]);
+            }
+        }
+        let solid = serde_json::from_value(serde_json::json!({
+            "vertices": vertices, "triangles": triangles, "smooth": true
+        }))
+        .unwrap();
+        let scale = vec3(2., 2., 0.07);
+        let mesh = Mesh::solid(&solid, scale, 0.7);
+        assert_eq!(mesh.indices.len(), triangles.len() * 3);
+        for tri in mesh.indices.as_chunks::<3>().0 {
+            let corners = tri.map(|i| mesh.vertices[i as usize]);
+            let [a, b, c] = corners.map(|v| Vec3::from(v.position));
+            let face = (b - a).cross(c - a).normalize();
+            for vertex in corners {
+                let p = Vec3::from(vertex.position);
+                let n = (Vec3::from(vertex.normal) / scale).normalize();
+                let expected = if face.z.abs() > 0.5 {
+                    face
+                } else {
+                    p.with_z(0.).normalize()
+                };
+                assert!(n.dot(expected) > 0.99999);
+                assert_eq!(vertex.albedo, 0.7);
+            }
+        }
+    }
 
     #[test]
     fn connected_sections_have_closed_caps_and_outward_normals() {

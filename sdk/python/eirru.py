@@ -146,7 +146,7 @@ class Builder:
         self._ids = set()
 
     def box(self, center, size, *, id=None, yaw_deg=0, profile=None, tone=None,
-            rotation_deg=None, tint=None, detail="core", surface=None):
+            rotation_deg=None, tint=None, detail="core", surface=None, mesh=None):
         """Local-space part in metres. +Y points up and +Z points forward."""
         if len(self.parts) >= 4096:
             raise ValueError("too many parts")
@@ -172,6 +172,10 @@ class Builder:
             if profile is not None:
                 raise ValueError("choose either surface or profile")
             part["surface"] = deepcopy(surface)
+        if mesh is not None:
+            if profile is not None or surface is not None:
+                raise ValueError("choose only one of mesh, surface or profile")
+            part["mesh"] = deepcopy(mesh)
         if tone is not None:
             if not 0 <= _number(tone) <= 1:
                 raise ValueError("tone must be in [0,1]")
@@ -180,12 +184,24 @@ class Builder:
         self._ids.add(key)
         self.parts.append(part)
 
-    def sweep(self, profile, path, *, up=(0, 1, 0), sides=16, id=None, tone=None,
+    def round_box(self, center, size, radius, *, segments=3, id=None, yaw_deg=0,
+                  rotation_deg=None, tone=None, tint=None, detail="core"):
+        """Rounded edges and corners inside the original full dimensions."""
+        from eirru_shape import round_box
+
+        self.box(**round_box(center, size, radius, segments), id=id, yaw_deg=yaw_deg,
+                 rotation_deg=rotation_deg, tone=tone, tint=tint, detail=detail)
+
+    def sweep(self, profile, path, *, up=(0, 1, 0), sides=16, closed=False, id=None, tone=None,
               tint=None, detail="core"):
-        """Carry a diameter or (width, height) along an open 3D polyline, in metres."""
+        """Sweep a diameter or (width, height). Repeat the first point or set closed=True for a loop."""
         from eirru_model import sweep
 
-        self.box(**sweep(profile, path, up, sides), id=id, tone=tone, tint=tint, detail=detail)
+        self.box(**sweep(profile, path, up, sides, closed), id=id, tone=tone, tint=tint, detail=detail)
+
+    def sweep_closed(self, profile, path, **options):
+        """Shorthand for sweep(profile, path, closed=True)."""
+        self.sweep(profile, path, closed=True, **options)
 
     def loft(self, sections, *, axis="y", profile="rect", sides=16, id=None,
              tone=None, tint=None, detail="core"):
@@ -197,6 +213,30 @@ class Builder:
         from eirru_model import loft
 
         self.box(**loft(sections, axis, profile, sides), id=id, tone=tone, tint=tint, detail=detail)
+
+    def extrude(self, outline, depth, *, axis="z", at=(0, 0, 0), openings=(),
+                id=None, tone=None, tint=None, detail="core"):
+        """Thicken a 2D polygon or a (width, height) wall with a base at zero.
+
+        Pass one opening() contour or a list of cuts. The extrusion spans
+        +/- depth/2. Plane coordinates are XY for Z, XZ for Y and YZ for X.
+        Translate the result by the local 3D offset at.
+        """
+        from eirru_solid import extrude
+
+        self.box(**extrude(outline, depth, axis, at, openings), id=id, tone=tone, tint=tint, detail=detail)
+
+    def revolve(self, profile, *, axis="y", at=(0, 0, 0), sides=32, closed=False,
+                smooth=True, id=None, tone=None, tint=None, detail="core"):
+        """Spin (radius, axial position) pairs around a local axis through at.
+
+        Open profiles are capped to the axis. Close the profile for a hollow
+        tyre or pipe. A repeated first point also closes the profile.
+        """
+        from eirru_solid import revolve
+
+        self.box(**revolve(profile, axis, at, sides, closed, smooth),
+                 id=id, tone=tone, tint=tint, detail=detail)
 
     def rod(self, start, end, diameter, *, id=None, tone=None, tint=None, detail="core"):
         """A cylinder between two points, useful for rails, axles and simple rigs."""
@@ -295,6 +335,98 @@ def instance(definition, id, *, at=(0, 0, 0), yaw_deg=0, scale=1, label=None, an
     return result
 
 
+def opening(shape="rect", *, center=None, width=None, height=None, radius=None, sides=48):
+    """Return a 2D rect, arch or circle for extrude(openings=[...]).
+
+    The default centre rests the shape on the baseline. Use radius for a circle,
+    full width and height for a rectangle or round-headed arch.
+    """
+    from eirru_solid import opening as contour
+
+    return contour(shape, center, width, height, radius, sides)
+
+
+def curve(points, *, steps=8, closed=False):
+    """Interpolate through the given points, with steps intervals per span."""
+    from eirru_model import curve as interpolate
+
+    return interpolate(points, steps, closed)
+
+
+def offset(path, distance, *, miter_limit=4):
+    """Shift a path horizontally in metres. Positive is +X when travelling +Z."""
+    from eirru_model import offset as shift
+
+    return shift(path, distance, miter_limit)
+
+
+def bevel(obj, width, *, segments=1):
+    """Chamfer a box or polygon. Use multiple segments for a round fillet."""
+    from eirru_shape import bevel as chamfer
+
+    return chamfer(obj, width, segments)
+
+
+def taper(obj, factor, *, axis="y"):
+    """Scale the far end of local parts or an asset, keeping the near end fixed."""
+    from eirru_shape import taper as narrow
+
+    return narrow(obj, factor, axis)
+
+
+def bend(obj, angle_deg, *, axis="x", toward="y", segments=24):
+    """Curve local parts or an asset around the middle of their shared span."""
+    from eirru_shape import bend as arc
+
+    return arc(obj, angle_deg, axis, toward, segments)
+
+
+def transform(obj, *, translate=(0, 0, 0), rotation_deg=(0, 0, 0), yaw_deg=0,
+              scale=1, pivot=(0, 0, 0), prefix=""):
+    """Copy, uniformly scale and rotate around pivot, then translate in metres."""
+    from eirru_layout import transform as apply
+
+    return apply(obj, translate, rotation_deg, yaw_deg, scale, pivot, prefix)
+
+
+def bounds(obj):
+    """World-axis min, max, center and size of parts, assets or instances."""
+    from eirru_layout import bounds as measure
+
+    return measure(obj)
+
+
+def align(obj, target, side="center", *, axes=None, gap=0, outside=False):
+    """Return a copy centred on selected axes or touching a named target face."""
+    from eirru_layout import align as fit
+
+    return fit(obj, target, side, axes, gap, outside)
+
+
+def array_grid(template=None, *, rows, columns, spacing, layers=1, center=(0, 0, 0),
+               yaw_deg=0, prefix="grid_"):
+    """Centred XZ grid of copies or placements. Give XYZ spacing for stacked layers."""
+    from eirru_layout import array_grid as grid
+
+    return grid(template, rows, columns, spacing, layers, center, yaw_deg, prefix)
+
+
+def array_radial(template=None, *, count, radius, center=(0, 0, 0), start_deg=0,
+                 sweep_deg=360, facing="out", yaw_offset=0, prefix="radial_"):
+    """Ring or arc around Y, measured from +Z towards +X. Full circles omit the seam."""
+    from eirru_layout import array_radial as radial
+
+    return radial(template, count, radius, center, start_deg, sweep_deg, facing, yaw_offset, prefix)
+
+
+def scatter(template=None, *, count, size, min_distance, center=(0, 0, 0), seed=0,
+            yaw_range=(0, 360), prefix="scatter_"):
+    """Place origins in an XZ rectangle with a reproducible minimum centre distance."""
+    from eirru_layout import scatter as distribute
+
+    return distribute(template, count, size, min_distance, center, seed, yaw_range, prefix)
+
+
 def array_along(path, *, spacing=None, count=None, yaw_offset=0):
     """Return instance kwargs (at, yaw_deg) at fixed metre intervals or evenly by count.
 
@@ -314,7 +446,7 @@ def mirror(parts, axis="x", *, about=0, prefix="mirror_"):
 
 
 def place_on(surface, obj, *, part=None, gap=0):
-    """Return a grounded copy. Sample a height, box top, section surface, terrain
+    """Return a grounded copy. Sample a height, box top, surface, solid, terrain
     or height(x, z) at the object's origin. For a support instance, select part by ID.
     Keep XZ, orientation and the original object intact.
     """

@@ -19,7 +19,7 @@ def executable():
     if bundled.is_file():
         return bundled
     if not (ROOT / "Cargo.toml").is_file():
-        raise RuntimeError("请使用完整的 Eirru 仓库或带 bin/eirru 的便携包。")
+        raise RuntimeError("请使用完整的 Eirru 仓库或包含 bin/eirru 的发行版。")
 
     env = os.environ.copy()
     local = ROOT / ".tools/cargo"
@@ -43,7 +43,7 @@ def executable():
         )
     except FileNotFoundError as exc:
         raise RuntimeError(
-            "未找到 Cargo。源码构建需要 Rust stable，也可使用预编译便携包。"
+            "未找到 Cargo。源码构建需要 Rust stable，也可使用含预编译程序的发行版。"
         ) from exc
     for line in build.splitlines():
         item = json.loads(line)
@@ -86,6 +86,7 @@ def initialize(preview):
         "bin": str(binary),
         "sdk": str(SDK),
         "guide": str(HERE / "SKILL.md"),
+        "cli_modeling": str(ROOT / "docs/cli-modeling.zh-CN.md"),
         "modeling": str(ROOT / "docs/modeling.zh-CN.md"),
         "scene": str(scene),
         "frames": review["frame_count"],

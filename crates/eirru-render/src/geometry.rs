@@ -188,6 +188,8 @@ impl Geometry {
                     }
                     if let Some(surface) = scene.surface(index) {
                         g.posed.push((Mesh::sections(surface, tone), instance));
+                    } else if let Some(mesh) = scene.mesh(index) {
+                        g.posed.push((Mesh::solid(mesh, size, tone), instance));
                     } else {
                         g.boxes
                             .entry((*profile, tone.to_bits()))

@@ -265,7 +265,7 @@ fn place(root: &Path, p: &Placement) -> Result<Value> {
     Ok(json!({"out":p.out,"instances":crate::instance_summary(scene)}))
 }
 
-fn write_new(out: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_new(out: &Path, bytes: &[u8]) -> Result<()> {
     reference::protect_history(out)?;
     if out.symlink_metadata().is_ok() {
         return Err(problem("OUTPUT_CONFLICT", out, "choose a new file"));

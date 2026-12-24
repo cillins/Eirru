@@ -14,7 +14,7 @@ Eirru 是给 Agent 用的三维建模工具。你描述一个镜头，Agent 用�
 
 Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的文件。看到「Eirru 初始化成功」后，直接描述你想建的场景即可。
 
-[看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
+[CLI 建模上手](docs/cli-modeling.zh-CN.md) · [看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 ## Agent 初始化指南
 
@@ -30,14 +30,23 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 
 ## 用自己的场景试镜
 
-简单静帧可以直接改 [JSON 模板](examples/agent/scene.json)。重复结构、人物走位和运镜可以用 [Python 生成器](examples/agent/colonnade.py) 写成场景，再交给本地 CLI 校验和渲染。默认的导演白模用球头和柱身表示人物，保留空间关系和动作节奏。
+在当前仓库中，复制下面这句话给 Agent 即可试用 [`eirru-model`](skills/SKILL.md)。已初始化的环境也可按回执的 `guide` 找到同一份说明。
+
+> 请阅读 `skills/SKILL.md`，用 Eirru CLI 做一张导演白模。拱门两侧各一把椅子，人物站在中间面向右椅。相机正对门，保留可编辑的 JSON 和预览图。
+
+接着试试「只把右椅向画面右侧移动 20 厘米，机位不变」。[CLI 建模上手](docs/cli-modeling.zh-CN.md)演示如何从同一把椅子创建两个独立实例、核对局部改动，再用另一个例子制作 4 秒双镜头动画。
+
+简单静帧可以直接改 [JSON 模板](examples/agent/scene.json)。支持 `model` 的 CLI 可原生执行 21 个通用建模函数，既能单步试尺寸，也能把部件、阵列和机位写进一个 JSON 文件，一次生成整场。需要自定义计算或动作逻辑时也可用 [Python 生成器](examples/agent/colonnade.py)。默认的导演白模用球头和柱身表示人物，保留空间关系和动作节奏。
 
 你可以直接说「街道只留大轮廓，骑手松开车把的动作要看清」。如果只说「做一段追车」，Agent 可以参考[建模指南](skills/SKILL.md)，先问你想看清车距和机位、骑手动作，还是车身和街道的结构。说「你来定」就能直接开工。
 
 | 要做的事 | 入口 |
 | --- | --- |
-| 自定义模型、场景坐标、资产实例 | [JSON 与 Python API](docs/agent-api.zh-CN.md) · [组合资产](docs/library.zh-CN.md#用函数搭出道具) |
+| 用 CLI 建模和局部修改 | [单步与批量操作](docs/agent-api.zh-CN.md#原生-cli-建模) · [双椅静帧](examples/agent/two-chairs.model.json) · [移门动画](examples/agent/sliding-doors.model.json) · [六份可编辑示例](docs/modeling.zh-CN.md#用-json-搭景) |
+| 自定义模型、场景坐标、资产实例 | [CLI、JSON 与 Python API](docs/agent-api.zh-CN.md) · [组合资产](docs/library.zh-CN.md#用函数搭出道具) |
 | 从描述选造型手法、按路径搭景、控制细节 | [白模建模指南](docs/modeling.zh-CN.md) · [步桥](examples/agent/footbridge.py) · [小艇穿桥](examples/agent/skiff.py) |
+| 给墙开洞、沿弯道铺路、做中空轮胎 | [月亮门与步道](examples/agent/moongate.py) · [车轮滚动](examples/agent/wheel.py) · [运行方法](docs/modeling.zh-CN.md#月亮门与车轮) |
+| 成排座椅留过道、弯曲顶梁、环形柱廊与树林 | [候机厅](examples/agent/lounge.py) · [圆亭](examples/agent/rotunda.py) · [预览与运行](docs/modeling.zh-CN.md#候机厅和圆亭) |
 | 走位、运镜、地形 | [动画时间线](docs/animation.zh-CN.md#编写动画场景) · [脚底接地](docs/footing.zh-CN.md) |
 | 升桥、关节联动和多镜头切换 | [3 秒入门示例](examples/agent/keyframes.py) · [关键帧 API](docs/agent-api.zh-CN.md#关键帧与切镜) |
 | 用路径带动骑手、司机和车辆 | [6 秒转弯示例](examples/agent/autorig.py) · [自动骨骼 API](docs/agent-api.zh-CN.md#车辆与骑手自动骨骼) |
@@ -46,9 +55,30 @@ Agent 会按[初始化指南](#agent-初始化指南)自动选择适合本机的
 | 让 Agent 按故事分镜并给视频模型交付素材 | [意图、事件与分镜导出](docs/agent-api.zh-CN.md#镜头语义与独立分镜) · [追车分镜标注](examples/canal-chase/cues.py) |
 | 输出参考和提示词 | [外观档位与视频](docs/reference.zh-CN.md) · [CLI 回执](#命令回执) |
 
-1.2.0 新增五个建模函数。用 `sweep` 和 `loft` 搭桥面、屋檐和船身，用 `array_along` 和 `mirror` 排列两侧栏杆，再用 `place_on` 让人物站到指定的桥面上。见[小艇穿桥预览](examples/agent/skiff.png)和[可直接运行的代码](docs/modeling.zh-CN.md#直接改一份能出图的场景)。
+搭桥和船可以从[小艇穿桥](examples/agent/skiff.png)开始。做建筑、弯道或轮胎时，查看 `eirru --json capabilities` 的 `result.modeling.cli.operations` 或 `result.modeling.python`。用 `opening` 和 `extrude` 在墙上开出[月亮门](examples/agent/moongate.png)，用 `curve` 和 `offset` 从一条中心线生成步道两侧的路沿，用 `revolve` 做石灯和[车轮](examples/agent/wheel.png)。
 
 多镜头场景可以用 `shot_cue` 标注镜头意图和事件，用 `detail` 控制白模细节。`prompt --shot 2` 单独查看第二镜的提示词，`animate --split-shots` 同时保留整片，并为每镜导出无字幕视频、首尾图和提示词。两套追车场景均可直接用 Eirru 渲染。只有修改或重建 Blender 源工程时才需要 Blender。
+
+### 用 CLI 搭建跨河车站
+
+![跨河车站。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
+
+在 Eirru 根目录执行。原生 CLI 建模从 1.3.0 开始提供，先确认 `capabilities` 返回 `result.modeling.cli.native=true`。旧版用户可按[初始化指南](#agent-初始化指南)获取最新正式版。已有支持的二进制后，单步和批量建模均不需要 Python 或图形设备。
+
+```sh
+BIN=./bin/eirru
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
+"$BIN" --json capabilities
+"$BIN" --json model list round-box
+"$BIN" model round-box --size 2,1,3 --radius 0.1 | "$BIN" model bounds --obj -
+mkdir -p out
+RUN=$(mktemp -d ./out/station.XXXXXX)
+"$BIN" --json model batch examples/agent/river-station.model.json --out "$RUN/scene.json"
+"$BIN" --json validate "$RUN/scene.json" --all-frames
+"$BIN" --json render "$RUN/scene.json" --frame 231 --out "$RUN/view.png"
+```
+
+最后一条命令需要图形设备。要看 12 秒四镜头预演，安装 FFmpeg 和 ffprobe 后执行 `"$BIN" animate "$RUN/scene.json" --out "$RUN/movie"`。修改[建模步骤](examples/agent/river-station.model.json)重新生成即可改变造型、车船运动与切镜。只试静帧可选[拱门步道、候机厅或圆亭](docs/modeling.zh-CN.md#用-json-搭景)。
 
 ### 手动预览柱廊示例
 
@@ -82,7 +112,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 | `dist/` | 本地交付包与样片。历史发行文件按版本存入 `dist/archive/` |
 | `target/` · `.tools/` | Cargo 构建目录和可选的本地工具链 |
 
-[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.2.0 验收](docs/verification/v1.2.0.zh-CN.md)
+[直接看样片](docs/showcase.zh-CN.md#直接试一条视频) · [剧本和资产](docs/library.zh-CN.md) · [1.3.0 验收](docs/verification/v1.3.0.zh-CN.md)
 
 ## 从源码构建
 
@@ -105,6 +135,8 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 
 | 命令 | 成功回执 |
 | --- | --- |
+| `model list [OP]` | 列出建模操作，指定操作时只返回该函数的参数、返回值与示例。 |
+| `model OP [参数]`、`model batch FILE` | 无 `--out` 时从 `result.value` 读取结果，写入新文件时返回 `result.path`、`bytes`、`steps`。 |
 | `prompt SOURCE --short` | 从项目或场景生成提示词，读取 `result.short_text`，无需 GPU。 |
 | `asset inspect FILE`、`asset extract SCENE --instance ID --out FILE` | 查看局部资产参数、尺寸和锚点，或从场景提取实例的资产定义。[保存与复用](docs/library.zh-CN.md) |
 | `story inspect FILE`、`story replay ID --shot ID --out DIR` | 检查剧本或重放归档镜头。 |
@@ -149,7 +181,8 @@ cargo test --workspace --locked
 | `./scripts/accept-animation.sh` | 视频解码、调速、帧采样、分镜边界、逐镜提示词、两套追车预演的逐帧骨骼检查与错误回执 | `out/acceptance/animation/` |
 | `./scripts/accept-language.sh` | 从描述搭建场景、修改范围与预览像素 | `out/acceptance/language/` |
 | `./scripts/accept-reference.sh` | 六档参考、历史版本、Agent 缓存、双人交锋、导演白模与离线审片 | `out/acceptance/reference/` |
-| `python3 scripts/verify-modeling.py` | 五种造型操作、曲面贴合、步桥和小艇穿桥示例 | 临时目录，完成后自动清理 |
+| `python3 scripts/verify-modeling.py` | 21 种造型与摆放操作、洞口遮挡、资产提取、步桥、小艇、月亮门、车轮、候机厅与圆亭示例 | 临时目录，完成后自动清理 |
+| `python3 scripts/verify-model-cli.py` | 21 个函数逐项对照 SDK，运行 CLI 帮助示例和六份 JSON，检查双椅局部修改、移门切镜与车站净空 | 临时目录，完成后自动清理 |
 | `python3 scripts/verify-library.py` | 归档两个剧本版本、提取资产、重放 22 镜并核对轨迹和提示词 | `out/acceptance/library/` |
 
 以下命令直接复核 `artifacts/` 中的历史样片，结果输出到终端。
@@ -169,7 +202,7 @@ python3 scripts/verify-prompts.py
 - [eirru-render](crates/eirru-render) 负责生成球头柱身、关节人偶和车辆网格，处理实例化、WGSL 光照、深度纹理、GPU 读回与 PNG 编码。
 - [eirru-cli](crates/eirru-cli) 负责参数、文件读写、FFmpeg 导出、退出码、JSON 回执与端到端验收。
 
-1.2.0 沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。新曲面需要配套的 CLI 和 Python SDK。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
+1.3.0 新增建模步骤格式 `eirru.model/1`，沿用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。版本变化见 [CHANGELOG](CHANGELOG.md)。本地解析面向已支持的场景词汇。复杂自由文本可由 Agent 拆成关系再提交。项目没有内置通用大模型、桌面界面或外部视频生成服务。
 
 ## 打包与发布前检查
 

@@ -1,0 +1,49 @@
+{
+  "schema": "eirru.model/1",
+  "steps": [
+    {"id":"floor","op":"box","center":[0,-0.08,0],"size":[18,0.16,28],"tint":[0.58,0.59,0.58]},
+    {"id":"line","op":"box","center":[0,0.002,0],"size":[0.045,0.004,28],"tint":[0.29,0.32,0.33]},
+    {"id":"lane","op":"array_grid","template":{"$ref":"line"},"columns":2,"rows":1,"spacing":[2.16,0]},
+    {"id":"opening","op":"opening","width":2.4,"height":2.72},
+    {"id":"wall","op":"extrude","outline":[16,4.5],"depth":0.24,"openings":{"$ref":"opening"}},
+    {"id":"frame","op":"extrude","outline":[2.66,2.85],"depth":0.08,"at":[0,0,-0.16],"openings":{"$ref":"opening"},"tint":[0.25,0.31,0.32]},
+    {"id":"track","op":"box","center":[0,2.82,0.18],"size":[5.18,0.2,0.26],"tint":[0.24,0.28,0.29]},
+    {"id":"pier","op":"box","center":[0,2.1,0],"size":[0.46,4.2,0.46]},
+    {"id":"columns","op":"array_grid","template":{"$ref":"pier"},"columns":2,"rows":9,"spacing":[6,2.8]},
+    {"id":"ceiling","op":"box","center":[0,4.31,0],"size":[6.8,0.22,24]},
+
+    {"id":"panel","op":"box","center":[0,1.37,0],"size":[1.24,2.72,0.08],"tint":[0.21,0.26,0.28]},
+    {"id":"inset","op":"box","center":[0,1.48,0],"size":[1.06,2.34,0.1],"tint":[0.62,0.71,0.71]},
+    {"id":"slat","op":"box","center":[0,1.48,0],"size":[0.03,2.36,0.12],"tint":[0.25,0.31,0.32]},
+    {"id":"slats","op":"array_grid","template":{"$ref":"slat"},"columns":4,"rows":1,"spacing":[0.21,0]},
+    {"id":"bar","op":"box","center":[0,1.09,0],"size":[1.24,0.085,0.13],"tint":[0.24,0.28,0.29]},
+    {"id":"leaf","op":"asset","label":"格栅移门","parts":[{"$ref":"panel"},{"$ref":"inset"},{"$ref":"slats"},{"$ref":"bar"}]},
+    {"id":"left","op":"instance","asset":{"$ref":"leaf"},"at":[-0.62,0,0.2]},
+    {"id":"right","op":"instance","asset":{"$ref":"leaf"},"at":[0.62,0,0.2]},
+
+    {"id":"sliding-doors","op":"scene",
+      "items":[{"$ref":"floor"},{"$ref":"lane"},{"$ref":"wall"},{"$ref":"frame"},{"$ref":"track"},{"$ref":"columns"},{"$ref":"ceiling"},
+        {"$ref":"left"},{"$ref":"right"},
+        {"id":"visitor","kind":"mannequin","feet":[0,0,2.5],"height":1.75,"forward":[0,0,-1]}],
+      "camera":{"eye":[2.47,1.87,6.84],"target":[0,1.25,1.3],"up":[0,1,0],"fov_y_deg":36,"near":0.05,"far":60},
+      "output":{"width":1280,"height":720,"pass":"clay"},
+      "timeline":{
+        "fps":24,"duration_s":4,
+        "clips":[
+          {"id":"open_l","target":"left","action":"move","start_s":0.25,"end_s":1.5,"ramp_s":0.25,"to":[-1.85,0,0.2]},
+          {"id":"open_r","target":"right","action":"move","start_s":0.25,"end_s":1.5,"ramp_s":0.25,"to":[1.85,0,0.2]},
+          {"id":"enter","target":"visitor","action":"walk","start_s":0.5,"end_s":3.75,"ramp_s":0.25,"to":[0,0,-1.5]}
+        ],
+        "camera":{"mode":"keyframes","keys":[
+          {"time_s":0,"eye":[2.47,1.87,6.84],"target":[0,1.25,1.3]},
+          {"time_s":2,"cut":true,"eye":[-0.82,1.48,-5.3],"target":[0,1.15,0]},
+          {"time_s":4,"eye":[-0.42,1.38,-5.6],"target":[0,1.08,-1.5]}
+        ]},
+        "shots":[
+          {"start_frame":0,"intent":"从访客身后看两扇格栅移门向左右打开，访客走近门口。","subjects":["visitor","left","right"],"events":[{"frame":36,"text":"两扇门完全打开。"}]},
+          {"start_frame":48,"intent":"切到门内正面，访客迎向镜头，穿过门洞后停下。","subjects":["visitor"],"events":[{"frame":60,"text":"访客经过门槛。"}]}
+        ]
+      }
+    }
+  ]
+}
