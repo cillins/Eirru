@@ -1,13 +1,13 @@
 # 桥上逢君 · 江南水镇
 
-Eirru 1.0.0 导演白模示例。甲穿过月洞门，乙从长亭走来，两人在石拱桥相遇，看乌篷船从桥下驶出，再结伴下桥。全片 45 秒，11 个镜头，1280 × 720，24 fps，无声。
+甲穿过月洞门，乙从长亭走来，两人在石拱桥相遇，看乌篷船从桥下驶出，再结伴下桥。全片 45 秒，11 个镜头，1280 × 720，24 fps，无声。这套导演白模示例已用 Eirru 2.0.0 重建并通过逐帧检查。
 
 ## 重建场景与影片
 
-需要 Python 3.10 或更高版本、Eirru 1.0.0、可用的图形适配器、FFmpeg 和 ffprobe。脚本只用 Python 标准库。在仓库根目录运行下列命令。macOS 交付包在解压出的 `Eirru` 目录下运行，并改用 `BIN=./bin/eirru`。
+在[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行，保留 `examples/jiangnan/`、`sdk/python/` 和 `scripts/` 的相对位置。已初始化时，可把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径，无需重新编译。需要 Python 3.10 或更高版本、图形设备、FFmpeg 和 ffprobe。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 SRC=examples/jiangnan
 mkdir -p out
 RUN=$(mktemp -d ./out/qiao.XXXXXX)

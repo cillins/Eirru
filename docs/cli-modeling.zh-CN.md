@@ -1,8 +1,8 @@
 # 用 Eirru CLI 建模
 
-单步命令适合试一个部件。要反复修改、组合多个物体或安排镜头，把操作写进 `.model.json`，交给 `model batch` 执行。两种方式共用同一套 21 个造型与摆放函数、5 个组装命令。已有支持 `model` 的程序后，建模和校验只需 CPU。
+Eirru 1.3.0 起支持 `model`。单步命令适合试一个部件。要反复修改、组合多个物体或安排镜头，把操作写进 `.model.json`，交给 `model batch` 执行。两种方式共用同一套 21 个造型与摆放函数、5 个组装命令。已有支持 `model` 的程序后，建模和校验只需 CPU。
 
-多个布景共用一条成片时间线时，使用 [`eirru compose`](compose.zh-CN.md)。`scenes` 可以引用多个 `.model.json`，`shots` 决定顺序、源镜头、时长和转场。试跑[车站 6 镜](../examples/agent/arrival.compose.json)前确认 `capabilities` 返回 `result.composition.native=true`。
+多个布景共用一条成片时间线时，使用 2.0.0 新增的 [`eirru compose`](compose.zh-CN.md)。`scenes` 可以引用多个 `.model.json`，`shots` 决定顺序、源镜头、时长和转场。试跑[车站 6 镜](../examples/agent/arrival.compose.json)前确认 `capabilities` 返回 `result.composition.native=true`。
 
 视频生成参考默认硬切，省略 `transition`。用 `eirru compose examples/agent/arrival.compose.json --frame 72 --out after-cut.png` 查看[切换后的第一帧](compose.zh-CN.md#单帧预览转场)，无需导出 MP4。仅在需要时[逐镜开启叠化或淡黑](compose.zh-CN.md#手动开启叠化和淡黑)。带有转场的旧编排可以用 `--cuts-only` 导出硬切版。
 

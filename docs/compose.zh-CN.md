@@ -1,6 +1,6 @@
 # 用一份 JSON 编排多场景成片
 
-`eirru compose` 按 `shots` 的顺序取景，把不同场景放到同一条时间线上。它能直接读建模步骤、布局意图、静态场景和动画。运行时无需 Python、Blender 或在线服务。只做一份动画内的机位切换，仍可用 `animate` 和 `timeline.camera.keys`。
+从 Eirru 2.0.0 起，`eirru compose` 按 `shots` 的顺序取景，把不同场景放到同一条时间线上。它能直接读建模步骤、布局意图、静态场景和动画。运行时无需 Python、Blender 或在线服务。只做一份动画内的机位切换，仍可用 `animate` 和 `timeline.camera.keys`。
 
 **视频生成参考默认用硬切。** 省略 `shots[].transition`，每一帧只取一个镜头，保留各镜的完整时长。要逐镜生成，加 `--split-shots` 导出独立视频和提示词。只有指定镜头需要叠化或淡黑时，才[手动开启转场](#手动开启叠化和淡黑)。
 

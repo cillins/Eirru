@@ -16,10 +16,10 @@ V0.5 会把已有的 `walk` 动作按身高、速度和路程分配步长。脚�
 
 ## 直接试用
 
-需要交互审片时，在源码仓库根目录生成单文件页。以下命令需要可用的图形设备、FFmpeg 和 ffprobe。
+需要交互审片时，在[源码仓库根目录](showcase.zh-CN.md#运行示例前)生成单文件页。已初始化时，可用 `EIRRU_BIN` 指定回执中 `bin` 的绝对路径。以下命令需要可用的图形设备、FFmpeg 和 ffprobe。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 PAIR=$(mktemp -d ./out/duel-review.XXXXXX)
 "$BIN" reference examples/duel.json --all --video --portable --out "$PAIR"
@@ -54,10 +54,10 @@ PAIR=$(mktemp -d ./out/duel-review.XXXXXX)
 
 ## 从一个镜头输出参考
 
-以下命令在项目根目录依次执行。使用 macOS 交付包时，首行改为 `BIN=./bin/eirru`。`director` 和 `eirru` 使用同一套命令。
+在源码根目录依次执行，所需的旧场景与 `artifacts/` 归档随源码提供。只有发布包时，可先用包内的 [JSON 意图生成双人交锋和审片页](showcase.zh-CN.md#动作白模--双人近身打斗)。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 REVIEW=$(mktemp -d ./out/review.XXXXXX)
 "$BIN" reference examples/doorway.json --out "$REVIEW/still"
@@ -101,7 +101,7 @@ REVIEW=$(mktemp -d ./out/review.XXXXXX)
 "$BIN" animate examples/motion-study.json --detail pose --frames-only --out "$REVIEW/pose-frames"
 ```
 
-- 新建项目 `build` 和 V0.3 场景的 `render`、`animate` 省略档位时选导演白模。旧的 V0.1、V0.2 场景用 `render`、`animate` 直接重放时仍用白模。用 `--appearance action` 或在文本中写明“动作白模”可以查看具体攻守。`edit` 和 `patch` 默认继承项目当前档位，`restore` 默认恢复目标版本的档位。旧回执缺少档位时视为白模。
+- 新建项目 `build` 和 0.3 格式场景的 `render`、`animate` 省略档位时选导演白模。旧的 0.1、0.2 格式场景用 `render`、`animate` 直接重放时仍用白模。要看具体攻守，向 Agent 说明「动作白模」，由它传入 `--appearance action`。`edit` 和 `patch` 默认继承项目当前档位，`restore` 默认恢复目标版本的档位。旧回执缺少档位时视为白模。
 - 项目档位存在 `receipt.json`，独立导出记录在 `reference.json` 和各档 `manifest.json`。旧场景协议的 `output.pass` 保持 `clay`，直接传 `scene.json` 给旧命令时用 `--appearance` 指定所需外观。场景本身不会因切换档位而改变位置、镜头或动作参数。
 - 静帧和 PNG 序列需要可用的图形适配器。输出 H.264 MP4 还需带 libx264 的 FFmpeg、ffprobe 和偶数宽高。直接播放现成的样片无需安装渲染工具。
 - 骨架、极简剪影、简化体块和动作白模的俯视图保留采样时刻的肢体动作。导演白模的俯视图显示球头和圆柱。旧白模俯视图继续使用原来的中立姿态，以复现历史输出。
@@ -135,7 +135,7 @@ eirru --json reference street --revision 1 --video --reuse --appearance minimal
 ### 命令行
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 GUIDE=$(mktemp -d ./out/text.XXXXXX)
 "$BIN" prompt examples/duel.json --short

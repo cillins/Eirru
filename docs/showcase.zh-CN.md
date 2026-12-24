@@ -2,7 +2,12 @@
 
 [返回项目首页](../README.md) · [建模 API](agent-api.zh-CN.md) · [分镜和动画](animation.zh-CN.md)
 
-首次使用请看[初始化指南](../README.md#agent-初始化指南)。需要试镜时，在回执中 `root` 指向的目录运行示例，用 `bin` 的值设置 `BIN`。本地缺少示例时，可从相应版本的仓库中获取。
+## 运行示例前
+
+首次使用请看[初始化指南](../README.md#agent-初始化指南)。以下两种方式都可以使用同一个 `eirru` 程序。
+
+- **只有发布包**　进入初始化回执中 `root` 指向的目录。2.0.0 的 Apple Silicon Mac ZIP 含 [CLI 建模示例](cli-modeling.zh-CN.md)、[13 秒车站短片](compose.zh-CN.md#先试-13-秒的车站短片)和 `examples/language/` 下的 JSON。下文的双人交锋和门口换椅也能直接运行。
+- **复现仓库样片**　过街原片、历史项目、机场和江南水镇的脚本或素材随源码提供。选择与 CLI 同版本的源码（例如 [v2.0.0](https://github.com/cillins/Eirru/tree/v2.0.0)），进入源码根目录，把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径，或按[源码构建说明](../README.md#从源码构建)生成 `target/release/eirru`。
 
 ## 按需保留资产与剧本
 
@@ -30,10 +35,11 @@
 
 ## 为自己的镜头生成提示词
 
-源码构建后使用以下命令。macOS 交付包把第一行改为 `BIN=./bin/eirru`。只生成文字可直接运行 `"$BIN" prompt examples/duel.json --short`，无需渲染或联网。
+以下命令可在发布包或源码根目录执行。只生成文字时，给 `build` 加 `--no-preview` 并去掉 `--video`，运行到 `prompt` 即可，无需渲染或联网。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./bin/eirru}"
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
 mkdir -p out
 GUIDE=$(mktemp -d ./out/guide.XXXXXX)
 "$BIN" build --intent examples/language/duel.intent.json --appearance director --out "$GUIDE/pair" --video
@@ -56,7 +62,8 @@ GUIDE=$(mktemp -d ./out/guide.XXXXXX)
 运行以下命令后，在浏览器打开 `$PAIR/review/compare.html`。按 `6` 切到动作白模，点 **02** 查看第 67 帧的格挡，点 **03** 或 **06** 检查下潜。打开「接地检查」，点「人物甲」切到乙。交锋编号、人物标识和支撑点只在页面上显示。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./bin/eirru}"
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
 mkdir -p out
 PAIR=$(mktemp -d ./out/duel.XXXXXX)
 "$BIN" build --intent examples/language/duel.intent.json --appearance action --out "$PAIR/project"
@@ -64,7 +71,7 @@ PAIR=$(mktemp -d ./out/duel.XXXXXX)
 "$BIN" reference "$PAIR/project" --all --video --portable --out "$PAIR/review"
 ```
 
-macOS 交付包使用 `BIN=./bin/eirru`。已准备好的 [场景 JSON](../examples/duel.json) 也能直接用 `render` 或 `animate` 重放。当前双人打斗意图编排一对人物的八次交锋，支持高位、中段、格挡和下潜。仅切换「动作白模」会保留当前剧情。[把已有过街项目改为双人镜头](natural-language.zh-CN.md#双人近身打斗)
+源码仓库中的[场景 JSON](../examples/duel.json) 也能直接用 `render` 或 `animate` 重放。当前双人打斗意图编排一对人物的八次交锋，支持高位、中段、格挡和下潜。仅切换「动作白模」会保留当前剧情。[把已有过街项目改为双人镜头](natural-language.zh-CN.md#双人近身打斗)
 
 ## 导演白模
 
@@ -74,10 +81,10 @@ macOS 交付包使用 `BIN=./bin/eirru`。已准备好的 [场景 JSON](../examp
 
 [播放 8 秒过街视频](../artifacts/v0.6/street/director/reference.mp4) · [V0.6 五档同帧对比](../artifacts/v0.6/street/comparison.png) · [逐帧验收记录](verification/v0.6.zh-CN.md)
 
-用原过街项目的第 1 版直接导出。若使用 macOS arm64 交付包，把第一行改为 `BIN=./bin/eirru`。
+在源码根目录用原过街项目的第 1 版直接导出。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 SHOT=$(mktemp -d ./out/director.XXXXXX)
 "$BIN" reference artifacts/v0.3/street --revision 1 --appearance director --video --out "$SHOT/street"
@@ -96,17 +103,17 @@ SHOT=$(mktemp -d ./out/director.XXXXXX)
 
 ## 同一镜头切换六种参考
 
-以下命令生成侧拍视频和过街审片页。用浏览器打开 `$TAKE/review/compare.html`，按数字键 `1` 到 `6` 切换模式，用左右方向键逐帧检查。`5` 是导演白模，`6` 是动作白模。除导演白模外，其余档位可以打开「接地检查」查看支撑点。「接地检查」和「半速」都只影响预览。
+在源码根目录生成侧拍视频和过街审片页。用浏览器打开 `$TAKE/review/compare.html`，按数字键 `1` 到 `6` 切换模式，用左右方向键逐帧检查。`5` 是导演白模，`6` 是动作白模。除导演白模外，其余档位可以打开「接地检查」查看支撑点。「接地检查」和「半速」都只影响预览。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 TAKE=$(mktemp -d ./out/reference.XXXXXX)
 "$BIN" reference examples/walk-profile.json --video --appearance minimal --out "$TAKE/minimal"
 "$BIN" reference artifacts/v0.3/street --revision 1 --video --all --portable --out "$TAKE/review"
 ```
 
-macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 秒侧拍 `$TAKE/minimal/reference.mp4` 和逐帧关节数据 `$TAKE/minimal/poses.jsonl`。第二条生成可单独传递的 8 秒过街对比页 `$TAKE/review/compare.html`。预览页不需要服务器。自己导出 MP4 需要 FFmpeg 和 ffprobe。
+第一条导出命令得到 6 秒侧拍 `$TAKE/minimal/reference.mp4` 和逐帧关节数据 `$TAKE/minimal/poses.jsonl`。第二条生成可单独传递的 8 秒过街对比页 `$TAKE/review/compare.html`。预览页不需要服务器。自己导出 MP4 需要 FFmpeg 和 ffprobe。
 
 新项目和独立场景的 `reference` 默认使用导演白模，已有项目保留已保存的外观。`render`、`animate` 读取 V0.1 与 V0.2 场景时沿用历史白模，V0.3 场景默认用导演白模。前面的 `--appearance action` 明确指定了动作白模。项目可以执行 `edit 项目目录 --appearance minimal` 保存偏好，再次编辑会沿用。只想比较外观时直接用 `reference`，项目历史保持不变。
 
@@ -120,7 +127,7 @@ macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 �
 "$BIN" reference examples/footing-hill.json --all --video --portable --out "$TAKE/hill"
 ```
 
-第一条命令会按「一名行人从左往右走上坡 3.2 米，右转横穿坡面 1.4 米，再右转下坡」搭建镜头。第二条按帧检查接地与构图。第三条导出一个可单独传递的 HTML，内含同一动作的六段视频。
+第一条命令读取 JSON 意图，让行人从左往右走上坡 3.2 米，右转横穿坡面 1.4 米，再右转下坡。第二条按帧检查接地与构图。第三条用连续翻坡场景导出单文件审片页，内含六档视频。
 
 ## 从一句话开始
 
@@ -130,10 +137,11 @@ macOS arm64 交付包使用 `BIN=./bin/eirru`。第一条导出命令得到 6 �
 
 [![同一机位下的两次真实渲染。椅子换到门右侧，人物原地转向](../artifacts/v0.3/doorway-pair.png)](../artifacts/v0.3/doorway-pair.png)
 
-在仓库根目录执行。使用 macOS arm64 交付包时，第一行写成 `BIN=./bin/eirru`。
+在发布包或源码根目录执行。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./bin/eirru}"
+if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
 mkdir -p out
 ROOM=$(mktemp -d ./out/room.XXXXXX)
 "$BIN" build --intent examples/language/doorway.intent.json --out "$ROOM"
@@ -148,7 +156,7 @@ ROOM=$(mktemp -d ./out/room.XXXXXX)
 | 把书桌往右挪三十厘米 | [台灯和盒子随桌移动，盆栽不动](../artifacts/v0.3/study-pair.png) |
 | 给房间添置家具，随后只移动柜子 | [Agent 前后对比](../artifacts/v0.3/studio-pair.png) · [房间布局](../examples/language/studio.intent.json) · [移动柜子](../examples/language/move-cabinet.json) |
 | 让人物穿过门洞后停留一秒 | [五秒视频](../artifacts/v0.3/through/export-000001/reference.mp4) · [逐秒抽帧](../artifacts/v0.3/through/export-000001/contact.png) |
-| 让车先行，再过街。车开快一点 | [中文搭建的原速版](../artifacts/v0.3/street/rev-000001/video/reference.mp4) · [加速版](../artifacts/v0.3/street/rev-000002/video/reference.mp4) |
+| 让车先行，再过街。车开快一点 | [原速版](../artifacts/v0.3/street/rev-000001/video/reference.mp4) · [加速版](../artifacts/v0.3/street/rev-000002/video/reference.mp4) |
 
 ## V0.2 动画兼容性
 
@@ -166,10 +174,10 @@ ROOM=$(mktemp -d ./out/room.XXXXXX)
 
 ## 直接渲染 JSON
 
-从项目根目录执行。当前工作区已在 `target/release/` 生成可执行文件。如果使用 macOS arm64 交付包，将下方第一行改为 `BIN=./bin/eirru`。
+在源码根目录执行。下列命令使用仓库中的 `examples/doorway.json`、`examples/staging.json` 和 `examples/crossing.json`。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 "$BIN" doctor --json
 "$BIN" validate examples/doorway.json --json
 "$BIN" render examples/doorway.json --out out/doorway.png --json
@@ -185,7 +193,7 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 "$BIN" animate examples/crossing.json --out "$RUN" --json
 ```
 
-去掉 `--json` 可查看简短的人类可读结果。项目名为 Eirru，`director` 是同一套实现的兼容命令，保留了[设计文档](Director-Engine.zh-CN.md)第 11 节的调用方式和 `director.scene/0.1` 协议。
+去掉 `--json` 可查看简短的人类可读结果。源码构建时加 `--bins` 还会生成兼容命令 `director`，保留了[设计文档](Director-Engine.zh-CN.md)第 11 节的调用方式和 `director.scene/0.1` 协议。2.0.0 的预编译包只提供 `bin/eirru`。
 
 ## 修改 V0.1 静帧场景
 

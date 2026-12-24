@@ -19,7 +19,7 @@ mkdir -p out
 | 只改外观或视频生成要求 | `edit DIR --appearance minimal` 或 `edit DIR --note '雨后黄昏'` |
 | 自定义几何和复杂镜头 | 用 [model batch](cli-modeling.zh-CN.md) 或 [Python SDK](agent-api.zh-CN.md) 生成场景，直接交给 `validate`、`render` 或 `animate` |
 
-从 2.0.0 起，CLI 已移除 `build TEXT`、`edit DIR TEXT`、`--prompt-file` 等自由文本建模参数。`examples/language/` 中的旧 `.txt` 文件仅供人和 Agent 参考。旧工程继续读取各版保存的结构化意图，查询和恢复无需重新解析历史文字。
+2.0.0 已移除 MCP 服务和 `build TEXT`、`edit DIR TEXT`、`--prompt-file` 等自由文本建模入口。原来通过 MCP 接入的 Agent 可按上表直接调用 CLI。`examples/language/` 中的旧 `.txt` 文件仅供人和 Agent 参考。旧工程继续读取各版保存的结构化意图，查询和恢复无需重新解析历史文字。
 
 ## 试一次换边
 

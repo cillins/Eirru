@@ -1,13 +1,13 @@
 # B12 · 最后登机
 
-这是用于 Eirru V0.8 的机场导演白模示例。两名旅客在候机厅会合，带着行李经过闸机，沿玻璃廊桥走向舱门。全片 45 秒、11 个连续衔接的镜头，1280 × 720，24 fps。无声，无字幕或检查标记。
+两名旅客在候机厅会合，带着行李经过闸机，沿玻璃廊桥走向舱门。全片 45 秒、11 个连续衔接的镜头，1280 × 720，24 fps。无声，无字幕或检查标记。这个 V0.8 时期的导演白模示例已用 Eirru 2.0.0 重建并通过逐帧检查。
 
 ## 从空场景重建
 
-在仓库根目录运行。解压独立素材包后也可使用包内的 `examples/airport-b12`，将 `BIN` 改成 Eirru 可执行文件的路径。运行需要 Python 3、可用的图形适配器、FFmpeg 和 ffprobe。脚本使用 Python 标准库。
+在包含 `examples/airport-b12/` 的[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行。已初始化时，可把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径，无需重新编译。脚本使用 Python 3 标准库，渲染成片还需要图形设备、FFmpeg 和 ffprobe。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 SRC=examples/airport-b12
 mkdir -p out
 RUN=$(mktemp -d ./out/b12.XXXXXX)

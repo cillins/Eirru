@@ -1,4 +1,6 @@
-# Eirru V0.5 · 脚底逆运动学与接地检查
+# Eirru · 脚底逆运动学与接地检查
+
+脚底逆运动学从 V0.5 起默认启用。本页的样片和[验收记录](#v05-验收记录)保留当时的四档对比。用 2.0.0 的 `reference --all` 重新导出时会得到六档，检查脚步可选极简剪影或动作白模。
 
 **给视频模型的原速片源**有 [上坡、两次转弯再下坡](../artifacts/v0.5/turn/reference.mp4)、[连续翻坡](../artifacts/v0.5/hill/minimal/reference.mp4) 和 [垫上转身](../artifacts/v0.5/pivot/reference.mp4)。三段均为极简剪影、1280 × 720、24 帧/秒，无文字、分屏、支撑点或地面刻度。
 
@@ -9,7 +11,7 @@
 先看[带刻度的转弯视频](../artifacts/v0.5/footing/minimal/reference.mp4)或[四档同帧对比图](../artifacts/v0.5/footing/comparison.png)。需要逐帧检查时，在源码仓库根目录运行以下命令。导出视频需要可用的图形设备、FFmpeg 和 ffprobe。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 REVIEW=$(mktemp -d ./out/foot-review.XXXXXX)
 "$BIN" reference examples/footing-turn.json --video --all --portable --out "$REVIEW/turn"
@@ -30,7 +32,7 @@ REVIEW=$(mktemp -d ./out/foot-review.XXXXXX)
 在源码仓库根目录执行。只运行 `validate` 无需图形设备。修改坡度的命令使用 `jq`。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 RUN=$(mktemp -d ./out/footing.XXXXXX)
 "$BIN" build --intent examples/language/footing-turn.intent.json --appearance minimal --out "$RUN/bend" --video

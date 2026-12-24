@@ -4,10 +4,10 @@
 
 想先试戏，按 [Agent 建模 API](agent-api.zh-CN.md) 写代码搭景，直接出白模。想留住一版故事，用 `story save`。如果某个道具在下一部戏里还用得上，再单独用 `asset save`。这三步可以分开做。
 
-这里的命令在项目根目录运行。源码版先构建 `cargo build --release --locked --bins`，macOS 交付包用 `BIN=./bin/eirru`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
+在[源码仓库根目录](showcase.zh-CN.md#运行示例前)执行，后文会用到仓库中的 `examples/jiangnan/` 和 `scripts/replay-story.py`。可以复用初始化回执中的 `bin`，或先运行 `cargo build --release --locked --bins`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 WORK=$(mktemp -d ./out/story.XXXXXX)
 LIB="$WORK/library"
@@ -95,9 +95,10 @@ PY
 ```
 
 - 资产 `eirru.asset/1` 保存名称、版本、标签、实际参数、局部部件及锚点。参数支持数字、布尔和字符串。生成器自行定义参数范围。改尺寸或结构时重新调用生成器，直接改 `parameters` 只会修改记录。
-- 长度单位是米，Y 向上，局部 +Z 为正前方。`box` 支持标准盒及 `cylinder`、`narrow_top`、`narrow_base`、`leaf` 轮廓，可选 `yaw_deg` 和 `tone`。`b.extend` 可接入已有的局部盒体字典。
+- 长度单位是米，Y 向上，局部 +Z 为正前方。`box` 支持标准盒及 `cylinder`、`sphere`、`narrow_top`、`narrow_base`、`leaf` 轮廓，可选 `yaw_deg` 和 `tone`。`b.extend` 可接入已有的局部盒体字典。
 - `director.scene/0.3` 和 `director.animation/0.3` 顶层可加入 `instances`。每个实例嵌入一份资产，`id` 为该镜的独立调度名。`at` 指实例原点，`yaw_deg` 与 `scale` 设定初始朝向与等比缩放。传入 `anchor` 会反算原点，使指定锚点落在目标坐标，锚点方向用于查询。
-- 时间轴的 `move` 和跟拍、环绕机位可以直接引用实例 ID。`move.to` 指原点的终点，部件随整体平移，提示词按实例描述。当前未提供组合体转动关键帧或单独操作内部部件的轨道。旧版平铺的物体保持原语义，需由作者明确分组。
+- 时间轴的 `move` 和跟拍、环绕机位可以直接引用实例 ID。`move.to` 指定实例原点的终点，部件随整体平移，提示词按实例描述。
+- 从 1.1.0 起，可用 [`timeline.transforms`](agent-api.zh-CN.md#关键帧与切镜) 控制整个实例的旋转、缩放和显隐。同一实例不能同时绑定 `move` 和变换轨道。需要让部件独立转动时，把它拆成子实例，用 `parent` 关联主体轨道，用 `pivot` 指定转轴。[升桥示例](../examples/agent/keyframes.py)中的栏杆随桥面抬升，还能绕自身转轴打开。
 - 实例随场景冻结。保存新资产版本不会悄悄改变已归档的镜头。跨镜改造时可在生成器中换一次定义后重建各镜，或像 [双版本验收](../scripts/verify-library.py) 一样替换工作副本中各镜的 `instances[i].asset`，并同步手写提示词。
 
 ## 想复用时再单独保存

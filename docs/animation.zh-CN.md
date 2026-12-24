@@ -1,10 +1,10 @@
 # Eirru 动画与时间线
 
-已有不同场景或要重新剪辑时，直接用 [`eirru compose`](compose.zh-CN.md) 编排镜头。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
+Eirru 2.0.0 起可用 [`eirru compose`](compose.zh-CN.md) 编排多个场景。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
 
-当前源码在 `director.animation/0.3` 中增加了[物体与相机关键帧](agent-api.zh-CN.md#关键帧与切镜)。可先试 [3 秒升桥](../examples/agent/keyframes.py)，再看[20 镜与 15 镜运河追车对比](../examples/canal-chase/COMPARISON.md)。这些功能尚未包含在 1.0.0 安装包中。
+单场景内的[物体与相机关键帧](agent-api.zh-CN.md#关键帧与切镜)、[车辆与骑手自动骨骼](#自动骨骼)从 1.1.0 起支持，沿用 `director.animation/0.3`。可先试 [3 秒升桥](../examples/agent/keyframes.py)，再看[20 镜与 15 镜运河追车对比](../examples/canal-chase/COMPARISON.md)。
 
-V0.8 在 `animate` 导出目录中附带[两版提示词](reference.zh-CN.md#视频生成时怎么用)。V0.3 动画默认用导演白模，V0.2 动画直接重放时保留原白模。
+`animate` 导出目录中附带[两版提示词](reference.zh-CN.md#视频生成时怎么用)。直接重放 `director.animation/0.3` 时默认用导演白模，旧格式 `director.animation/0.2` 保留原白模。
 
 V0.7 支持[双人交锋](#双人交锋)，保留 V0.2 动画输入，行走、转身、停步和侧步共用脚底 IK。[坡面、支撑点与接地测量](footing.zh-CN.md) · [V0.4.1 步态测量](verification/v0.4.1.zh-CN.md) · [外观和导出](reference.zh-CN.md)
 
@@ -14,10 +14,10 @@ V0.2 引入了设计稿第 07 节的动作、运镜和固定时钟，以及第 0
 
 ## 第一次运行
 
-在仓库根目录执行下面的命令。使用解压后的 macOS arm64 交付包时，把第一行改成 `BIN=./bin/eirru`。两个版本都可以将程序名换为 `director`。
+以下命令读取源码仓库中的 `examples/crossing.json`。在[仓库根目录](showcase.zh-CN.md#运行示例前)执行。已初始化的用户可把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径。只有发布包时，可直接试包内的[车站短片](compose.zh-CN.md#先试-13-秒的车站短片)。
 
 ```sh
-BIN=./target/release/eirru
+BIN="${EIRRU_BIN:-./target/release/eirru}"
 mkdir -p out
 RUN=$(mktemp -d ./out/shot.XXXXXX)
 "$BIN" validate examples/crossing.json --all-frames --time 2.8 --json
@@ -80,14 +80,14 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 - 如需上下坡，在动画顶层加 [`terrain`](footing.zh-CN.md)。此时人偶的 `feet` 和 `walk.to` 按 XZ 位置求地面高度，`length_m` 计入每一段坡长。无地形的旧场景仍按水平路径校验。
 - 人偶沿用 `feet`、`height` 和 `forward`。车辆使用 `ground` 表示车底中心在地面的投影，`size` 依次为车宽、车高、车长。`forward` 指定车头方向。盒子可增加 `tone` 设置 0 到 1 之间的线性灰度。
 - `walk`、`shuffle` 和 `move` 可指定 `ramp_s`，表示起步和刹停各自占用的时间，最大为动作时长的一半。匀速段速度为 `路程 / (时长 − ramp_s)`。行走默认取 0.22 秒和动作时长四分之一中的较小值，移动默认匀速。要分段转弯，可在两次行走之间加入 `turn`。
-- `preview_s` 默认为镜头中点，取最近的有效帧。`--time` 直接对连续时间取样，不会四舍五入成某一帧。
+- `preview_s` 默认为镜头中点，取最近的有效帧。`--time` 支持帧间取样，接近整帧时刻的小数舍入按[摄影机切镜规则](#摄影机)处理。
 - 支持 1–120 的整数帧率，时长乘帧率须为 1–7200 的整数。单段总像素数上限为 40 亿，动作最多 4096 个。汽车、车辆骨架和带动作的人偶合计最多 64 个。原有 8 MiB 输入、4096 对象和单帧尺寸限制仍生效。
 
 ### 物体和部件的关键帧
 
 人物走位、匀速直行继续用 `clips`。升桥、开门或其他刚体关节用 `timeline.transforms`，可以和其他目标的片段混用。每条轨道控制一个盒体、车辆或实例。把手臂、车轮、舱门等可独立转动的部件拆成子实例，将它们的 `parent` 设为承载物的轨道目标 ID。在局部坐标里指定转轴 `pivot`，用 `keys` 描述位置、旋转、等比缩放和显隐。
 
-引擎按关键帧求值。内置人偶保留动作片段和原有接地逻辑。几何预检关注相机穿插、跟拍遮挡和人偶构图，具体物体间的间距和事件时点由场景脚本另行验证。
+引擎按关键帧求值。内置人偶保留动作片段和原有接地逻辑。几何预检关注相机穿插、跟拍遮挡和主体出画，具体物体间的间距和事件时点由场景脚本另行验证。
 
 ### 自动骨骼
 
@@ -135,7 +135,11 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 | 环绕 | `{"mode":"orbit","degrees":65,"subject":"walker"}` | 围绕目标点沿 Y 轴转动，正负角决定方向，最大绝对值 1440°。可选主体使环绕中心随之移动。 |
 | 关键帧 | `{"mode":"keyframes","keys":[{"time_s":0,"eye":[6,3,8],"target":[0,1,0]}]}` | 每帧可指定 `up`、`fov_y_deg`，沿用顶层近远裁面。在新机位的第一帧写 `cut:true` 即可硬切。 |
 
-`validate --all-frames` 检查每帧的人偶头脚投影、相邻帧之间相机与盒子或车体边界的相交情况。指定相机主体时，还会检查主体视线是否被盒子或车体边界挡住。结果在 `result.review`，包含首次异常帧、时间、阻挡物和受影响帧数。`OUT_OF_FRAME`、`CAMERA_INTERSECTION` 和 `POSSIBLE_OCCLUSION` 属于提示，允许有意的出画和遮挡。相机路径使用帧间线段近似，人偶视线只采样头、躯干和脚边三条射线，不能据此推断精确像素可见率或任意模型的碰撞。
+从 2.0.0 起，输入切镜时间与正整数帧时刻相差不超过 0.5 微秒时自动对齐。以 24 fps 为例，`3.4166667` 秒会切在第 82 帧。变速产生的帧间时刻仍按实际时间取样。
+
+在 `timeline.shots[].subjects` 标记要看全的主体，运行 `validate SCENE --all-frames --json`。[主体出画检查](agent-api.zh-CN.md#检查主体是否完整入画)的结果在 `result.review.framing_warnings`。局部出画时查看 `part` 和 `edges`，用 `render SCENE --frame N --out IMAGE.png` 复核 `worst_frame`。刻意安排的出画仍可导出。
+
+人偶头脚投影、相机穿插和可能的遮挡另见 `result.review.warnings`。相机路径使用帧间线段近似，人偶视线只采样头、躯干和脚边三条射线，不能据此推断精确像素可见率或任意模型的碰撞。
 
 ## 只把车加快 20%
 
