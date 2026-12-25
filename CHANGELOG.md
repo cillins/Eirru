@@ -1,6 +1,6 @@
 # Eirru 更新记录
 
-首次使用请[复制一句话给 Agent](https://github.com/cillins/Eirru#复制一句话给你的-agent)，自动获取[最新正式版](https://github.com/cillins/Eirru/releases/latest)。复现历史版本时，请选用对应版本的下载链接和校验文件。
+首次使用请[复制一句话给 Agent](https://github.com/cillins/Eirru#复制一句话给你的-agent)，自动获取[最新正式版](https://github.com/cillins/Eirru/releases/latest)。初始化无需 Python，请按[当前指南](https://github.com/cillins/Eirru#agent-初始化指南)操作。以下各版记录保留当时的功能和验收结果。
 
 ## 未发布
 
@@ -69,7 +69,7 @@ Agent 可以用一条路径搭出弯曲的桥面和栏杆，用几个截面塑�
 
 - 新增[白模建模指南](docs/modeling.zh-CN.md)、[步桥](examples/agent/footbridge.py)和[小艇穿桥](examples/agent/skiff.py)示例。示例共用桥面轮廓，可直接修改桥跨、拱高和艇身截面。
 - [一句话初始化](https://github.com/cillins/Eirru#复制一句话给你的-agent)继续自动选择最新正式版。回执的 `guide` 和 `modeling` 指向本地说明，用户只要求初始化时仍只回复「Eirru 初始化成功」。
-- 旧场景可以继续使用。含新曲面的场景需要支持 `result.modeling` 的 CLI，请配套更新 Python SDK 和 CLI。曲面贴合用于摆放，人物沿坡行走仍需设置动画地形。
+- 旧场景可以继续使用。含新曲面的场景需要支持 `result.modeling` 的 CLI。若用 Python 生成场景，SDK 版本应与 CLI 匹配。曲面贴合用于摆放，人物沿坡行走仍需设置动画地形。
 
 ## [1.1.0](https://github.com/cillins/Eirru/releases/tag/v1.1.0) · 2026-12-24
 
@@ -79,7 +79,7 @@ Agent 可以用一条路径搭出弯曲的桥面和栏杆，用几个截面塑�
 
 - [Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v1.1.0/Eirru-1.1.0-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v1.1.0/Eirru-1.1.0-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.1.0.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v1.1.0/docs/verification/v1.1.0.zh-CN.md)
 - [一句话初始化](https://github.com/cillins/Eirru#复制一句话给你的-agent)会引导 Agent 选取并校验最新正式版。仅请求初始化时，成功后只回复「Eirru 初始化成功」。示例场景、预览图和回执保留在本地。
-- 1.0.0 的场景和剧本可以继续使用。使用关键帧、自动骨骼或镜头语义时，请同时更新 CLI 和 Python 模块。
+- 1.0.0 的场景和剧本可以继续使用。关键帧、自动骨骼和镜头语义可直接写入 JSON。使用 Python 生成器时，选用与 CLI 匹配的模块。
 
 ### 分镜与白模
 
@@ -116,7 +116,7 @@ Eirru 首个正式版。沿用 0.9.0 的建模、动画和渲染能力，新增�
 ### 从 0.9.0 升级
 
 - 现有场景和剧本无需转换。布局、静帧和动画仍使用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`，资产与剧本沿用 `eirru.asset/1` 和 `eirru.story/1`。
-- 1.0.0 的 Agent 版在 `eirru-model/` 中运行 `python3 init.py`，含源码的版本在项目根目录运行 `python3 skills/init.py`。初始化会新建输出目录，保留已有试镜。
+- 复核 1.0.0 时，在解压后的 `eirru-model/` 或 `Eirru/` 目录运行 `./bin/eirru --json validate examples/agent/scene.json`，检查版本号和庭院场景。该检查不生成预览，也不改动已有试镜。
 - 历史样片和验收记录保留生成时的版本号，便于复现。
 
 ## [0.9.0](https://github.com/cillins/Eirru/commit/c9ce5e40df1b64c9cfc83928477ba61c082d679e) · 2026-12-24

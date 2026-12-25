@@ -2,7 +2,7 @@
 
 [![Eirru 最新正式版](https://img.shields.io/github/v/release/cillins/Eirru?style=flat-square&logo=github)](https://github.com/cillins/Eirru/releases/latest)
 
-Eirru 是面向 Agent 的三维建模工具，核心引擎用 **Rust** 编写。你描述一个镜头，Agent 通过 **CLI** 或 **Python SDK** 搭建白模、安排走位和运镜，输出供视频模型参考的图片、短片和提示词。
+Eirru 是面向 Agent 的三维建模工具，核心引擎用 **Rust** 编写。你描述一个镜头，Agent 通过 **CLI** 和 **JSON** 搭建白模、安排走位和运镜，输出供视频模型参考的图片、短片和提示词。需要编程建模时也可选用 Python SDK。
 
 ## 复制一句话给你的 Agent
 
@@ -22,7 +22,9 @@ Agent 会按[初始化指南](#agent-初始化指南)选择适合本机的版本
 
 ## Agent 初始化指南
 
-只用原生 CLI 做一次本地建模和逐帧校验。**不要检查、下载或安装 Python，也不要运行旧包中的 `init.py`。** 旧版随包说明与本节有冲突时，初始化以本节为准。直接读取 JSON，无需额外安装解析器、技能或修改全局配置。默认不渲染，无需图形设备、FFmpeg 或 ffprobe。
+只用原生 CLI 做本地建模和逐帧校验。**不要为初始化检查、下载或安装 Python。** 直接读取 JSON，无需额外安装解析器、技能或修改全局配置。默认不渲染，无需图形设备、FFmpeg 或 ffprobe。
+
+**旧包兼容**　初始化最新正式版时，以本节为准。跳过 ZIP 和旧标签文档里的初始化脚本。后续读取 `guide` 时只参考建模部分，无需重复初始化。若用户明确指定 1.x，按[对应版本的验收记录](docs/verification/)复核 CLI，不套用下方的新版字段。
 
 1. **选择版本**　确认系统和 CPU 架构，从[最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得 `tag_name`。仅比较版本号时去掉前导 `v`。已有经校验的同版完整目录可直接复用。
 2. **校验下载**　从同一发布的 `assets` 下载匹配平台的 ZIP 和同名 `.zip.sha256`，同平台优先选含 `-agent-` 的 ZIP。用系统工具计算 ZIP 的 SHA-256，与校验文件中的对应值逐字比对。校验失败立即停止，通过后解压到新目录。Mac 程序使用临时签名，未经 Apple 公证。没有匹配的构建时，用该标签的[源码构建](#从源码构建)。
@@ -239,6 +241,8 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
+
+以下是开发者验收命令。仅运行相应的 Python 脚本时才需要 Python，Agent 初始化和日常 CLI 建模可跳过本节。
 
 完整验收从仓库根目录按表执行。每次在对应目录下新建独立子目录，具体位置见终端的 `Run directory`。渲染需要图形适配器，视频还需 FFmpeg 和 ffprobe。
 

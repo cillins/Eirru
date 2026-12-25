@@ -109,14 +109,14 @@ LOOK=${LOOK:-director}
 
 ## 需要更多控制时
 
-查 `$ROOT/docs/agent-api.zh-CN.md` 的字段与限制、`$ROOT/docs/modeling.zh-CN.md` 的尺寸与构图。多镜头可直接用 JSON。自定义计算、循环和自动骨骼可用同一环境的 `sdk/python`，先看 `capabilities` 中的 `modeling.python`、`keyframes` 和 `autorig`。
+查 `$ROOT/docs/agent-api.zh-CN.md` 的字段与限制、`$ROOT/docs/modeling.zh-CN.md` 的尺寸与构图。多镜头、关键帧和车辆骨骼均可直接使用 JSON。缺少 Python 时，继续用 CLI 和 JSON，不要为建模示例自动安装解释器。以下 `.py` 文件可直接阅读，只有选择运行生成器时才需要同版的 `sdk/python`。
 
 - 旋转关节、定时显隐和升格参考 `examples/agent/keyframes.py`。用 `parent`、`pivot` 处理联动，`airborne` 表示腾空，`motion_s` 控制升格。
 - 骑手与司机参考 `examples/agent/autorig.py`。`drive_key` 定路线，`rider_key` 定回头、侧避和松手，道具可绑定 `palm_r`。检查 `result.poses.rigs` 和手脚接触。多镜头追车可参考 `examples/canal-chase/canal-run.json` 或 `undertow.json`。后者需要 `autorig.drive_fields` 支持 `bank_deg`。
 
 ## 初始化
 
-**不要为初始化检查、下载或安装 Python，不运行旧包的初始化脚本。** 默认用 CPU，无需图形设备、FFmpeg 或额外安装技能。仅在用户明确要求预览时渲染。
+**不要为初始化检查、下载或安装 Python，不运行旧包的初始化脚本。** 默认用 CPU，无需图形设备、FFmpeg 或额外安装技能。仅在用户明确要求预览时渲染。 即使旧包或标签文档中有其他初始化命令，也只按当前 README 操作。
 
 1. 要最新正式版时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构，复用已校验的同版环境，或验证同一发布的 ZIP 和 SHA-256 后解压。没有适配构建时取对应标签的源码。构建源码时在仓库根目录执行 `. ./scripts/env.sh` 和 `cargo build --release --locked --bin eirru`。
 2. 使用所选根目录和程序的绝对路径 `ROOT`、`BIN`，在用户项目目录运行 `"$BIN" --json capabilities`。确认 `result.modeling.cli.native=true`。所有 CLI 调用都要检查退出码为 0、`ok=true` 且版本符合要求。

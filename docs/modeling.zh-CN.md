@@ -81,7 +81,9 @@ done
 
 ![小艇穿桥的第 119 帧。船已出洞，桥上人物和右岸水榭仍在画面里。](../examples/agent/skiff.png)
 
-在所选 Eirru 根目录运行。`BIN` 可直接用初始化时记录的 `bin`。扫掠和放样需要 Eirru 1.2.0 或更高版本，请使用配套的 CLI 和 Python SDK，确认 `capabilities` 有 `result.modeling`。
+下方的小艇、月亮门、车轮等生成器是可选的 Python SDK 示例。仅用 CLI 时，参考[用 JSON 搭景](#用-json-搭景)和[CLI 命令速查](agent-api.zh-CN.md#命令速查)，无需安装 Python。
+
+运行小艇生成器时，在 Eirru 根目录使用同版的 CLI 和 SDK。`BIN` 可直接用初始化时记录的 `bin`。扫掠和放样需要 Eirru 1.2.0 或更高版本，确认 `capabilities` 有 `result.modeling`。
 
 ```sh
 BIN=./bin/eirru
@@ -103,7 +105,7 @@ PYTHONPATH=sdk/python python3 -B "$RUN/skiff.py" "$RUN/boat.json"
 
 ![月亮门两旁是拱窗，弯曲步道穿过墙脚，门后的人物显示实际净空。](../examples/agent/moongate.png)
 
-在 Eirru 根目录运行。先查 `result.modeling.python`，确认包含 `Builder.extrude`、`opening`、`Builder.revolve`、`curve` 和 `offset`。请使用同一目录下的 CLI 和 SDK，1.2.0 的 CLI 无法读取带 `mesh` 的场景。
+运行这两个 Python 示例时，在 Eirru 根目录执行下方命令。先查 `result.modeling.python`，确认包含 `Builder.extrude`、`opening`、`Builder.revolve`、`curve` 和 `offset`。请使用同一目录下的 CLI 和 SDK，1.2.0 的 CLI 无法读取带 `mesh` 的场景。
 
 ```sh
 BIN=./bin/eirru
@@ -122,6 +124,8 @@ PYTHONPATH=sdk/python python3 -B "$RUN/wheel.py" "$RUN/roll.json"
 两个脚本都可单独复制。把 `moongate.py` 中的 `gate()` 改为 `gate(radius=1.85)`，圆洞、门框和墙顶会同步调整。把 `wheel.py` 末尾的 `scene()` 改为 `scene(radius=0.5)`，轮心高度、滚动距离和跟拍距离随半径变化。导出两秒跟拍用 `"$BIN" --json animate "$RUN/roll.json" --appearance clay --out "$RUN/movie"`。
 
 ## 候机厅和圆亭
+
+可直接按[用 JSON 搭景](#用-json-搭景)运行 `lounge.model.json` 和 `rotunda.model.json`。以下步骤仅用于修改 Python 生成器。
 
 在 Eirru 根目录运行。先查 `result.modeling.python`，按[整组定位与排列](agent-api.zh-CN.md#整组定位与排列)和[倒角、形变与闭合扫掠](agent-api.zh-CN.md#倒角形变与闭合扫掠)核对所用函数。`result.modeling.layout_examples` 列出了两个独立脚本的相对路径。只搭其中一个场景时，可以只复制对应脚本。
 

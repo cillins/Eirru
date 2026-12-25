@@ -49,7 +49,7 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 | 外观档位、提示词、离线审片 | `./scripts/accept-reference.sh` 和 `python3 scripts/verify-prompts.py` |
 | 组合资产、剧本归档和重放 | `python3 scripts/verify-library.py` |
 
-Python 检查使用 Python 3.10+。建模与剧本脚本默认读取 `target/release/eirru`，先完成上面的构建。渲染需要图形设备，视频验收还需要支持 libx264 的 FFmpeg 和 ffprobe。完整清单见 [README 的测试与开发](README.md#测试与开发)。
+表中的 Python 验收脚本使用 Python 3.10+。Agent 初始化和 CLI 建模不依赖这些脚本。建模与剧本脚本默认读取 `target/release/eirru`，先完成上面的构建。渲染需要图形设备，视频验收还需要支持 libx264 的 FFmpeg 和 ffprobe。完整清单见 [README 的测试与开发](README.md#测试与开发)。
 
 ## 提交改动
 

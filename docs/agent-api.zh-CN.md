@@ -56,7 +56,7 @@ RUN=$(mktemp -d "$PWD/out/init.XXXXXX")
 
 ## 原生 CLI 建模
 
-先看 `eirru --json capabilities` 的 `result.modeling.cli`。`native=true` 表示当前二进制可以独立建模，`operations` 列出 21 个函数，`helpers` 列出 5 个组装命令，`guide` 和 `examples` 分别指向相对于 Eirru 根目录的[用法文档](cli-modeling.zh-CN.md)和示例。旧版本没有原生建模时，按本地 SDK 的 `result.modeling.python` 选择函数，或用包含新命令的源码构建。`model` 使用米、角度、Y 向上、XZ 地面、+Z 向前。
+先看 `eirru --json capabilities` 的 `result.modeling.cli`。`native=true` 表示当前二进制可以独立建模，`operations` 列出 21 个函数，`helpers` 列出 5 个组装命令，`guide` 和 `examples` 分别指向相对于 Eirru 根目录的[用法文档](cli-modeling.zh-CN.md)和示例。旧版本没有 `model` 时，可直接编辑[场景 JSON](../examples/agent/scene.json)，再用 `validate` 校验。`model` 使用米、角度、Y 向上、XZ 地面、+Z 向前。
 
 ### 单步、管道与文件
 
@@ -162,6 +162,8 @@ cp examples/agent/scene.json "$RUN/scene.json"
 `box` 默认长方体。可选轮廓为 `cylinder`（沿 Y 的圆柱或椭圆柱）、`sphere`、`narrow_top`、`narrow_base`、`leaf`。圆柱的 X、Z 尺寸为直径。`tone` 为 0 到 1 的线性灰度，使用 `--appearance clay` 查看。默认 `director` 用球头和柱身表达走位，按场景分配色调。其他可选值为 `action`、`pose`、`minimal`、`structure`。
 
 ## 用 Python 批量建模
+
+本节是可选的 SDK 示例。纯 CLI 工作流可跳到[动画与导出](#动画与导出)，无需准备 Python 环境。
 
 [Python 模块](../sdk/python/eirru.py) 只用 Python 3.10+ 标准库。下面沿用前面的 `RUN`，把柱廊生成器复制到修改过的场景旁边。也可以直接在原始模板上试运行。每次写入请选择新文件。
 
@@ -285,6 +287,8 @@ print(len(frame["parts"]), round(e.bounds(frame)["max"][1], 2))
 
 ## 动画与导出
 
+下面的 `shot.json` 可直接使用初始化时生成的移门动画。也可以在 Eirru 根目录沿用前面的 `BIN` 和新建的 `RUN`，运行 `"$BIN" --json model batch examples/agent/sliding-doors.model.json --out "$RUN/shot.json"`。已有动画时直接使用其路径。
+
 `timeline` 必填 `fps`、`duration_s`，可加 `clips`、`camera`、`preview_s`。有动作、物体关键帧或移动摄影机时才可导出动画。`clips` 中每项要有唯一 `id`、`target`、`action`、`start_s`、`end_s`。同一目标的片段可首尾相接，不能重叠。时间单位为秒。
 
 - 人偶用 `walk`、`shuffle` 加绝对终点 `to`，`turn` 加新 `forward`，`stop` 或 `idle` 原地停留。
@@ -301,7 +305,7 @@ print(len(frame["parts"]), round(e.bounds(frame)["max"][1], 2))
 
 ## 关键帧与切镜
 
-使用 1.1.0 或以上版本的 CLI 和同版本的 Python 模块。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。先跑 3 秒的活动桥面、栏杆和飞车示例，沿用上面的 `BIN` 和 `RUN`。
+使用 1.1.0 或以上版本的 CLI。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。可直接在 JSON 中编写关键帧。以下 3 秒升桥示例使用可选的同版 Python SDK，沿用上面的 `BIN` 和 `RUN`。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
@@ -343,7 +347,7 @@ scene["timeline"] = {
 
 ## 车辆与骑手自动骨骼
 
-先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。使用配套的 `sdk/python/eirru.py` 和 `eirru_rig.py`。可以先跑 [6 秒双车示例](../examples/agent/autorig.py)，每辆车只写 7 个路径点。
+先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。可直接用 CLI 校验和渲染[运河追车 JSON](../examples/canal-chase/canal-run.json)。下面的[6 秒双车生成器](../examples/agent/autorig.py)是可选的 SDK 示例，使用同版的 `sdk/python/eirru.py` 和 `eirru_rig.py`。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/autorig.py "$RUN/bend.json"
