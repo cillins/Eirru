@@ -70,7 +70,7 @@ else:
 items = {name: Path(name) for name in files}
 items['CHANGELOG.md'] = Path('CHANGELOG.md')
 items['LICENSE'] = Path('LICENSE')
-for name in ('SKILL.md', 'init.py', 'agents/openai.yaml'):
+for name in ('SKILL.md', 'agents/openai.yaml'):
     source = skill / name
     items[name if agent else source.as_posix()] = source
 for folder in ([] if agent else ['artifacts', 'crates', 'docs', 'examples', 'scripts', 'sdk']):

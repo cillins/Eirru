@@ -4,7 +4,7 @@
 
 ## 未发布
 
-- 新增 `eirru init`，用内置的移门 JSON 示例搭景并校验 96 帧，默认无需 Python 或图形设备，按需用 `--preview` 渲染。通过 `capabilities` 的 `result.initialization.native` 判断是否支持。[一句话初始化](https://github.com/cillins/Eirru#agent-初始化指南)兼容已发布的 v2.0.0，使用已有的 `model batch` 和 `validate --all-frames` 即可。
+- 新增原生 `eirru init`，移除源码和后续发行包中的旧 Python 初始化入口。先查 `eirru --json capabilities`。当 `result.initialization.native=true` 时，运行 `eirru --json init --root "$ROOT"` 校验移门动画的 96 帧，从 `result` 读取路径和检查结果。默认无需 Python 或图形设备，按需加 `--preview`。[一句话初始化](https://github.com/cillins/Eirru#agent-初始化指南)兼容已发布的 v2.0.0，使用 `model batch` 和 `validate --all-frames` 即可。
 - 移除 `artifacts/` 下的 13 个历史 HTML 审片页，保留样片、提示词和回归数据。需要交互审片时，可[按需生成离线页面](https://github.com/cillins/Eirru/blob/main/docs/reference.zh-CN.md#直接试用)。参考模式验收改为检查本次生成的页面。
 - 更新 README 和示例指南，区分发布包自带的示例与需要源码的工程，补充组合实例关键帧、切镜预览和出画检查的用法。新增[贡献指南](https://github.com/cillins/Eirru/blob/main/CONTRIBUTING.md)。
 
