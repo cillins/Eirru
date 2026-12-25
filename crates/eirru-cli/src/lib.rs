@@ -1,6 +1,7 @@
 //! Shared entry point for the Eirru CLI and the design document's director command.
 mod compose;
 mod export;
+mod init;
 mod library;
 mod model;
 mod project;
@@ -41,6 +42,8 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Check the installation with a local JSON animation (no Python or GPU required)
+    Init(init::Options),
     /// Model geometry natively with single commands or a JSON batch
     Model(model::Options),
     /// Check, publish and place versioned procedural assets
@@ -174,6 +177,7 @@ enum Command {
 impl Command {
     fn name(&self) -> &'static str {
         match self {
+            Self::Init(_) => "init",
             Self::Model(_) => "model",
             Self::Asset(_) => "asset",
             Self::Story(_) => "story",
@@ -316,6 +320,7 @@ fn elapsed_ms(start: Instant) -> f64 {
 
 fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure> {
     match command {
+        Command::Init(options) => init::run(options),
         Command::Compose(options) => compose::run(options, start),
         Command::Model(opts) => model::run(opts),
         Command::Asset(opts) => library::asset(opts),
@@ -371,6 +376,7 @@ fn execute(command: &Command, start: Instant) -> Result<(Value, String), Failure
         }
         Command::Capabilities => {
             let mut value = eirru_direct::capabilities();
+            value["initialization"] = init::capabilities();
             value["composition"] = compose::capabilities();
             let text = serde_json::to_string_pretty(&value).unwrap();
             Ok((value, text))
@@ -587,13 +593,15 @@ fn document_appearance(document: &Document) -> Appearance {
     }
 }
 
+fn success_receipt(op: &str, data: Value) -> Value {
+    let mut receipt = json!({"op": op, "version": VERSION, "ok": true});
+    receipt["result"] = data;
+    receipt
+}
+
 fn emit(op: &str, json_mode: bool, result: Result<(Value, String), Failure>) -> ExitCode {
-    let mut receipt = json!({"op": op, "version": VERSION, "ok": result.is_ok()});
-    let (code, text) = match result {
-        Ok((data, message)) => {
-            receipt["result"] = data;
-            (0, message)
-        }
+    let (code, text, receipt) = match result {
+        Ok((data, message)) => (0, message, success_receipt(op, data)),
         Err(e) => {
             let location = e
                 .path
@@ -601,8 +609,8 @@ fn emit(op: &str, json_mode: bool, result: Result<(Value, String), Failure>) -> 
                 .map(|s| format!(" at {s}"))
                 .unwrap_or_default();
             let message = format!("{}{location}: {}", e.code, e.message);
-            receipt["error"] = json!(e);
-            (e.exit, message)
+            let receipt = json!({"op": op, "version": VERSION, "ok": false, "error": e});
+            (e.exit, message, receipt)
         }
     };
     let written = if json_mode {
@@ -645,6 +653,7 @@ pub fn run() -> ExitCode {
                     matches!(
                         *arg,
                         "doctor"
+                            | "init"
                             | "model"
                             | "asset"
                             | "story"

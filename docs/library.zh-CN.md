@@ -4,7 +4,7 @@
 
 想先试戏，按 [Agent 建模 API](agent-api.zh-CN.md) 写代码搭景，直接出白模。想留住一版故事，用 `story save`。如果某个道具在下一部戏里还用得上，再单独用 `asset save`。这三步可以分开做。
 
-在[源码仓库根目录](showcase.zh-CN.md#运行示例前)执行，后文会用到仓库中的 `examples/jiangnan/` 和 `scripts/replay-story.py`。可以复用初始化回执中的 `bin`，或先运行 `cargo build --release --locked --bins`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
+在[源码仓库根目录](showcase.zh-CN.md#运行示例前)执行，后文会用到仓库中的 `examples/jiangnan/` 和 `scripts/replay-story.py`。可以复用初始化时记录的 `bin`，或先运行 `cargo build --release --locked --bins`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"

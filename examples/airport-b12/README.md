@@ -4,7 +4,7 @@
 
 ## 从空场景重建
 
-在包含 `examples/airport-b12/` 的[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行。已初始化时，可把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径，无需重新编译。脚本使用 Python 3 标准库，渲染成片还需要图形设备、FFmpeg 和 ffprobe。
+在包含 `examples/airport-b12/` 的[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行。可把 `EIRRU_BIN` 设为初始化时记录的 `bin` 绝对路径，无需重新编译。脚本使用 Python 3 标准库，渲染成片还需要图形设备、FFmpeg 和 ffprobe。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"

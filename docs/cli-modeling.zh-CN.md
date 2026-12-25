@@ -14,11 +14,11 @@ Eirru 1.3.0 起支持 `model`。单步命令适合试一个部件。要反复修
 
 > 用 Eirru CLI 做 4 秒双镜头预演。格栅移门向两侧打开，访客走进来。前两秒从背后看，后两秒切到门内正面。保留可编辑 JSON，视频不加字，单独给出第二镜提示词。
 
-Agent 可从初始化回执的 `guide` 找到 `SKILL.md`，从 `cli_modeling` 找到这份上手指南。在源码仓库里也可直接让它阅读 `skills/SKILL.md`。不需要注册服务或安装技能。
+初始化和 CLI 建模都无需 Python 或图形设备。Agent 可从原生初始化回执的 `result.guide` 找到 `SKILL.md`，从 `result.cli_modeling` 找到这份上手指南。已发布的 v2.0.0 可从初始化目录的 `paths.txt` 找到 `guide`。在源码仓库中也可直接阅读 `skills/SKILL.md`。不需要注册服务或安装技能。
 
 ## 选好程序和工作目录
 
-以下命令用同一个 Shell 顺序运行。默认在 Eirru 根目录开始。在自己的项目目录运行时，先将 `EIRRU_ROOT` 设为回执中的 `root`，`EIRRU_BIN` 设为 `bin`。路径含空格时也要保留引号。
+以下命令用同一个 Shell 顺序运行。默认在 Eirru 根目录开始。在自己的项目目录运行时，先将 `EIRRU_ROOT` 设为初始化时记录的 `root`，`EIRRU_BIN` 设为 `bin`。路径含空格时也要保留引号。
 
 ```sh
 ROOT=${EIRRU_ROOT:-"$PWD"}
@@ -29,7 +29,7 @@ mkdir -p out
 RUN=$(mktemp -d ./out/cli.XXXXXX)
 ```
 
-查看 `result.modeling.cli`。`native=true` 表示可以开始，`guide` 和 `examples` 的路径相对于 `ROOT`。只拿到独立程序也能执行单步和自己编写的 JSON。旧版没有该字段时先检查程序路径。使用支持此功能的源码时，可在仓库根目录运行 `python3 skills/init.py --no-preview` 构建。已有合适的程序无需重复初始化。
+查看 `result.modeling.cli`。`native=true` 表示可以开始，`guide` 和 `examples` 的路径相对于 `ROOT`。只拿到独立程序也能执行单步和自己编写的 JSON。旧版没有该字段时先检查程序路径。在源码仓库根目录可用 `cargo build --release --locked --bin eirru` 构建。首次[初始化](agent-api.zh-CN.md#初始化环境)时根据 `result.initialization.native` 选择命令。已有合适的程序无需重复初始化。
 
 ## 单步试一个部件
 

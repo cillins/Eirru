@@ -264,6 +264,13 @@ fn number(s: &str) -> Option<Value> {
         .map(Value::from)
 }
 
+pub(super) fn batch_file(path: &Path) -> Result<Value> {
+    let path = path.to_str().ok_or_else(|| {
+        Failure::input("INVALID_ARGUMENTS", "batch", "expected a UTF-8 file path")
+    })?;
+    modeling::batch(&Input::default().file("batch", path)?).map_err(Into::into)
+}
+
 pub fn run(opts: &Options) -> Result<(Value, String)> {
     let cmd = &opts.name;
     let matches = &opts.flags;

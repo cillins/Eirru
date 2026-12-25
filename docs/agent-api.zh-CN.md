@@ -21,22 +21,38 @@
 
 ## 初始化环境
 
-用户要求最新正式版时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构、校验下载或复用同版环境。用户指定本地版本时直接使用该目录。无需注册技能或修改全局配置。
+按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)选择并校验正式版，或使用用户指定的本地版本。默认仅用原生 CLI 和 CPU。无需 Python、图形设备、FFmpeg 或技能安装。随包的 Python SDK 供有需要的建模脚本使用。
 
-将 `ROOT` 设为所选 Eirru 根目录的绝对路径。在用户项目目录运行以下命令，使用 Python 3.10+。无图形设备时给脚本加 `--no-preview`。
+用所选 Eirru 根目录和可执行文件的绝对路径设置 `ROOT`、`BIN`，在用户项目目录运行 `"$BIN" --json capabilities`。先确认 `result.modeling.cli.native=true`。每条 CLI 命令都要检查退出码为 0、`ok=true`、`version` 与所选版本一致。根据能力选择一种方式。
+
+**有 `result.initialization.native=true`** 时使用原生初始化。标准目录下可自动定位根目录，程序单独放置时用 `--root` 指定完整的发布包或源码目录。
 
 ```sh
-INIT="$ROOT/init.py"
-if [ ! -f "$INIT" ]; then INIT="$ROOT/skills/init.py"; fi
-python3 "$INIT"
+"$BIN" --json init --root "$ROOT"
 ```
 
-脚本在当前目录新建 `out/init.*/`，向标准输出写一行 JSON。以下字段位于回执顶层。
+每次在当前工作目录新建 `out/init.*/`，通过校验后保留 `shot.json` 和 `receipt.json`。标准输出和回执文件是同一份 JSON。以下字段均位于 `result`。
 
-- 检查退出码为 0、`ok` 为 `true` 且 `version` 符合要求，核对 `frames` 和 `warnings`。当前柱廊示例共 96 帧。
-- 后续建模复用 `root`、`bin` 和 `sdk`。`scene` 和 `preview` 指向本地示例场景和预览图。加 `--no-preview` 时，`preview` 为 `null`。
-- `guide` 指向 Agent 建模说明，`cli_modeling` 指向 CLI 上手指南，`modeling` 指向白模造型指南。仅建模时按需打开，旧版可能缺少部分字段。
-- 仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。预览图、场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述未解决的原因。用户另有建模或预览要求时，继续完成指定任务。
+| 字段 | 用途 |
+| --- | --- |
+| `frames`、`warnings`、`framing_warnings` | 移门示例应为 96 帧，两类告警均为空数组。示例身份、帧数或告警不符合预期时返回 `INIT_CHECK_FAILED`。 |
+| `root`、`bin`、`guide` | Eirru 根目录、可执行程序和本版本的 Agent 建模说明。后续建模复用这些路径。 |
+| `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
+| `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，仅在要求看图时加 `--preview`，使用图形设备渲染第 48 帧。 |
+
+**缺少该能力时（含已发布的 v2.0.0）**，使用包内 JSON，在新的工作目录中执行以下命令。没有 `init` 的版本不返回上述 `result` 字段，按 README 保留程序和说明文件的路径。
+
+```sh
+set -e
+mkdir -p out
+RUN=$(mktemp -d "$PWD/out/init.XXXXXX")
+"$BIN" --json model batch "$ROOT/examples/agent/sliding-doors.model.json" --out "$RUN/shot.json"
+"$BIN" --json validate "$RUN/shot.json" --all-frames > "$RUN/validation.json"
+```
+
+读取 `validation.json`，确认 `result.scene_id=sliding-doors`，`result.review.frame_count=96`，`result.review.warnings` 和 `result.review.framing_warnings` 均为空数组。用户已明确要求看图时，可运行 `"$BIN" --json render "$RUN/shot.json" --frame 48 --out "$RUN/preview.png"`。
+
+仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述原因。不要改用旧版 Python 脚本。用户另有建模或预览要求时，继续完成指定任务。
 
 ## 原生 CLI 建模
 
@@ -44,7 +60,7 @@ python3 "$INIT"
 
 ### 单步、管道与文件
 
-在 Eirru 根目录运行。全局安装的 `eirru` 或初始化回执的 `bin` 也可以直接用。
+在 Eirru 根目录运行。全局安装的 `eirru` 或初始化时记录的 `bin` 也可以直接用。
 
 ```sh
 BIN=./bin/eirru
@@ -112,7 +128,7 @@ JSON
 
 ## 先出第一张图
 
-以下是独立的建模示例，按需运行。在 Eirru 根目录用同一个 Shell 顺序执行命令。若使用自定义构建目录，用初始化回执中的 `bin` 替换前两行的路径选择。源码首次使用时先运行 `python3 skills/init.py` 构建 CLI。
+以下是独立的建模示例，按需运行。在 Eirru 根目录用同一个 Shell 顺序执行命令。若使用自定义构建目录，用初始化时记录的 `bin` 替换前两行的路径选择。源码首次使用时先运行 `cargo build --release --locked --bin eirru` 构建 CLI。
 
 ```sh
 BIN=./bin/eirru

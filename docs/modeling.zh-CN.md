@@ -81,7 +81,7 @@ done
 
 ![小艇穿桥的第 119 帧。船已出洞，桥上人物和右岸水榭仍在画面里。](../examples/agent/skiff.png)
 
-在所选 Eirru 根目录运行。`BIN` 可直接用初始化回执里的 `bin`。扫掠和放样需要 Eirru 1.2.0 或更高版本，请使用配套的 CLI 和 Python SDK，确认 `capabilities` 有 `result.modeling`。
+在所选 Eirru 根目录运行。`BIN` 可直接用初始化时记录的 `bin`。扫掠和放样需要 Eirru 1.2.0 或更高版本，请使用配套的 CLI 和 Python SDK，确认 `capabilities` 有 `result.modeling`。
 
 ```sh
 BIN=./bin/eirru

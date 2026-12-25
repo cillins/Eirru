@@ -10,7 +10,7 @@ description: 用 Eirru CLI 创建和修改三维白模，单步试造型、用 .
 ## 选择入口
 
 - **只初始化**时直接执行下方「初始化」，跳过精度选择。已有能用的 CLI，建模时直接复用。
-- **新建或修改模型**时，在用户工作目录运行命令。优先把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化回执中的 `root`、`bin`。没有回执时，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。在 Eirru 根目录可以直接运行。
+- **新建或修改模型**时，在用户工作目录运行命令。优先把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化时记录的 `root`、`bin`。没有记录时，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。在 Eirru 根目录可以直接运行。
 - **只校验或导出**已有的 `director.scene/*` 或 `director.animation/*` 时直接用 `validate`、`render`、`animate`。已有 `.model.json` 先生成场景。需要按语义对象管理历史时用 `build --intent FILE --out DIR` 创建 `director.intent/0.3` 项目。已有项目先 `query DIR --full`，按稳定 ID 用 `patch DIR FILE` 局部修改，或保留 `id` 和 `shot.camera` 后用 `edit DIR --intent FILE` 替换完整意图。`--note` 只补充视频提示词。
 
 ```sh
@@ -116,6 +116,11 @@ LOOK=${LOOK:-director}
 
 ## 初始化
 
-用户指定当前仓库时用 `python3 skills/init.py`。用户要求最新正式版或本地没有 Eirru 时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构，复用同版环境，或校验同一发布的 ZIP 和 SHA-256 后解压。没有适配构建时用对应标签的源码。无需安装 Skill 或修改 Agent 配置。
+**不要为初始化检查、下载或安装 Python，不运行旧包的初始化脚本。** 默认用 CPU，无需图形设备、FFmpeg 或额外安装技能。仅在用户明确要求预览时渲染。
 
-在用户项目目录用 Python 3.10+ 运行选定根目录的 `init.py` 或 `skills/init.py`，用绝对路径。无图形设备加 `--no-preview`。确认退出码为 0、`ok=true`、版本符合要求，并核对 `frames` 与 `warnings`。仅请求初始化时，成功后只回复「Eirru 初始化成功」，预览图、场景、路径和回执留在本地。失败时简述原因。若同时请求建模或查看示例，继续完成该任务。
+1. 要最新正式版时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构，复用已校验的同版环境，或验证同一发布的 ZIP 和 SHA-256 后解压。没有适配构建时取对应标签的源码。构建源码时在仓库根目录执行 `. ./scripts/env.sh` 和 `cargo build --release --locked --bin eirru`。
+2. 使用所选根目录和程序的绝对路径 `ROOT`、`BIN`，在用户项目目录运行 `"$BIN" --json capabilities`。确认 `result.modeling.cli.native=true`。所有 CLI 调用都要检查退出码为 0、`ok=true` 且版本符合要求。
+3. 若 `result.initialization.native=true`，运行 `"$BIN" --json init --root "$ROOT"`。检查 `result.frames=96`，`result.warnings` 和 `result.framing_warnings` 为空数组。保存 `result.root`、`result.bin`、`result.guide`。需要预览时可加 `--preview`。
+4. 仅当缺少该能力时（如 v2.0.0 发布包），按 README 新建 `out/init.*/` 作为 `RUN`。依次运行 `"$BIN" --json model batch "$ROOT/examples/agent/sliding-doors.model.json" --out "$RUN/shot.json"` 和 `"$BIN" --json validate "$RUN/shot.json" --all-frames`。确认 `result.scene_id=sliding-doors`、`result.review.frame_count=96`，`result.review.warnings` 和 `result.review.framing_warnings` 均为空数组。记录 `ROOT`、`BIN` 和本版建模说明的位置。
+
+仅请求初始化时，成功后只回复「Eirru 初始化成功」，场景、路径和回执留在本地。失败时停止并简述原因。若同时请求建模或查看示例，继续完成该任务。

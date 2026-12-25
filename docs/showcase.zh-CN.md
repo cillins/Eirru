@@ -6,8 +6,8 @@
 
 首次使用请看[初始化指南](../README.md#agent-初始化指南)。以下两种方式都可以使用同一个 `eirru` 程序。
 
-- **只有发布包**　进入初始化回执中 `root` 指向的目录。2.0.0 的 Apple Silicon Mac ZIP 含 [CLI 建模示例](cli-modeling.zh-CN.md)、[13 秒车站短片](compose.zh-CN.md#先试-13-秒的车站短片)和 `examples/language/` 下的 JSON。下文的双人交锋和门口换椅也能直接运行。
-- **复现仓库样片**　过街原片、历史项目、机场和江南水镇的脚本或素材随源码提供。选择与 CLI 同版本的源码（例如 [v2.0.0](https://github.com/cillins/Eirru/tree/v2.0.0)），进入源码根目录，把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径，或按[源码构建说明](../README.md#从源码构建)生成 `target/release/eirru`。
+- **只有发布包**　进入初始化时记录的 `root` 目录。2.0.0 的 Apple Silicon Mac ZIP 含 [CLI 建模示例](cli-modeling.zh-CN.md)、[13 秒车站短片](compose.zh-CN.md#先试-13-秒的车站短片)和 `examples/language/` 下的 JSON。下文的双人交锋和门口换椅也能直接运行。
+- **复现仓库样片**　过街原片、历史项目、机场和江南水镇的脚本或素材随源码提供。选择与 CLI 同版本的源码（例如 [v2.0.0](https://github.com/cillins/Eirru/tree/v2.0.0)），进入源码根目录，把 `EIRRU_BIN` 设为初始化时记录的 `bin` 绝对路径，或按[源码构建说明](../README.md#从源码构建)生成 `target/release/eirru`。
 
 ## 按需保留资产与剧本
 

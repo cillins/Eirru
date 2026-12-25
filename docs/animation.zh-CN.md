@@ -14,7 +14,7 @@ V0.2 引入了设计稿第 07 节的动作、运镜和固定时钟，以及第 0
 
 ## 第一次运行
 
-以下命令读取源码仓库中的 `examples/crossing.json`。在[仓库根目录](showcase.zh-CN.md#运行示例前)执行。已初始化的用户可把 `EIRRU_BIN` 设为回执中 `bin` 的绝对路径。只有发布包时，可直接试包内的[车站短片](compose.zh-CN.md#先试-13-秒的车站短片)。
+以下命令读取源码仓库中的 `examples/crossing.json`。在[仓库根目录](showcase.zh-CN.md#运行示例前)执行。可把 `EIRRU_BIN` 设为初始化时记录的 `bin` 绝对路径。只有发布包时，可直接试包内的[车站短片](compose.zh-CN.md#先试-13-秒的车站短片)。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"

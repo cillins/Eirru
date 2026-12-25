@@ -23,17 +23,20 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-要验证本地 CLI，可[从源码构建](README.md#从源码构建)，再用车站示例检查切点和主体出画。以下命令只做试算，不编码视频。
+要验证本地 CLI，可[从源码构建](README.md#从源码构建)，先初始化，再用车站示例检查切点和主体出画。以下命令不需要 Python、图形设备或视频编码器。
 
 ```sh
 . ./scripts/env.sh
 cargo build --release --locked --bins
 BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 "$BIN" --json capabilities
+"$BIN" --json init --root "$PWD"
 "$BIN" --json compose examples/agent/arrival.compose.json --dry-run
 ```
 
-默认硬切下，预期 `result.scene_count=3`、`result.shot_count=6`、`result.frame_count=312`。第一个切点的建议预览帧是 71 和 72。列车横穿候车厅窗外时会有出画提醒，是否调整机位取决于镜头意图。
+初始化应返回 `result.frames=96`、`result.preview=null`，`warnings` 和 `framing_warnings` 均为空数组。`cargo test --locked -p eirru-cli --test init` 会在无法找到外部程序和图形设备的环境中验证源码与发布包布局、重复初始化和失败处理。
+
+车站示例默认硬切，预期 `result.scene_count=3`、`result.shot_count=6`、`result.frame_count=312`。第一个切点的建议预览帧是 71 和 72。列车横穿候车厅窗外时会有出画提醒，是否调整机位取决于镜头意图。
 
 ### 按改动选择检查
 

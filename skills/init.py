@@ -1,16 +1,13 @@
-"""Initialize Eirru locally and print one JSON receipt for the calling agent."""
+"""Legacy adapter for callers expecting a flat receipt. New clients use eirru --json init."""
 
 import argparse
 import json
 import os
 import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE if (HERE / "sdk/python/eirru.py").is_file() else HERE.parent
-SDK = ROOT / "sdk/python"
+ROOT = HERE if (HERE / "bin").is_dir() else HERE.parent
 
 
 def executable():
@@ -62,37 +59,11 @@ def cli(binary, *args):
 
 
 def initialize(preview):
-    if sys.version_info < (3, 10):  # noqa: UP036 - bootstrap runs before SDK compatibility is known
-        raise RuntimeError("Eirru Python SDK 需要 Python 3.10 或更高版本。")
-    binary = executable()
-    out = Path.cwd() / "out"
-    out.mkdir(exist_ok=True)
-    run = Path(tempfile.mkdtemp(prefix="init.", dir=out))
-    scene = run / "shot.json"
-    subprocess.run(
-        [sys.executable, "-B", ROOT / "examples/agent/colonnade.py", scene],
-        env={**os.environ, "PYTHONPATH": str(SDK)},
-        check=True,
-    )
-    validation = cli(binary, "validate", scene, "--all-frames")
-    review = validation["result"]["review"]
-    image = run / "preview.png"
+    args = ["init", "--root", ROOT]
     if preview:
-        cli(binary, "render", scene, "--frame", str(review["frame_count"] // 2), "--out", image)
-    return {
-        "ok": True,
-        "version": validation["version"],
-        "root": str(ROOT),
-        "bin": str(binary),
-        "sdk": str(SDK),
-        "guide": str(HERE / "SKILL.md"),
-        "cli_modeling": str(ROOT / "docs/cli-modeling.zh-CN.md"),
-        "modeling": str(ROOT / "docs/modeling.zh-CN.md"),
-        "scene": str(scene),
-        "frames": review["frame_count"],
-        "warnings": review["warnings"],
-        "preview": str(image) if preview else None,
-    }
+        args.append("--preview")
+    reply = cli(executable(), *args)
+    return {"ok": True, "version": reply["version"], **reply["result"]}
 
 
 if __name__ == "__main__":

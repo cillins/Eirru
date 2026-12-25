@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Default to the complete release. --agent emits a standalone local Skill with its CLI.
+# Default to the complete release. --agent bundles the CLI, examples and modeling guide.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . ./scripts/env.sh
@@ -32,7 +32,7 @@ if [[ "$mode" = "--agent" ]]; then
 fi
 python3 - "$BIN_DIR" "$archive" "$mode" <<'PY'
 from pathlib import Path
-import hashlib, subprocess, sys, tempfile, zipfile
+import hashlib, json, subprocess, sys, tempfile, zipfile
 
 bins, archive = map(Path, sys.argv[1:3])
 agent = sys.argv[3] == '--agent'
@@ -101,6 +101,20 @@ with tempfile.TemporaryDirectory(dir=archive.parent) as tmp:
         for exe in executables:
             if not bundle.getinfo(root+'/bin/'+exe).external_attr >> 16 & 0o111:
                 raise RuntimeError("missing executable permissions")
+    # Exercise the actual archive from a separate project without any programs on PATH.
+    project = Path(tmp).resolve() / 'empty project'
+    project.mkdir()
+    subprocess.run(['unzip', '-q', path, '-d', tmp], check=True)
+    executable = Path(tmp).resolve() / root / 'bin/eirru'
+    receipt = json.loads(subprocess.check_output(
+        [executable, '--json', 'init'], cwd=project,
+        env={'PATH': str(project), 'HOME': str(project), 'WGPU_BACKEND': 'webgpu'},
+    ))
+    result = receipt['result']
+    if (not receipt['ok'] or result['frames'] != 96 or result['preview'] is not None
+            or Path(result['root']) != executable.parent.parent
+            or json.loads(Path(result['receipt']).read_bytes()) != receipt):
+        raise RuntimeError("offline CLI initialization failed")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     checksum = path.with_suffix('.zip.sha256')
     checksum.write_text(digest+'  '+path.name+'\n')

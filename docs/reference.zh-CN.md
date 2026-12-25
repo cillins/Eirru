@@ -16,7 +16,7 @@ V0.5 会把已有的 `walk` 动作按身高、速度和路程分配步长。脚�
 
 ## 直接试用
 
-需要交互审片时，在[源码仓库根目录](showcase.zh-CN.md#运行示例前)生成单文件页。已初始化时，可用 `EIRRU_BIN` 指定回执中 `bin` 的绝对路径。以下命令需要可用的图形设备、FFmpeg 和 ffprobe。
+需要交互审片时，在[源码仓库根目录](showcase.zh-CN.md#运行示例前)生成单文件页。可用 `EIRRU_BIN` 指定初始化时记录的 `bin` 绝对路径。以下命令需要可用的图形设备、FFmpeg 和 ffprobe。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"
