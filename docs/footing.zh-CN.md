@@ -1,14 +1,16 @@
-# Eirru · 脚底逆运动学与接地检查
+# 检查人物走路、转弯和上下坡时的脚步
 
-脚底逆运动学从 V0.5 起默认启用。本页的样片和[验收记录](#v05-验收记录)保留当时的四档对比。用 2.0.0 的 `reference --all` 重新导出时会得到六档，检查脚步可选极简剪影或动作白模。
+想看脚有没有打滑，先固定机位，选**极简剪影**或**动作白模**。脚跟着地后，看它能不能在原处踩稳。脚跟抬起后，改看前脚掌。脚底逆运动学（IK）会自动处理这些支撑点。
 
-**给视频模型的原速片源**有 [上坡、两次转弯再下坡](../artifacts/v0.5/turn/reference.mp4)、[连续翻坡](../artifacts/v0.5/hill/minimal/reference.mp4) 和 [垫上转身](../artifacts/v0.5/pivot/reference.mp4)。三段均为极简剪影、1280 × 720、24 帧/秒，无文字、分屏、支撑点或地面刻度。
-
-[同机位对比片](../artifacts/v0.5/comparison.mp4) 供人工审片。左侧为 V0.4.1，右侧为 V0.5。前 5 秒是环绕行走与转向，接着是垫上转身，最后 4 秒半速放大了脚部。
+给视频模型用原速、无刻度的片段。[上坡转弯再下坡](../artifacts/v0.5/turn/reference.mp4) · [连续翻坡](../artifacts/v0.5/hill/minimal/reference.mp4) · [垫上转身](../artifacts/v0.5/pivot/reference.mp4)
 
 ## 用固定机位看脚有没有滑
 
-先看[带刻度的转弯视频](../artifacts/v0.5/footing/minimal/reference.mp4)或[四档同帧对比图](../artifacts/v0.5/footing/comparison.png)。需要逐帧检查时，在源码仓库根目录运行以下命令。导出视频需要可用的图形设备、FFmpeg 和 ffprobe。
+先看[带刻度的转弯视频](../artifacts/v0.5/footing/minimal/reference.mp4)。地面每隔 0.5 米有一条刻度。下图中橙点表示右脚，蓝点表示左脚，抬起的脚不显示支撑点。
+
+![坡面上的双脚交接，一只脚以脚跟着地，另一只脚以前掌蹬离](../artifacts/v0.5/inspection.png)
+
+要逐帧看脚跟和前掌如何交替承重，在[源码仓库根目录](showcase.zh-CN.md#运行示例前)生成审片页。视频导出需要图形设备、FFmpeg 和 ffprobe。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"
@@ -18,18 +20,15 @@ REVIEW=$(mktemp -d ./out/foot-review.XXXXXX)
 "$BIN" reference examples/footing-hill.json --video --all --portable --out "$REVIEW/hill"
 ```
 
-在浏览器打开 `$REVIEW/turn/compare.html`，按 `2` 切到极简剪影，选「接地检查」。地面刻度沿水平方向每隔 0.5 米一条。橙点代表人物右脚的支撑点，蓝点代表左脚。抬起的脚不画点。随着脚跟落地、脚掌放平和前掌蹬离，承重点会在鞋底转移。判断滑动时，观察同一承重点在同一段支撑期间是否偏离地面位置。
-
-![坡面上的双脚交接，一只脚以脚跟着地，另一只脚以前掌蹬离](../artifacts/v0.5/inspection.png)
+打开 `$REVIEW/turn/compare.html`，按 `2` 切到极简剪影，选「接地检查」。观察支撑点与地面刻度之间的距离。同一个点承重期间，这段距离应该保持不变。
 
 - 点「定位转弯」停在第 76 帧，再点一次到第 141 帧。按左右方向键逐帧检查。第 46 帧是上坡时的双脚交接，第 111 帧横穿坡面，第 184 帧正在下坡。帧号从 0 开始。
-- 按 `1` 至 `4` 切换骨架、极简剪影、简化体块和白模。点「半速」可把预览放慢到 0.5 倍，下载的 MP4 维持原速。检查点只在页面显示。刻度属于审片场景，给生成模型请用上方无刻度片源。
-- `$REVIEW/hill/compare.html` 对应[连续翻坡](../artifacts/v0.5/hill/comparison.png)，使用跟拍机位。机位移动时，锁在地面的点会随透视改变屏幕位置。检查点按相机投影显示，可能透过遮挡物可见。
-- 新导出的页面内嵌六档视频，可离线单独打开。导演白模不显示脚底支撑点，检查步态时请切换到有四肢的档位。重新导出不会修改已有视频或项目历史。
+- 点「半速」放慢预览，导出的 MP4 仍为原速。导演白模没有脚部标记，切换到带四肢的档位可以重新查看。
+- 在 `$REVIEW/hill/compare.html` 中相机会跟着人移动。此时要对照地面判断，固定在地上的点也会随透视改变屏幕位置。支撑点可能在遮挡物前显示。
 
 ## 自己生成一条
 
-在源码仓库根目录执行。只运行 `validate` 无需图形设备。修改坡度的命令使用 `jq`。
+先生成一段上坡转弯的动画，再把坡度改为 15%，保留路线和机位。在源码仓库根目录运行，下面用 `jq` 修改意图副本，也可手动编辑。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"
@@ -38,11 +37,11 @@ RUN=$(mktemp -d ./out/footing.XXXXXX)
 "$BIN" build --intent examples/language/footing-turn.intent.json --appearance minimal --out "$RUN/bend" --video
 jq '.sequence.slope.grade = 0.15' "$RUN/bend/rev-000001/intent.json" > "$RUN/grade.json"
 "$BIN" edit "$RUN/bend" --intent "$RUN/grade.json" --base-revision 1 --lock camera --video
-"$BIN" validate examples/footing-turn.json --all-frames --json
+"$BIN" validate "$RUN/bend/rev-000002/scene.json" --appearance minimal --all-frames --json
 "$BIN" animate examples/footing-hill.json --appearance minimal --out "$RUN/hill"
 ```
 
-也可手动编辑意图副本。使用 `studio` 空场地和一名行人，在 `sequence.slope.grade` 填写有符号的坡度比，如 `0.18` 表示上坡 18%。距离按水平投影计算，折返时表示单程。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
+使用 `studio` 空场地和一名行人，在 `sequence.slope.grade` 填写有符号的坡度比，如 `0.18` 表示上坡 18%。距离按水平投影计算，折返时表示单程。修改坡度保留原机位、平面路线与总时长。横穿镜头按实际坡长重新分配各段行走时间，转弯时刻可能略有变化。若高度变化较大，请检查画面边界。
 
 | 镜头 | 调度说明 | `sequence.slope` |
 | --- | --- | --- |
@@ -89,6 +88,8 @@ jq '.sequence.slope.grade = 0.15' "$RUN/bend/rev-000001/intent.json" > "$RUN/gra
 
 `validate --all-frames --json` 的 `result.review.grounding` 和导出目录 `validation.json` 的 `grounding` 都按人物提供支撑帧数、双脚支撑帧数、连续锁定样本数、最大锁定漂移、支撑高度误差、脚跟与脚尖穿入量、腿部骨长误差。转动中的脚踝会移动，使用同一个鞋底承重点相对本次锁定首帧的位移来衡量漂移。
 
+<details>
+<summary>查看接地测量数据和复现命令</summary>
 
 ## V0.5 验收记录
 
@@ -137,3 +138,5 @@ python3 scripts/verify-footing.py | cmp - artifacts/v0.5/footing-report.json
 ```
 
 [静帧与工作区](../artifacts/v0.5/accept.txt) · [动画](../artifacts/v0.5/accept-animation.txt) · [中文搭景](../artifacts/v0.5/accept-language.txt) · [参考模式](../artifacts/v0.5/accept-reference.txt) · [浏览器支撑点、跳转与回放](../artifacts/v0.5/inspection-webkit.txt) · [目录预览](../artifacts/v0.5/viewer-checks.txt) · [转弯单文件](../artifacts/v0.5/footing-webkit.txt) · [翻坡单文件](../artifacts/v0.5/hill-webkit.txt)
+
+</details>

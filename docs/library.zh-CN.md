@@ -1,10 +1,10 @@
 # 程序化资产与剧本
 
-已有不同场景或要重新剪辑时，直接用 [`eirru compose`](compose.zh-CN.md) 编排镜头。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
+只有一句对白，也可以把它存成剧本，之后再补人物、分镜和场景。用 `story save` 保存一版故事。想把这一场的船用到下一场，再用 `asset save` 单独保存这件道具。
 
-想先试戏，按 [Agent 建模 API](agent-api.zh-CN.md) 写代码搭景，直接出白模。想留住一版故事，用 `story save`。如果某个道具在下一部戏里还用得上，再单独用 `asset save`。这三步可以分开做。
+如果只是想把已有镜头剪在一起，可以直接[编排短片](compose.zh-CN.md)。
 
-在[源码仓库根目录](showcase.zh-CN.md#运行示例前)执行，后文会用到仓库中的 `examples/jiangnan/` 和 `scripts/replay-story.py`。可以复用初始化时记录的 `bin`，或先运行 `cargo build --release --locked --bins`。以下例子共用一个新建的练习目录。只有明确执行 `save` 才会向指定库写入内容。
+在[源码仓库根目录](showcase.zh-CN.md#运行示例前)运行下面的命令。所有示例共用一个练习目录。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"
@@ -15,7 +15,7 @@ LIB="$WORK/library"
 
 ## 先留住一个想法
 
-只有正文时也能保存。下面将一段 UTF-8 对白转成草稿，归档后按台词找回。
+先保存「你也在等船吗？」这句对白，再用「等船」找回剧本。
 
 ```sh
 printf '第一场  雨巷\n\n甲：你也在等船吗？\n' > "$WORK/night.md"
@@ -50,7 +50,9 @@ printf '第一场  雨巷\n\n甲：你也在等船吗？\n' > "$WORK/night.md"
 
 ## 从剧本重放镜头或整片
 
-江南示例用代码生成 11 镜、船和剧本。`--layout` 只写工作文件，无需 GPU。下列命令只归档剧本，`asset list` 仍为空。
+《桥上逢君》有 11 个镜头。下面用 `--layout` 生成场景和剧本，只把剧本存入练习库。重放第 6 镜时，船的造型和运动都随场景一起读出。
+
+这个示例用 Python 3.10+ 运行生成器和整片重放脚本。渲染需要图形设备，导出视频还需要 FFmpeg 和 ffprobe。
 
 ```sh
 python3 examples/jiangnan/build.py --layout --out "$WORK/qiao"
@@ -64,7 +66,6 @@ python3 scripts/replay-story.py qiao --version 1 --library "$LIB" --bin "$BIN" -
 - `frame/preview.png` 供快速看构图。动画取预览帧，静态场景直接出图。
 - `shot/reference.mp4` 配 `shot/director.txt` 可直接交给视频模型。`director.txt` 保持归档时的文字。`prompt-short.txt`、`prompt.txt` 和 `prompt.json` 是本次根据场景与调度生成的另一组可编辑提示词。
 - `film/reference.mp4` 是整片，`film/director.txt` 按镜头列出配套文字，`film/cuts.json` 记录各镜的起始帧、结束帧（不含）和文件路径。每镜的完整输出都在 `film/shot-编号/` 下。整片只接受都有动画、帧率和尺寸统一的分镜，使用 FFmpeg 拼接视频流，再用 ffprobe 校验时长与帧数。
-- 生成场景和整片脚本用 Python 3.10+ 标准库。出图需要可用的图形适配器。视频另需 `ffmpeg` 和 `ffprobe` 在 PATH 中。
 
 要续写或改拍时，用 `story show qiao --version 1 --out 新目录` 取副本，修改 `story.json` 和相应的场景文件后另存新版本。手工提示词应写在镜头的 `prompt` 字段，单改 `prompts/*.txt` 不会改变下一版的内容。
 
@@ -98,8 +99,9 @@ PY
 - 长度单位是米，Y 向上，局部 +Z 为正前方。`box` 支持标准盒及 `cylinder`、`sphere`、`narrow_top`、`narrow_base`、`leaf` 轮廓，可选 `yaw_deg` 和 `tone`。`b.extend` 可接入已有的局部盒体字典。
 - `director.scene/0.3` 和 `director.animation/0.3` 顶层可加入 `instances`。每个实例嵌入一份资产，`id` 为该镜的独立调度名。`at` 指实例原点，`yaw_deg` 与 `scale` 设定初始朝向与等比缩放。传入 `anchor` 会反算原点，使指定锚点落在目标坐标，锚点方向用于查询。
 - 时间轴的 `move` 和跟拍、环绕机位可以直接引用实例 ID。`move.to` 指定实例原点的终点，部件随整体平移，提示词按实例描述。
-- 从 1.1.0 起，可用 [`timeline.transforms`](agent-api.zh-CN.md#关键帧与切镜) 控制整个实例的旋转、缩放和显隐。同一实例不能同时绑定 `move` 和变换轨道。需要让部件独立转动时，把它拆成子实例，用 `parent` 关联主体轨道，用 `pivot` 指定转轴。[升桥示例](../examples/agent/keyframes.py)中的栏杆随桥面抬升，还能绕自身转轴打开。
-- 实例随场景冻结。保存新资产版本不会悄悄改变已归档的镜头。跨镜改造时可在生成器中换一次定义后重建各镜，或像 [双版本验收](../scripts/verify-library.py) 一样替换工作副本中各镜的 `instances[i].asset`，并同步手写提示词。
+
+- 用 [`timeline.transforms`](agent-api.zh-CN.md#关键帧与切镜) 控制整个实例的旋转、缩放和显隐。同一实例不能同时绑定 `move` 和变换轨道。需要让部件独立转动时，把它拆成子实例，用 `parent` 关联主体轨道，用 `pivot` 指定转轴。[升桥示例](../examples/agent/keyframes.py)中的栏杆随桥面抬升，还能绕自身转轴打开。
+- 每个镜头保存一份资产副本。更新库里的船不会改变已拍好的镜头。要在多个镜头里换船，修改生成器后重新生成各镜，或替换工作副本中的 `instances[i].asset`，同时更新手写提示词。
 
 ## 想复用时再单独保存
 
@@ -119,11 +121,11 @@ python3 "$WORK/boat/source/sampan.py" --open --length-m 4.5 --out "$WORK/skiff.j
 "$BIN" asset inspect "$WORK/skiff.json"
 ```
 
-`--source` 只复制明确传入的 UTF-8 文件，按文件名存入 `source/`，可以多次指定，不能重名。重放、查看、检索都不会执行所附源码。示例最后一条 Python 命令由作者主动运行可信的生成器，得到独立的敞篷小舟。要保留源码到下一版，保存时再次指定需要的文件。
+要把生成器一起保存，用 `--source` 指定 UTF-8 文件。可多次指定，文件名不能重复。文件保存在 `source/`。查看、检索和重放都不会执行附带的源码。保存下一版时，重新指定要保留的文件。
 
 ## 存放与边界
 
-默认库在当前目录的 `eirru-library/`。`--library` 可指向另外的本地目录。新建、查看、渲染和提取工作文件都不会自动发布。可在命令前加 `--json` 获取统一回执。用 `eirru capabilities` 查看内置形状，用 `eirru asset list --query 关键词` 按 ID、名称或标签查找已入库的资产。
+默认库在当前目录的 `eirru-library/`。用 `--library` 指定其他目录。只有执行 `save` 才会写入库。可用 `eirru asset list --query 关键词` 按 ID、名称或标签查找资产。
 
 ```text
 eirru-library/
@@ -131,6 +133,6 @@ eirru-library/
   stories/<id>/v1/   story.json  manifest.json  scenes/  prompts/  source/
 ```
 
-ID 使用 1 至 80 个英文字母、数字、短横线或下划线。版本为正整数。未指定版本时读取数值最大的版本。同一类型、ID 和版本只能保存一次。指定新的输出路径，避免覆盖已有文件。备份时整体复制库目录或一个完整的版本目录，保留相对位置。加载会检查文件的 CRC32，便于发现损坏。库是本地文件，重要内容请自行备份。
+ID 使用 1 至 80 个英文字母、数字、短横线或下划线。版本为正整数，默认读取最新版本。同一类型、ID 和版本只能保存一次。备份时复制整个库或完整版本目录，保留文件间的相对路径。
 
 每个剧本最多 128 镜，每个归档最多 512 个内容文件、合计 64 MiB，单文件不超过 8 MiB。每镜普通物体加全部资产部件上限为 4096。归档保存可重放的输入与提示词，渲染出的 MP4 单独存放。

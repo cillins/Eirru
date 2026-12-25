@@ -1,20 +1,14 @@
 # Eirru 动画与时间线
 
-Eirru 2.0.0 起可用 [`eirru compose`](compose.zh-CN.md) 编排多个场景。一份 JSON 可引用多个动画或静帧。默认硬切，只有逐镜指定才会使用叠化或淡黑。
+相机跟着行人走到路边，等车尾驶过，再跟着他过街。试着把车速提高 20%，让车仍在第 2.8 秒经过路口，看看行人的起步时机有没有变化。
 
-单场景内的[物体与相机关键帧](agent-api.zh-CN.md#关键帧与切镜)、[车辆与骑手自动骨骼](#自动骨骼)从 1.1.0 起支持，沿用 `director.animation/0.3`。可先试 [3 秒升桥](../examples/agent/keyframes.py)，再看[20 镜与 15 镜运河追车对比](../examples/canal-chase/COMPARISON.md)。
+[看 8 秒原片](../artifacts/v0.2/crossing/reference.mp4) · [对比调速前后](#只把车加快-20) · [查看场景](../examples/crossing.json)
 
-`animate` 导出目录中附带[两版提示词](reference.zh-CN.md#视频生成时怎么用)。直接重放 `director.animation/0.3` 时默认用导演白模，旧格式 `director.animation/0.2` 保留原白模。
-
-V0.7 支持[双人交锋](#双人交锋)，保留 V0.2 动画输入，行走、转身、停步和侧步共用脚底 IK。[坡面、支撑点与接地测量](footing.zh-CN.md) · [V0.4.1 步态测量](verification/v0.4.1.zh-CN.md) · [外观和导出](reference.zh-CN.md)
-
-[过街样片](../artifacts/v0.2/crossing/reference.mp4) · [过街输入](../examples/crossing.json) · [单人动作输入](../examples/motion-study.json) · [验收结果](verification/v0.2.zh-CN.md)
-
-V0.2 引入了设计稿第 07 节的动作、运镜和固定时钟，以及第 09、11 节的素材输出与视频验收。引擎按输入计算模型和关节姿态，直接渲染三维场景。没有逐帧贴图，没有通过场景名选择某条预制动画。
+用 `animate` 拍一个场景，可以跟拍、环绕或[切换机位](#摄影机)。需要穿插其他场景或重排镜头时，用 [`compose`](compose.zh-CN.md)。
 
 ## 第一次运行
 
-以下命令读取源码仓库中的 `examples/crossing.json`。在[仓库根目录](showcase.zh-CN.md#运行示例前)执行。可把 `EIRRU_BIN` 设为初始化时记录的 `bin` 绝对路径。只有发布包时，可直接试包内的[车站短片](compose.zh-CN.md#先试-13-秒的车站短片)。
+下面的示例使用[源码仓库](showcase.zh-CN.md#运行示例前)中的 `examples/crossing.json`。如果使用发布包，可以先试[四秒移门动画](cli-modeling.zh-CN.md#用两扇移门安排两镜动画)。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"
@@ -26,10 +20,11 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 "$BIN" render examples/crossing.json --time 8 --out "$RUN/endpoint.png"
 ```
 
-- `validate` 和 `retime` 只使用 CPU。单帧渲染和动画需要能通过 `doctor` 读回检查的图形适配器。
-- MP4 导出要求 PATH 中有支持 libx264 的 `ffmpeg` 和 `ffprobe`，输出宽高都要为偶数。程序通过标准输入逐帧传递 RGBA 数据，无需先把整段视频保存在内存或磁盘上。
-- 没有视频工具时，用 `animate examples/crossing.json --out "$RUN/png" --frames-only` 生成 PNG 序列，也支持奇数宽高。`--keep-frames` 可同时保存 MP4 和 PNG 序列。两项互斥。
-- `animate` 接受新目录或空目录。程序不会清空旧目录。`--json` 将标准输出限定为一行 JSON，适合脚本读取。
+打开 `$RUN/near-car.png` 看汽车经过路口的瞬间，再播放 `$RUN/normal/reference.mp4`。同目录下有[简短和分段两版提示词](reference.zh-CN.md#视频生成时怎么用)。
+
+- `validate` 和 `retime` 只使用 CPU。渲染图片和视频需要图形设备。
+- 导出 MP4 需要支持 libx264 的 FFmpeg、ffprobe 和偶数宽高。只导出 PNG 序列时用 `--frames-only`，同时保存 MP4 和 PNG 时用 `--keep-frames`。
+- `animate` 写入新目录或空目录。
 
 ## 看懂八秒过街
 
@@ -45,7 +40,7 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 
 ## 编写动画场景
 
-新建镜头从 [0.3 静帧](../examples/agent/scene.json) 开始，把 `schema` 从 `director.scene/0.3` 改为 `director.animation/0.3`，保留 `id`、`revision`、`seed`、`objects`、`camera`、`output` 和已有的 `instances`，再增加 `timeline`。[柱廊生成器](../examples/agent/colonnade.py) 演示完整转换，运行方法见 [Agent 建模 API](agent-api.zh-CN.md)。旧的 `director.scene/0.1` 静帧及 [0.2 动画](../examples/motion-study.json) 继续可用。
+从[静帧模板](../examples/agent/scene.json)开始，把 `schema` 改为 `director.animation/0.3`，保留场景和相机，增加 `timeline`。如果要直接改一段动画，可参考[单人动作](../examples/motion-study.json)或[柱廊跟拍](../examples/agent/colonnade.py)。
 
 下面的片段需要一个名为 `walker` 的人偶，初始脚点为 `[0,0,3]`，面向 `[0,0,-1]`。完整相机仍写在顶层。
 
@@ -81,13 +76,13 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 - 人偶沿用 `feet`、`height` 和 `forward`。车辆使用 `ground` 表示车底中心在地面的投影，`size` 依次为车宽、车高、车长。`forward` 指定车头方向。盒子可增加 `tone` 设置 0 到 1 之间的线性灰度。
 - `walk`、`shuffle` 和 `move` 可指定 `ramp_s`，表示起步和刹停各自占用的时间，最大为动作时长的一半。匀速段速度为 `路程 / (时长 − ramp_s)`。行走默认取 0.22 秒和动作时长四分之一中的较小值，移动默认匀速。要分段转弯，可在两次行走之间加入 `turn`。
 - `preview_s` 默认为镜头中点，取最近的有效帧。`--time` 支持帧间取样，接近整帧时刻的小数舍入按[摄影机切镜规则](#摄影机)处理。
-- 支持 1–120 的整数帧率，时长乘帧率须为 1–7200 的整数。单段总像素数上限为 40 亿，动作最多 4096 个。汽车、车辆骨架和带动作的人偶合计最多 64 个。原有 8 MiB 输入、4096 对象和单帧尺寸限制仍生效。
+- 支持 1–120 的整数帧率，时长乘帧率须为 1–7200 的整数。单段总像素数上限为 40 亿，动作最多 4096 个。汽车、车辆骨架和带动作的人偶合计最多 64 个。输入文件最多 8 MiB，场景最多 4096 个物体。
 
 ### 物体和部件的关键帧
 
-人物走位、匀速直行继续用 `clips`。升桥、开门或其他刚体关节用 `timeline.transforms`，可以和其他目标的片段混用。每条轨道控制一个盒体、车辆或实例。把手臂、车轮、舱门等可独立转动的部件拆成子实例，将它们的 `parent` 设为承载物的轨道目标 ID。在局部坐标里指定转轴 `pivot`，用 `keys` 描述位置、旋转、等比缩放和显隐。
+人物走位、匀速直行用 `clips`。升桥、开门或其他刚体关节用 `timeline.transforms`，可以和其他目标的片段混用。每条轨道控制一个盒体、车辆或实例。把手臂、车轮、舱门等可独立转动的部件拆成子实例，将它们的 `parent` 设为承载物的轨道目标 ID。在局部坐标里指定转轴 `pivot`，用 `keys` 描述位置、旋转、等比缩放和显隐。
 
-引擎按关键帧求值。内置人偶保留动作片段和原有接地逻辑。几何预检关注相机穿插、跟拍遮挡和主体出画，具体物体间的间距和事件时点由场景脚本另行验证。
+看[升桥示例](../examples/agent/keyframes.py)时，留意栏杆是否跟着桥面移动。预检能发现相机穿插、跟拍遮挡和主体出画，部件之间的间距还要在运动过程中检查。
 
 ### 自动骨骼
 
@@ -135,7 +130,7 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 | 环绕 | `{"mode":"orbit","degrees":65,"subject":"walker"}` | 围绕目标点沿 Y 轴转动，正负角决定方向，最大绝对值 1440°。可选主体使环绕中心随之移动。 |
 | 关键帧 | `{"mode":"keyframes","keys":[{"time_s":0,"eye":[6,3,8],"target":[0,1,0]}]}` | 每帧可指定 `up`、`fov_y_deg`，沿用顶层近远裁面。在新机位的第一帧写 `cut:true` 即可硬切。 |
 
-从 2.0.0 起，输入切镜时间与正整数帧时刻相差不超过 0.5 微秒时自动对齐。以 24 fps 为例，`3.4166667` 秒会切在第 82 帧。变速产生的帧间时刻仍按实际时间取样。
+输入切镜时间与正整数帧时刻相差不超过 0.5 微秒时自动对齐。以 24 fps 为例，`3.4166667` 秒会切在第 82 帧。变速产生的帧间时刻仍按实际时间取样。
 
 在 `timeline.shots[].subjects` 标记要看全的主体，运行 `validate SCENE --all-frames --json`。[主体出画检查](agent-api.zh-CN.md#检查主体是否完整入画)的结果在 `result.review.framing_warnings`。局部出画时查看 `part` 和 `edges`，用 `render SCENE --frame N --out IMAGE.png` 复核 `worst_frame`。刻意安排的出画仍可导出。
 
@@ -160,11 +155,14 @@ RUN=$(mktemp -d ./out/shot.XXXXXX)
 | `scene.json` | 输入原文。继续编辑让行关系时用这份文件。 |
 | `resolved.json` | 把已计算的开始时间和加减速时间写回，移除已求解的让行条件，可重新渲染得到相同镜头。 |
 | `first.png`、`preview.png`、`last.png` | 首帧、选定的预览帧、最后一个编码帧。 |
-| `poses.jsonl` | V0.4.1 增加。每行保存实际渲染姿态、世界坐标关节、脚跟和脚尖接触状态及头脚投影。和轨迹共用帧号、时间。V0.5 在 `actors[].pose.feet[].ik` 提供法线、脚底支撑点、锁定位置和净空。 |
-| `trajectory.jsonl` | 保留原版走位记录。每行含时间、机位、对象、初始姿态控制量、路程、速度、屏幕中心和原有头脚投影。坐标原点在左上，画外坐标保留，无法投影时为 `null`。 |
+
+| `poses.jsonl` | 每行保存实际渲染姿态、世界坐标关节、脚跟和脚尖接触状态及头脚投影。与轨迹共用帧号和时间。`actors[].pose.feet[].ik` 提供法线、脚底支撑点、锁定位置和净空。 |
+| `trajectory.jsonl` | 每行含时间、机位、对象、初始姿态控制量、路程、速度、屏幕中心和头脚投影。坐标原点在左上，画外坐标保留，无法投影时为 `null`。 |
 | `validation.json` | 实际动作表、延迟动作、取景范围、几何提示及解码检查结果。 |
 | `reference.mp4` | 无声 H.264、yuv420p、固定帧率。仅在编码和读取验证都通过时发布。 |
 | `frames/frame_000000.png` 等 | 仅在 `--keep-frames` 或 `--frames-only` 模式下写出。 |
 | `manifest.json` | 成功后最后写入，含版本、种子、源文件 CRC32、素材说明、设备、尺寸、时钟、编码参数和相对路径。 |
 
-缺少编码器或探测工具、编码失败、解码结果不匹配时，程序返回退出码 4，保留输入、已求解场景和可用预览。不会把未验证的视频标为成功。修复环境后换一个空目录重新导出。
+缺少编码器或探测工具、编码失败、解码结果不匹配时，程序返回退出码 4，保留输入、已求解场景和可用预览。修复环境后换一个空目录重新导出。
+
+`animate` 直接重放 `director.animation/0.2` 时沿用原白模，`director.animation/0.3` 默认用导演白模。查看脚步时可用 `--appearance minimal`，详见[接地检查](footing.zh-CN.md)。

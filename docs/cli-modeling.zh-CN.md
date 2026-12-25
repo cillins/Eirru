@@ -1,24 +1,20 @@
 # 用 Eirru CLI 建模
 
-Eirru 1.3.0 起支持 `model`。单步命令适合试一个部件。要反复修改、组合多个物体或安排镜头，把操作写进 `.model.json`，交给 `model batch` 执行。两种方式共用同一套 21 个造型与摆放函数、5 个组装命令。已有支持 `model` 的程序后，建模和校验只需 CPU。
-
-多个布景共用一条成片时间线时，使用 2.0.0 新增的 [`eirru compose`](compose.zh-CN.md)。`scenes` 可以引用多个 `.model.json`，`shots` 决定顺序、源镜头、时长和转场。试跑[车站 6 镜](../examples/agent/arrival.compose.json)前确认 `capabilities` 返回 `result.composition.native=true`。
-
-视频生成参考默认硬切，省略 `transition`。用 `eirru compose examples/agent/arrival.compose.json --frame 72 --out after-cut.png` 查看[切换后的第一帧](compose.zh-CN.md#单帧预览转场)，无需导出 MP4。仅在需要时[逐镜开启叠化或淡黑](compose.zh-CN.md#手动开启叠化和淡黑)。带有转场的旧编排可以用 `--cuts-only` 导出硬切版。
+从一张图开始，试着只移动一把椅子，保持人物和机位不变。再用两扇移门拍一段 4 秒的双镜头动画。
 
 ## 直接复制给 Agent
 
-> 用 Eirru CLI 做一张导演白模。拱门两侧各摆一把靠背椅，人物站在中间，面向右椅。相机正对门。保留可修改的建模步骤、场景和预览图。
+> 用 Eirru 拍一张白模全景。拱门两侧各摆一把靠背椅，人物站在中间，面向右边的椅子。相机正对拱门，给我看预览图，保留场景方便修改。
 
-接下来可以说「把右椅往画面右侧挪 20 厘米，人物、左椅和机位不动」。也可以直接要求动画。
+看完构图，可以接着说「把右边的椅子再往右挪 20 厘米，人物、左椅和机位都不动」。
 
-> 用 Eirru CLI 做 4 秒双镜头预演。格栅移门向两侧打开，访客走进来。前两秒从背后看，后两秒切到门内正面。保留可编辑 JSON，视频不加字，单独给出第二镜提示词。
+想试试切换机位，可以换一个场景。
 
-初始化和 CLI 建模都无需 Python 或图形设备。Agent 可从原生初始化回执的 `result.guide` 找到 `SKILL.md`，从 `result.cli_modeling` 找到这份上手指南。已发布的 v2.0.0 可从初始化目录的 `paths.txt` 找到 `guide`。在源码仓库中也可直接阅读 `skills/SKILL.md`。不需要注册服务或安装技能。
+> 用 Eirru 拍一段 4 秒的白模短片。格栅移门向两侧打开，访客走进来。前两秒从背后看，后两秒切到门内正面。视频不加字，单独给我第二个镜头的提示词。
 
 ## 选好程序和工作目录
 
-以下命令用同一个 Shell 顺序运行。默认在 Eirru 根目录开始。在自己的项目目录运行时，先将 `EIRRU_ROOT` 设为初始化时记录的 `root`，`EIRRU_BIN` 设为 `bin`。路径含空格时也要保留引号。
+在 Eirru 根目录打开终端，依次运行下面的命令。如果在其他目录操作，用 `EIRRU_ROOT` 指定 Eirru 根目录，用 `EIRRU_BIN` 指定可执行文件。
 
 ```sh
 ROOT=${EIRRU_ROOT:-"$PWD"}
@@ -29,7 +25,7 @@ mkdir -p out
 RUN=$(mktemp -d ./out/cli.XXXXXX)
 ```
 
-查看 `result.modeling.cli`。`native=true` 表示可以开始，`guide` 和 `examples` 的路径相对于 `ROOT`。只拿到独立程序也能执行单步和自己编写的 JSON。旧版没有该字段时先检查程序路径。首次使用见 [Agent 初始化指南](init.md)。已有合适的程序可以直接建模。
+在输出中确认 `result.modeling.cli.native=true`。试一个部件用 `model`，组合整场用 `model batch`。两者共用 21 个建模函数和 5 个组装命令。
 
 ## 单步试一个部件
 
@@ -69,9 +65,9 @@ cp "$ROOT/examples/agent/two-chairs.model.json" "$RUN/v1.model.json"
 "$BIN" --json validate "$RUN/v1.json"
 ```
 
-应得到 17 步、22 个物体。`result.instances` 中两把椅子的 `asset_crc32` 相同，X 坐标分别约为 −1.6 和 1.6 米。人物的 `feet` 位于 `[0,0,0.85]`，`forward=[1,0,0]` 指向右椅。球头朝向不明显时检查这个字段，或使用 `action` 查看身体朝向。
+场景中两把椅子的中心分别在 X = −1.6 米和 1.6 米处。人物站在 `[0,0,0.85]`，朝向右椅。球头看不出朝向时，可在校验结果中查看 `forward=[1,0,0]`，或改用 `--appearance action` 渲染。
 
-有图形设备时渲染静帧。无图形设备时跳过所有 `render`、`animate`，其余建模、校验和提示词命令仍可执行。
+下面的命令生成预览图。没有图形设备时，可跳过 `render` 和 `animate`，照常建模、校验和生成提示词。
 
 ```sh
 "$BIN" --json render "$RUN/v1.json" --appearance director --out "$RUN/v1.png"
@@ -81,8 +77,9 @@ cp "$ROOT/examples/agent/two-chairs.model.json" "$RUN/v1.model.json"
 
 相机从 +Z 望向原点方向，画面右方在这里是 +X。把 `v1.model.json` 另存为 `v2.model.json`，找到 `id="right_chair"` 的步骤，**只把 `at` 从 `[1.6,0,0.85]` 改到 `[1.8,0,0.85]`**。换一个机位时，先确认画面方向再换算位移。
 
-- 改 `chair.parts` 会影响两把椅子。只改一把时选实例。保留原有 `scene.camera`，省略相机会使自动取景随场景范围变化。
-- Agent 直接编辑 JSON 即可。有 `jq` 时也可以用下一条命令生成同样的副本，二选一即可。
+改 `chair.parts` 会同时改变两把椅子。只移动右椅时，改它自己的位置，保留 `scene.camera`。省略相机会让系统根据新的场景范围自动取景。
+
+也可以用 `jq` 直接生成修改后的副本。
 
 ```sh
 jq '(.steps[] | select(.id=="right_chair") | .at[0]) = 1.8' "$RUN/v1.model.json" > "$RUN/v2.model.json"
@@ -112,7 +109,7 @@ cp "$ROOT/examples/agent/sliding-doors.model.json" "$RUN/doors.model.json"
 
 检查 `review.json` 中 `ok=true`，`result.review.frame_count=96`、`warnings=[]`、`result.timeline.cuts_s=[2.0]`。这份 4 秒动画使用 24 fps，输入帧从 0 开始。`timeline.shots` 记录剧情，动作由 `clips` 执行，切镜由 `timeline.camera.keys` 的 `cut:true` 执行。
 
-写切点时优先用帧号除以帧率，秒数至少保留 6 位小数。把要看全的实例写入该镜的 `subjects`。启用取景检查的版本会在 `result.review.framing_warnings` 里列出局部或整体出画，用 `worst_frame` 查看具体部件和边缘。详见[取景检查](agent-api.zh-CN.md#检查主体是否完整入画)。
+按帧号除以帧率计算切点，秒数至少保留 6 位小数。把要看全的物体写入该镜的 `subjects`。如果 `result.review.framing_warnings` 提示出画，用 `worst_frame` [查看具体部件和边缘](agent-api.zh-CN.md#检查主体是否完整入画)。
 
 | 全片帧号 | 在画面与回执中核对 |
 | --- | --- |
@@ -130,7 +127,7 @@ done
 "$BIN" --json animate "$RUN/doors.json" --appearance director --split-shots --out "$RUN/movie"
 ```
 
-主片在 `movie/reference.mp4`，提示词在 `movie/prompt.txt`。按 `movie/manifest.json` 的 `shots` 读取各镜文件。修改速度或切点后，再次按轨迹核对事件帧和镜内时间。
+打开 `$RUN/movie/reference.mp4` 看整片，第二镜的提示词在 `$RUN/movie/shots/02/prompt.txt`。想把这两镜插进车站外景，可以试试[用三处布景剪成 13 秒短片](compose.zh-CN.md#先试-13-秒的车站短片)。
 
 ## 改成自己的场景
 

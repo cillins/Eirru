@@ -1,12 +1,16 @@
 # 用一份 JSON 编排多场景成片
 
-从 Eirru 2.0.0 起，`eirru compose` 按 `shots` 的顺序取景，把不同场景放到同一条时间线上。它能直接读建模步骤、布局意图、静态场景和动画。运行时无需 Python、Blender 或在线服务。只做一份动画内的机位切换，仍可用 `animate` 和 `timeline.camera.keys`。
+从河岸推向车站，切到移门前的旅客，再从候车厅看列车驶过。用 `eirru compose` 把三个场景剪成一条短片，调整镜头顺序和时长只需改一份 JSON。
 
-**视频生成参考默认用硬切。** 省略 `shots[].transition`，每一帧只取一个镜头，保留各镜的完整时长。要逐镜生成，加 `--split-shots` 导出独立视频和提示词。只有指定镜头需要叠化或淡黑时，才[手动开启转场](#手动开启叠化和淡黑)。
+给视频模型做参考时，默认用**硬切**。省略 `transition` 即可保留每镜的完整时长。需要柔和过渡时，可以[单独给某一镜加叠化或淡黑](#手动开启叠化和淡黑)。
 
 ## 先试 13 秒的车站短片
 
-在 Eirru 根目录运行。先查 `capabilities`，确认 `result.composition.native=true` 和 `result.composition.default_transition="cut"`。本地源码构建用 `cargo build --release --locked --bins`。
+| 第 71 帧 · 车站外景末帧 | 第 72 帧 · 移门镜头首帧 |
+| --- | --- |
+| ![车站](../examples/agent/arrival-cut-71.png) | ![移门前的旅客](../examples/agent/arrival-cut-72.png) |
+
+在 Eirru 根目录运行。确认 `result.composition.native=true` 后，用 `--dry-run` 查看每镜的起止帧和成片时长。
 
 ```sh
 BIN=./bin/eirru
@@ -37,20 +41,18 @@ RUN=$(mktemp -d ./out/arrival.XXXXXX)
 
 ## 单帧预览转场
 
-成片帧号从 0 开始。用 `compose PLAN --dry-run` 查看建议帧号，或从 JSON 回执的 `result.shots[].transition.preview_frames` 取值。确认 `capabilities` 返回 `result.composition.preview.flag="--frame"` 后，每条命令可以直接取一张无叠字 PNG。
+先看切点两侧的画面。`--dry-run` 返回的 `result.shots[].transition.preview_frames` 给出建议帧号，从 0 开始。下面两条命令各渲染一张 PNG，需要图形设备。
 
 ```sh
 "$BIN" --json compose "$PLAN" --frame 71 --out "$RUN/before-cut.png"
 "$BIN" --json compose "$PLAN" --frame 72 --out "$RUN/after-cut.png"
 ```
 
-| 第 71 帧 · 车站外景末帧 | 第 72 帧 · 移门镜头首帧 |
-| --- | --- |
-| ![车站](../examples/agent/arrival-cut-71.png) | ![移门前的旅客](../examples/agent/arrival-cut-72.png) |
-
-硬切后第 1 帧只包含新镜头。上例中第 72 帧的 `result.transition.type` 为 `cut`，`result.shots` 只有第 2 镜，`local_frame` 为 0。普通帧的 `transition` 为 `null`。预览包含实际运镜和调速，与 `--keep-frames` 保存的同帧 PNG 一致。需要图形适配器，无需先导出成片，也无需 FFmpeg 或 ffprobe。
+第 71 帧是车站外景的最后一帧，第 72 帧只剩移门前的旅客。此时 `result.transition.type` 为 `cut`，`result.shots` 中只有第 2 镜，`local_frame` 为 0。普通帧的 `transition` 为 `null`。
 
 ## 导出整片
+
+用 `--split-shots` 同时导出整片和六段独立视频。只要整片时，去掉这个参数。导出 MP4 需要图形设备、支持 libx264 的 FFmpeg 和 ffprobe。
 
 ```sh
 "$BIN" --json compose "$PLAN" --out "$RUN/film" --split-shots
@@ -59,6 +61,8 @@ RUN=$(mktemp -d ./out/arrival.XXXXXX)
 打开 `$RUN/film/reference.mp4` 看整片。逐镜做视频生成时，取 `shots/01/reference.mp4` 和同目录的 `prompt.txt`，依次处理其余镜头。独立分镜始终保留完整头尾。`$RUN/film/composition.json` 已包含所有场景数据，可单独移动、修改和重放。
 
 ## 从零开始的单文件示例
+
+`scenes` 可以放建模步骤、布局意图、静帧或动画，也可以引用文件。`shots` 决定播放顺序。只在一段动画里切换机位时，直接使用[相机关键帧](agent-api.zh-CN.md#关键帧与切镜)和 `animate` 即可。
 
 将下面的完整 JSON 保存为 `pair.compose.json`。第一镜看拱门，第二镜切到一组台阶。两镜各 2 秒，硬切成片共 4 秒。也可以把 `gate` 和 `stairs` 的值分别改成文件名。
 

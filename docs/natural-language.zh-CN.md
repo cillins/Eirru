@@ -1,6 +1,18 @@
-# Agent 用 JSON 搭建与修改布局项目
+# 让 Agent 搭建和修改场景布局
 
-用户可以用自然语言向 Agent 描述镜头。Agent 决定对象 ID、相对位置、尺寸、动作和机位，写出 JSON。Eirru 负责求解、校验、渲染和保存版本。执行下列示例前，在仓库根目录选择程序并创建工作目录。
+把椅子从门左边移到右边，人物要转身看着它，但脚和相机都不能动。你可以分两次告诉 Agent。
+
+> 在门左边放一把椅子，让人物面向它。
+
+> 把椅子挪到门右边。人物站在原地跟着转身，机位别动。
+
+![门边椅子移到另一侧，人物原地转向](../artifacts/v0.3/doorway-pair.png)
+
+Agent 把你的描述写成 JSON，Eirru 按物体之间的关系计算位置和朝向。每次修改都保留一个版本，可以随时回到先前的布景。
+
+## 试一次换边
+
+在 Eirru 根目录运行下面的命令。`build` 按[初始布局](../examples/language/doorway.intent.json)搭景，`patch` 只应用[换边操作](../examples/language/chair-right.json)，最后用 `restore` 恢复原来的位置。
 
 ```sh
 BIN=./bin/eirru
@@ -9,22 +21,6 @@ mkdir -p out
 "$BIN" --json capabilities
 ```
 
-## 从旧命令迁移
-
-| 用户想做什么 | Agent 提交的输入 |
-| --- | --- |
-| 新建带历史的布局项目 | `build --intent FILE --out DIR`，把 `id` 和可选的 `seed` 写在 `director.intent/0.3` 文件中 |
-| 移动一个物体，其他保持不变 | `query DIR --full` 取得对象 ID，再 `patch DIR FILE --lock camera`，文件内容为 JSON 操作数组 |
-| 整体更改布局 | 复制已保存的 `intent.json` 到工作目录，保留 `id` 和需要沿用的 `shot.camera`，修改副本后 `edit DIR --intent FILE` |
-| 只改外观或视频生成要求 | `edit DIR --appearance minimal` 或 `edit DIR --note '雨后黄昏'` |
-| 自定义几何和复杂镜头 | 用 [model batch](cli-modeling.zh-CN.md) 或 [Python SDK](agent-api.zh-CN.md) 生成场景，直接交给 `validate`、`render` 或 `animate` |
-
-2.0.0 已移除 MCP 服务和 `build TEXT`、`edit DIR TEXT`、`--prompt-file` 等自由文本建模入口。原来通过 MCP 接入的 Agent 可按上表直接调用 CLI。`examples/language/` 中的旧 `.txt` 文件仅供人和 Agent 参考。旧工程继续读取各版保存的结构化意图，查询和恢复无需重新解析历史文字。
-
-## 试一次换边
-
-用户先说「门左边放一把椅子，人物面向它」，再说「把椅子挪到右边，其他保持不变」。Agent 分别使用[门口意图](../examples/language/doorway.intent.json)和[换边操作](../examples/language/chair-right.json)。
-
 ```sh
 ROOM=$(mktemp -d ./out/room.XXXXXX)
 "$BIN" build --intent examples/language/doorway.intent.json --out "$ROOM" --no-preview
@@ -32,8 +28,6 @@ ROOM=$(mktemp -d ./out/room.XXXXXX)
 "$BIN" query "$ROOM" --id actor --history --json
 "$BIN" restore "$ROOM" 1 --base-revision 2 --request-id return --no-preview
 ```
-
-![门边椅子移到另一侧，人物原地转向](../artifacts/v0.3/doorway-pair.png)
 
 第 2 版改变椅子的位置。`actor.facing` 始终指向 `chair`，人物随之原地转身。`actor.position` 只锁脚点，`actor` 同时锁住朝向。恢复操作创建第 3 版，前两版仍可查看。省略 `--no-preview` 可同时生成主视图和俯视图。
 
@@ -95,7 +89,7 @@ room/
 
 本节处理 `director.intent/0.3` 的语义对象和关系。要直接摆放几何、控制镜头坐标或生成组合道具，使用 [Agent 建模 API](agent-api.zh-CN.md) 的 `director.scene/0.3` 或 `director.animation/0.3`，直接交给 `validate`、`render` 或 `animate`。
 
-Agent 可以自己理解更多语言和表述，直接提交[完整意图](../examples/language/studio.intent.json)或[局部操作](../examples/language/move-cabinet.json)。`build --intent` 使用文件内的项目 ID 和种子。`edit --intent` 接收同一项目 ID 的完整替代意图，版本由项目管理。修改既有意图时保留 `shot.camera` 即可沿用原机位。需要重新自动构图时清除该字段并提供拍摄参数。
+Agent 可以提交[完整意图](../examples/language/studio.intent.json)或[局部操作](../examples/language/move-cabinet.json)。`build --intent` 使用文件内的项目 ID 和种子。`edit --intent` 接收同一项目 ID 的完整替代意图，版本由项目管理。修改既有意图时保留 `shot.camera` 即可沿用原机位。需要重新自动构图时清除该字段并提供拍摄参数。
 
 ```sh
 "$BIN" --json build --intent examples/language/studio.intent.json --dry-run
@@ -149,3 +143,15 @@ STUDIO=$(mktemp -d ./out/studio.XXXXXX)
 | `LOCK_CONFLICT` | 查看依附关系，区分锁位置与锁整个对象 |
 | `INVALID_ARGUMENTS`、`INVALID_INTENT`、`INVALID_CHANGE` | 核对输入类型、字段路径与 `capabilities` 中的意图和操作示例 |
 | `NO_ADAPTER` | 可先用 `--no-preview` 保存布景和检查报告，移到可用的 GPU 环境重放 |
+
+## 从旧命令迁移
+
+从 1.x 升级时，把原来的 `build TEXT`、`edit DIR TEXT` 或 `--prompt-file` 调用改成以下命令。原有项目仍可直接查询和恢复。
+
+| 用户想做什么 | Agent 提交的输入 |
+| --- | --- |
+| 新建带历史的布局项目 | `build --intent FILE --out DIR`，把 `id` 和可选的 `seed` 写在 `director.intent/0.3` 文件中 |
+| 移动一个物体，其他保持不变 | `query DIR --full` 取得对象 ID，再 `patch DIR FILE --lock camera`，文件内容为 JSON 操作数组 |
+| 整体更改布局 | 复制已保存的 `intent.json` 到工作目录，保留 `id` 和需要沿用的 `shot.camera`，修改副本后 `edit DIR --intent FILE` |
+| 只改外观或视频生成要求 | `edit DIR --appearance minimal` 或 `edit DIR --note '雨后黄昏'` |
+| 自定义几何和复杂镜头 | 用 [model batch](cli-modeling.zh-CN.md) 或 [Python SDK](agent-api.zh-CN.md) 生成场景，直接交给 `validate`、`render` 或 `animate` |

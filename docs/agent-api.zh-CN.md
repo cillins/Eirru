@@ -1,6 +1,6 @@
 # Eirru · Agent 建模 API
 
-**单个部件用 `eirru model`，整场用 `eirru model batch`。** CLI 原生支持 21 个通用建模函数。可直接用 JSON 编排部件、资产、机位和时间线。需要动态循环、自定义数学函数或自动骨骼时可用 Python SDK。已有明确坐标时跳过 `build` 和资产入库。
+第一次搭景，可以用[双椅示例](cli-modeling.zh-CN.md)试着只移动右边的椅子。**做一个部件用 `eirru model`，组合整场用 `eirru model batch`。** 需要按物体关系自动布局时用 [`build --intent`](#按关系布局与局部修改)。
 
 | 任务 | 从哪里开始 | 得到什么 |
 | --- | --- | --- |
@@ -19,26 +19,13 @@
 | 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物 |
 | 按物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent FILE`，可加 `--dry-run` 试算 | 布局、约束检查、项目版本 |
 
-## 初始化回执
-
-[Agent 初始化指南](init.md)是版本选择、下载和校验的统一入口。原生 `init` 的标准输出与本地 `receipt.json` 内容一致。下表字段位于 `result`。
-
-| 字段 | 用途 |
-| --- | --- |
-| `frames`、`warnings`、`framing_warnings` | 移门示例应为 96 帧，两类告警均为空数组。示例身份、帧数或告警不符合预期时返回 `INIT_CHECK_FAILED`。 |
-| `root`、`bin`、`guide` | Eirru 根目录、可执行程序和本版本的 Agent 建模说明。后续建模复用这些路径。 |
-| `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
-| `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，有预览时指向第 48 帧的 PNG。 |
-
-[兼容流程](init.md#缺少原生初始化能力)的 `validation.json` 在 `result.review` 下提供 `frame_count`、`warnings` 和版本支持的 `framing_warnings`。`paths.txt` 保存 `root`、`bin` 和 `guide`。
-
 ## 原生 CLI 建模
 
-先看 `eirru --json capabilities` 的 `result.modeling.cli`。`native=true` 表示当前二进制可以独立建模，`operations` 列出 21 个函数，`helpers` 列出 5 个组装命令，`guide` 和 `examples` 分别指向相对于 Eirru 根目录的[用法文档](cli-modeling.zh-CN.md)和示例。旧版本没有 `model` 时，可直接编辑[场景 JSON](../examples/agent/scene.json)，再用 `validate` 校验。`model` 使用米、角度、Y 向上、XZ 地面、+Z 向前。
+用 `eirru --json capabilities` 查看 `result.modeling.cli`。`native=true` 表示可以建模，`operations` 列出 21 个函数，`helpers` 列出 5 个组装命令。`guide` 和 `examples` 给出相对 Eirru 根目录的路径。
 
 ### 单步、管道与文件
 
-在 Eirru 根目录运行。全局安装的 `eirru` 或初始化时记录的 `bin` 也可以直接用。
+在 Eirru 根目录运行。以下命令先测量圆角盒，再把直梁弯成拱梁，最后给墙开一个拱洞。
 
 ```sh
 BIN=./bin/eirru
@@ -106,7 +93,7 @@ JSON
 
 ## 先出第一张图
 
-以下是独立的建模示例，按需运行。在 Eirru 根目录用同一个 Shell 顺序执行命令。若使用自定义构建目录，用初始化时记录的 `bin` 替换前两行的路径选择。源码首次使用时先运行 `cargo build --release --locked --bin eirru` 构建 CLI。
+在 Eirru 根目录复制[庭院场景](../examples/agent/scene.json)，渲染一张人物和长椅的白模图。后续示例沿用同一终端里的 `BIN` 和 `RUN`。
 
 ```sh
 BIN=./bin/eirru
@@ -126,10 +113,10 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 | 字段 | 规则 |
 | --- | --- |
-| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。2.0.0 沿用这两种格式，多场景编排另用 [`eirru.compose/1`](compose.zh-CN.md)。 |
+| `schema` | 静帧 `director.scene/0.3`，动画 `director.animation/0.3`。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。多场景编排用 [`eirru.compose/1`](compose.zh-CN.md)。 |
 | `id`、`revision`、`seed` | 非空场景名、无符号整数版本和种子，三项都要写。 |
 | `objects` | 必填数组，可为空。物体均需 `id` 与 `kind`。ID 保持唯一，便于改动和跟拍。 |
-| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`。1.1.0 起支持 `rotation_deg`、`tint`。 |
+| `kind="box"` | 必填 `center` 和 `size`，后者为局部 X、Y、Z 的完整正边长。可加 `yaw_deg`、`tone`、`profile`、`rotation_deg`、`tint`。 |
 | `kind="mannequin"` | 必填 `feet`、`height`、`forward`。分别为双脚中点、正身高、朝向向量。 |
 | `kind="car"` | 必填 `ground`、`size`、`forward`。分别为车底中心的地面投影、[宽,高,长]、车头朝向。人物和车辆的朝向都须有非零水平分量。 |
 | `instances` | 可选数组，放置程序化组合体。每项含 `id`、`asset`、`at`，可选 `yaw_deg`、正数 `scale` 和 `label`。 |
@@ -141,9 +128,7 @@ cp examples/agent/scene.json "$RUN/scene.json"
 
 ## 用 Python 批量建模
 
-本节是可选的 SDK 示例。纯 CLI 工作流可跳到[动画与导出](#动画与导出)，无需准备 Python 环境。
-
-[Python 模块](../sdk/python/eirru.py) 只用 Python 3.10+ 标准库。下面沿用前面的 `RUN`，把柱廊生成器复制到修改过的场景旁边。也可以直接在原始模板上试运行。每次写入请选择新文件。
+柱廊里的五组门柱共用一套尺寸。用 [Python SDK](../sdk/python/eirru.py) 调整跨度，看看人物经过时会不会被挡住。示例使用 Python 3.10+ 标准库，读取[第一张图](#先出第一张图)的 `$RUN/scene.json`。
 
 ```sh
 cp examples/agent/colonnade.py "$RUN/colonnade.py"
@@ -154,7 +139,7 @@ PYTHONPATH=sdk/python python3 -B "$RUN/colonnade.py" "$RUN/shot.json"
 
 原始模板加上 5 组各 7 个部件的门柱，`object_count` 应为 40。`check.json` 中的 `result.instances` 有 5 项。修改 `portal(span=5.2)` 的实参即可一次改变所有门柱间距。动画里 `walk.to` 固定了终点，平移整条路线时同步修改起点和终点。
 
-先运行 `"$BIN" --json capabilities`，按 `result.modeling.python` 逐个确认需要的函数。`b` 指 `eirru.Builder`，例如 `b.sweep_closed` 在回执里叫 `Builder.sweep_closed`。1.2.0 只列出开放扫掠、放样、沿线排列、镜像和贴地。含 `mesh` 的场景需要列表中含 `Builder.extrude` 的 CLI。使用同一目录的 CLI 和整个 `sdk/python`。签名中的 `*` 表示后面的参数必须写名称。
+下表的 `b` 指 `eirru.Builder`。签名中的 `*` 表示后续参数必须写名称。`capabilities` 的 `result.modeling.python` 列出可用函数，例如 `b.sweep_closed` 对应 `Builder.sweep_closed`。
 
 ### 基本造型与资产
 
@@ -265,7 +250,11 @@ print(len(frame["parts"]), round(e.bounds(frame)["max"][1], 2))
 
 ## 动画与导出
 
-下面的 `shot.json` 可直接使用初始化时生成的移门动画。也可以在 Eirru 根目录沿用前面的 `BIN` 和新建的 `RUN`，运行 `"$BIN" --json model batch examples/agent/sliding-doors.model.json --out "$RUN/shot.json"`。已有动画时直接使用其路径。
+沿用[第一张图](#先出第一张图)的 `BIN` 和 `RUN`，从移门示例生成 4 秒动画。已有动画时，直接把导出命令中的 `$RUN/doors.json` 换成你的场景路径。
+
+```sh
+"$BIN" --json model batch examples/agent/sliding-doors.model.json --out "$RUN/doors.json"
+```
 
 `timeline` 必填 `fps`、`duration_s`，可加 `clips`、`camera`、`preview_s`。有动作、物体关键帧或移动摄影机时才可导出动画。`clips` 中每项要有唯一 `id`、`target`、`action`、`start_s`、`end_s`。同一目标的片段可首尾相接，不能重叠。时间单位为秒。
 
@@ -275,15 +264,15 @@ print(len(frame["parts"]), round(e.bounds(frame)["max"][1], 2))
 - `--frame` 从 0 开始，与 `--time` 互斥。示例为 4 秒 × 24 fps，编码帧为 0 至 95。用 `--time 4` 单独检查精确终点。
 
 ```sh
-"$BIN" --json animate "$RUN/shot.json" --out "$RUN/movie"
-"$BIN" --json prompt "$RUN/shot.json" --short
+"$BIN" --json animate "$RUN/doors.json" --out "$RUN/movie"
+"$BIN" --json prompt "$RUN/doors.json" --short
 ```
 
 `result.directory` 下的 `reference.mp4` 是原速片，`prompt-short.txt` 是配套提示词，`trajectory.jsonl` 记录逐帧轨迹。MP4 需要偶数宽高、支持 libx264 的 FFmpeg 和 ffprobe。只需帧序列可加 `--frames-only`。只检查构图时用 `render` 即可。
 
 ## 关键帧与切镜
 
-使用 1.1.0 或以上版本的 CLI。运行 `"$BIN" --json capabilities`，确认 `result.keyframes.schema` 为 `director.animation/0.3`。可直接在 JSON 中编写关键帧。以下 3 秒升桥示例使用可选的同版 Python SDK，沿用上面的 `BIN` 和 `RUN`。
+用关键帧安排桥面抬升和相机切换。下例使用 Python SDK 生成 3 秒的动画，也可以直接在 `director.animation/0.3` 文件中编写关键帧。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/keyframes.py "$RUN/lift.json"
@@ -325,7 +314,7 @@ scene["timeline"] = {
 
 ## 车辆与骑手自动骨骼
 
-先运行 `"$BIN" --json capabilities`，确认有 `result.autorig`。可直接用 CLI 校验和渲染[运河追车 JSON](../examples/canal-chase/canal-run.json)。下面的[6 秒双车生成器](../examples/agent/autorig.py)是可选的 SDK 示例，使用同版的 `sdk/python/eirru.py` 和 `eirru_rig.py`。
+用[6 秒双车示例](../examples/agent/autorig.py)查看转弯时车身、车轮与骑手如何联动。想看完整追逐镜头，可直接用 CLI 校验和渲染[运河追车场景](../examples/canal-chase/canal-run.json)。
 
 ```sh
 PYTHONPATH=sdk/python python3 -B examples/agent/autorig.py "$RUN/bend.json"
@@ -371,11 +360,11 @@ ids = e.autorig(
 
 ## 镜头语义与独立分镜
 
-同一场景中的机位切换跟随 `timeline.camera.keys`。如需重排或复用某一镜、剪入其他场景，用 [`compose`](compose.zh-CN.md) 的 `shots[].shot` 选取从 1 开始的源镜头。视频参考默认省略 `shots[].transition`，对应 `result.composition.default_transition="cut"`。仅在用户明确要求时在进入镜头上设置 `dissolve` 或 `fade_black` 和 `duration_s`。复用带转场的编排做硬切参考时，加 `--cuts-only`。逐镜生成可加 `--split-shots`。
+同一场景内用 `timeline.camera.keys` 切换机位。跨场景或重排镜头时，用 [`compose`](compose.zh-CN.md) 的 `shots[].shot` 选取从 1 开始的源镜头。默认硬切。要给每镜单独生成视频和提示词，加 `--split-shots`。
 
-用 `--dry-run` 核对 `result.overlap_frames` 和总时长，硬切版重叠为 0。从 `result.shots[].transition.preview_frames` 选一个成片帧号，执行 `eirru --json compose PLAN --frame N --out preview.png`。如使用 `--cuts-only`，试算、预览、成片都要带上。硬切首帧的 `result.shots` 只含新镜头，重叠区内可查 `result.transition.weights`。见[转场预览示例](compose.zh-CN.md#单帧预览转场)。
+先用 `--dry-run` 核对总时长，在 `result.shots[].transition.preview_frames` 中选一帧[预览切点](compose.zh-CN.md#单帧预览转场)。如果要忽略已有转场，试算、预览和成片时都加 `--cuts-only`。
 
-先看 `"$BIN" --json capabilities` 的 `result.shots` 和 `result.detail`。基础模型只表达构图、轮廓、运动、接触和遮挡。Agent 依据用户给的故事为动作写明动机与结果。程序根据实际剪辑编排文字，不依赖网络或额外的语言模型。
+让白模交代构图和动作，把动机和结果写进镜头说明。Eirru 按实际切点把这些说明编入逐镜提示词。
 
 [三秒升桥](../examples/agent/keyframes.py) 是完整例子。在 24 fps 的时间线上，第 2 镜由 `camera_key(1.125, ..., cut=True)` 开始。以下代码把落地时点标到整片第 56 帧，对应镜内第 29 帧。
 
@@ -447,3 +436,16 @@ CLI 加 `--json` 后从 stdout 读一行 JSON，先检查退出码与 `ok`。成
 ```
 
 `--dry-run` 只返回布局、约束检查和提示词。`--no-preview` 保存项目版本，前面的试算、读写和查询无需 GPU。最后的渲染需要图形设备，去掉 `--plan-view` 可从原机位取图。处理失败时检查 `error.code` 和 `error.path`，修改前用 `query --full` 核对版本和对象 ID。
+
+## 初始化回执
+
+原生 `init` 的标准输出与 `receipt.json` 内容一致。下表字段位于 `result`。
+
+| 字段 | 用途 |
+| --- | --- |
+| `frames`、`warnings`、`framing_warnings` | 移门示例应为 96 帧，两类告警均为空数组。示例身份、帧数或告警不符合预期时返回 `INIT_CHECK_FAILED`。 |
+| `root`、`bin`、`guide` | Eirru 根目录、可执行程序和本版本的 Agent 建模说明。后续建模复用这些路径。 |
+| `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
+| `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，有预览时指向第 48 帧的 PNG。 |
+
+[兼容流程](init.md#缺少原生初始化能力)的 `validation.json` 在 `result.review` 下提供 `frame_count`、`warnings` 和版本支持的 `framing_warnings`。`paths.txt` 保存 `root`、`bin` 和 `guide`。

@@ -1,14 +1,14 @@
 # Eirru 白模建模指南
 
-给视频模型的白模主要交代空间、轮廓和动作。把用户最在意的一件事翻译成画面，再决定哪些几何值得建。比如「桥上有人等船，小艇穿桥驶近」需要一个通透的拱洞、一艘船、一条穿过洞口的航线和一个能同时看见人、船、桥的机位。瓦片、衣服、木纹可留给提示词。
+想拍「桥上有人等船，小艇穿桥驶近」，先让观众看清谁在等、船从哪里来、什么时候穿过桥洞。搭出能通船的拱桥，画一条穿过桥洞的航线，再选一个能同时看见人和船的机位。瓦片、衣服和木纹可以留给视频提示词。
 
 ## 用 JSON 搭景
 
-先用 `eirru --json capabilities` 确认 `result.modeling.cli.native=true`。下面六个例子各自只需要一份 JSON。建模与校验只需要 CPU，预览需要图形设备。第一次使用可以从[双椅静帧和移门动画](cli-modeling.zh-CN.md)开始。命令参数、输入格式和返回值见[原生 CLI 建模](agent-api.zh-CN.md#原生-cli-建模)。
+下面六个场景各用一份 JSON。可以从[移动一把椅子](cli-modeling.zh-CN.md)开始，也可以直接试试下图的拱门步道。
 
 ![曲线步道从拱门下通过，左侧沿线立柱，人偶站在门后。](../examples/agent/arcade.png)
 
-在 Eirru 根目录执行。只改 `NAME` 就能切换示例。建议保留 `.model.json` 作为可编辑源文件，每次修改后用新的输出名重建。
+在 Eirru 根目录运行，把 `NAME` 换成表中的示例名即可切换场景。编辑副本 `plan.json` 后，用新的输出文件名重建。最后一步渲染预览图需要图形设备。
 
 ```sh
 BIN=./bin/eirru
@@ -39,7 +39,7 @@ cp "examples/agent/$NAME.model.json" "$DIR/plan.json"
 
 跨河车站沿 X 轴布轨，沿 Z 轴通航。先用 `opening` 和 `extrude` 创建单跨，再重复桥墩、轨枕和栏杆。`curve` 生成棚顶截面，外桁架、内桁架和顶板共用这条弧线。站钟的刻度由 `array_radial` 排列，整体旋转到竖直平面，同一个钟面同时用在站棚和钟楼。
 
-列车和船各自封装成资产，时间线只需移动 `train` 和 `ferry` 两个实例。桥下低机位最容易暴露船顶与桥拱相交、尾流穿过桥墩等问题。审核投影之外还应检查实际帧，尤其是剪辑点两侧。以下命令沿用上面的 `BIN` 和 `DIR`，生成 12 秒、24 fps、4 个镜头的预演。
+列车和渡船各自做成一件资产，分别移动 `train` 和 `ferry` 两个实例。用桥下的低机位看船顶会不会碰到拱底、尾流会不会穿过桥墩。下面沿用上面的 `BIN` 和 `DIR`，在切镜前后各取一帧，再导出 12 秒的四镜头预演。
 
 ```sh
 "$BIN" model batch examples/agent/river-station.model.json -o "$DIR/station.json"
@@ -50,7 +50,7 @@ done
 "$BIN" animate "$DIR/station.json" --appearance director --out "$DIR/movie"
 ```
 
-默认生成 1,715 个物体，`review.json` 的 `result.review.frame_count` 为 288，`warnings` 为空。视频在 `movie/reference.mp4`，分镜意图和事件写在单独的 `movie/prompt.txt`。需要 FFmpeg 和 ffprobe。只需建模时在 `validate` 后结束。
+在 `$DIR/movie/reference.mp4` 看整片，`prompt.txt` 里有逐镜提示词。短片按 24 fps 输出，共 288 帧。导出视频需要 FFmpeg 和 ffprobe。
 
 ## 按画面选手法
 
@@ -81,14 +81,11 @@ done
 
 ![小艇穿桥的第 119 帧。船已出洞，桥上人物和右岸水榭仍在画面里。](../examples/agent/skiff.png)
 
-下方的小艇、月亮门、车轮等生成器是可选的 Python SDK 示例。仅用 CLI 时，参考[用 JSON 搭景](#用-json-搭景)和[CLI 命令速查](agent-api.zh-CN.md#命令速查)，无需安装 Python。
-
-运行小艇生成器时，在 Eirru 根目录使用同版的 CLI 和 SDK。`BIN` 可直接用初始化时记录的 `bin`。扫掠和放样需要 Eirru 1.2.0 或更高版本，确认 `capabilities` 有 `result.modeling`。
+用 [Python SDK](agent-api.zh-CN.md#用-python-批量建模) 改桥的跨度、船的大小或相机高度。下面的例子在 Eirru 根目录运行，使用同一版本的 CLI 和 SDK。只改 JSON 时可查[造型命令](agent-api.zh-CN.md#命令速查)。
 
 ```sh
 BIN=./bin/eirru
 if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
-"$BIN" --json capabilities
 mkdir -p out
 RUN=$(mktemp -d ./out/bridge.XXXXXX)
 cp examples/agent/footbridge.py examples/agent/skiff.py "$RUN/"
@@ -105,12 +102,11 @@ PYTHONPATH=sdk/python python3 -B "$RUN/skiff.py" "$RUN/boat.json"
 
 ![月亮门两旁是拱窗，弯曲步道穿过墙脚，门后的人物显示实际净空。](../examples/agent/moongate.png)
 
-运行这两个 Python 示例时，在 Eirru 根目录执行下方命令。先查 `result.modeling.python`，确认包含 `Builder.extrude`、`opening`、`Builder.revolve`、`curve` 和 `offset`。请使用同一目录下的 CLI 和 SDK，1.2.0 的 CLI 无法读取带 `mesh` 的场景。
+月亮门用 `opening` 和 `extrude` 在墙上开洞，步道用 `curve` 和 `offset` 生成两条路沿。车轮用 `revolve` 旋转截面，保留中间的空隙。
 
 ```sh
 BIN=./bin/eirru
 if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
-"$BIN" --json capabilities
 mkdir -p out
 RUN=$(mktemp -d ./out/shapes.XXXXXX)
 cp examples/agent/moongate.py examples/agent/wheel.py "$RUN/"
@@ -125,14 +121,11 @@ PYTHONPATH=sdk/python python3 -B "$RUN/wheel.py" "$RUN/roll.json"
 
 ## 候机厅和圆亭
 
-可直接按[用 JSON 搭景](#用-json-搭景)运行 `lounge.model.json` 和 `rotunda.model.json`。以下步骤仅用于修改 Python 生成器。
-
-在 Eirru 根目录运行。先查 `result.modeling.python`，按[整组定位与排列](agent-api.zh-CN.md#整组定位与排列)和[倒角、形变与闭合扫掠](agent-api.zh-CN.md#倒角形变与闭合扫掠)核对所用函数。`result.modeling.layout_examples` 列出了两个独立脚本的相对路径。只搭其中一个场景时，可以只复制对应脚本。
+想先看效果，直接运行 [`lounge.model.json` 和 `rotunda.model.json`](#用-json-搭景)。想改座椅间距或柱圈半径，可以分别调整下面的 Python 脚本。
 
 ```sh
 BIN=./bin/eirru
 if [ ! -x "$BIN" ]; then BIN=./target/release/eirru; fi
-"$BIN" --json capabilities
 mkdir -p out
 RUN=$(mktemp -d ./out/layout.XXXXXX)
 for name in lounge rotunda; do
@@ -143,7 +136,7 @@ for name in lounge rotunda; do
 done
 ```
 
-打开 `$RUN/lounge.png` 和 `$RUN/rotunda.png`，对照下方预览。两个 `*-check.json` 的 `ok` 和 `result.projections[0].in_frame` 都应为 `true`。这只说明场景有效、人物头脚在画内，仍要从实际机位检查座椅或柱子是否挡住人。
+打开 `$RUN/lounge.png` 和 `$RUN/rotunda.png`，看座椅和柱子有没有挡住人。`in_frame=true` 表示头顶和脚点在画面内，人物仍可能被遮挡。
 
 ### 候机厅的过道
 
