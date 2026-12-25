@@ -1,25 +1,34 @@
 # Eirru 更新记录
 
-## 2.0.0 · 2026-12-24
+首次使用请[复制一句话给 Agent](https://github.com/cillins/Eirru#复制一句话给你的-agent)，自动获取[最新正式版](https://github.com/cillins/Eirru/releases/latest)。复现历史版本时，请选用对应版本的下载链接和校验文件。
+
+## 未发布
+
+- 移除 `artifacts/` 下的 13 个历史 HTML 审片页，保留样片、提示词和回归数据。需要交互审片时，可[按需生成离线页面](https://github.com/cillins/Eirru/blob/main/docs/reference.zh-CN.md#直接试用)。参考模式验收改为检查本次生成的页面。
+- 更新 README 和示例指南，区分发布包自带的示例与需要源码的工程，补充组合实例关键帧、切镜预览和出画检查的用法。新增[贡献指南](https://github.com/cillins/Eirru/blob/main/CONTRIBUTING.md)。
+
+## [2.0.0](https://github.com/cillins/Eirru/releases/tag/v2.0.0) · 2026-12-24
 
 Agent 负责理解自然语言并写出建模步骤。Eirru 执行结构化输入，可以用一份 JSON 编排多场景短片，在导出前检查切镜和主体出画。
+
+[Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v2.0.0/Eirru-2.0.0-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v2.0.0/Eirru-2.0.0-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v2.0.0.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v2.0.0/docs/verification/v2.0.0.zh-CN.md)
 
 ### 从 1.x 迁移
 
 - **不兼容变更**　移除 `build TEXT`、`edit DIR TEXT`、`--prompt-file` 等内置自然语言建模入口。新建项目用 `build --intent FILE --out DIR`，将 `id` 和可选的 `seed` 写入意图文件。局部调整用 `patch DIR FILE`，整体替换用 `edit DIR --intent FILE`。参见[迁移示例](docs/natural-language.zh-CN.md#从旧命令迁移)。
-- **不兼容变更**　移除本地协议服务和会话示例。Agent 可直接调用 CLI。用 `build --intent FILE --dry-run` 试算布局，`render DIR --revision N --plan-view --out IMAGE` 查看指定版本的俯视图，`reference DIR --video --reuse` 校验并复用项目视频。
+- **不兼容变更**　移除 MCP 服务和会话示例。Agent 可直接调用 CLI。用 `build --intent FILE --dry-run` 试算布局，`render DIR --revision N --plan-view --out IMAGE` 查看指定版本的俯视图，`reference DIR --video --reuse` 校验并复用项目视频。
 - 历史项目仍可查询、修改和恢复。保留 `model` 的 21 个通用建模函数、JSON 批处理、Python SDK、外观选择、中文视频提示词和 `--note`。沿用已有的建模、意图、场景和动画格式。
 
 ### 多场景编排
 
 - 新增 [`eirru compose`](docs/compose.zh-CN.md)。在 `eirru.compose/1` 中指定场景、镜头顺序、入点、时长和速度。一次导出整片，加 `--split-shots` 同时生成独立分镜。导出的 `composition.json` 可单独重放。
 - 默认硬切，保留每镜完整时长。需要[叠化或淡黑](examples/agent/arrival-transitions.compose.json)时在进入镜头中指定。已有编排可用 `--cuts-only` 统一改为硬切。
-- `compose --dry-run` 给出切点和建议预览帧。用 [`compose --frame N`](docs/compose.zh-CN.md#单帧预览转场) 直接查看成片中的一帧，`--json` 回执包含源镜头取样时间和转场权重。可用[车站短片](examples/agent/arrival.compose.json)试跑 3 个场景、6 个镜头。
+- `compose PLAN --dry-run` 给出切点和建议预览帧。用 [`compose PLAN --frame N --out IMAGE.png`](docs/compose.zh-CN.md#单帧预览转场) 直接查看成片中的一帧，`--json` 回执包含源镜头取样时间和转场权重。[车站短片](examples/agent/arrival.compose.json)将 3 个场景剪成 6 个镜头，共 13 秒。
 
 ### 切镜与取景检查
 
 - 修复小数秒舍入导致切镜晚一帧或误报 `INVALID_SHOT` 的问题。输入时间与正整数帧时刻相差不超过 0.5 微秒时自动对齐。24 fps 下，`3.4166667` 秒对应第 82 帧。变速取样保留实际时刻，错误的镜头起始帧仍会被拒绝。
-- 新增[主体出画检查](docs/agent-api.zh-CN.md#检查主体是否完整入画)。`validate --all-frames` 的 `result.review.framing_warnings` 和 `compose --dry-run` 的 `result.framing_warnings` 可定位局部或整体出画，标明镜头、部件、边缘、受影响帧数和最严重帧。单帧预览和导出也会提示，保留用户安排的特写与进出画。
+- 新增[主体出画检查](docs/agent-api.zh-CN.md#检查主体是否完整入画)。`validate SCENE --all-frames` 的 `result.review.framing_warnings` 和 `compose PLAN --dry-run` 的 `result.framing_warnings` 可定位局部或整体出画，标明镜头、部件、边缘、受影响帧数和最严重帧。单帧预览和导出也会提示，保留用户安排的特写与进出画。
 
 ## [1.3.0](https://github.com/cillins/Eirru/releases/tag/v1.3.0) · 2026-12-24
 
@@ -93,15 +102,20 @@ Eirru 首个正式版。沿用 0.9.0 的建模、动画和渲染能力，新增�
 
 ### 安装与交付
 
-- Apple Silicon Mac 可直接使用 [Agent 便携包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) 或 [完整包](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip)。两者均包含编译好的 CLI、Python 模块、建模 Skill、入门示例和 API 文档。完整包另含源码、全部示例、历史样片和验收脚本。
-- [便携包校验文件](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip.sha256) 和 [完整包校验文件](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip.sha256) 与对应的 ZIP 一起发布。包内的 `SHA256SUMS` 可逐项核对解压后的文件。
-- 其他平台可下载 [1.0.0 源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip) 构建。仓库首页的一句话指令指向本次发布说明。
+复现 1.0.0 时，Apple Silicon Mac 可按下表下载对应的 ZIP 和校验文件。其他平台可用 [1.0.0 源码](https://github.com/cillins/Eirru/archive/refs/tags/v1.0.0.zip)构建。
+
+| 1.0.0 下载 | 内容 | 校验 |
+| --- | --- | --- |
+| [Agent 版](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip) | CLI、Python 模块、建模 Skill、入门示例和 API 文档 | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-agent-macos-arm64.zip.sha256) |
+| [含源码与样片的版本](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip) | 另含源码、全部示例、历史样片和验收脚本 | [SHA-256](https://github.com/cillins/Eirru/releases/download/v1.0.0/Eirru-1.0.0-macos-arm64.zip.sha256) |
+
+- 包内的 `SHA256SUMS` 可逐项核对解压后的文件。
 - `eirru`、`director`、CLI 的 JSON 回执和初始化脚本统一报告 `1.0.0`。
 
 ### 从 0.9.0 升级
 
 - 现有场景和剧本无需转换。布局、静帧和动画仍使用 `director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3`，资产与剧本沿用 `eirru.asset/1` 和 `eirru.story/1`。
-- 便携包在 `eirru-model/` 中运行 `python3 init.py`，完整包和源码在项目根目录运行 `python3 skills/init.py`。初始化会新建输出目录，保留已有试镜。
+- 1.0.0 的 Agent 版在 `eirru-model/` 中运行 `python3 init.py`，含源码的版本在项目根目录运行 `python3 skills/init.py`。初始化会新建输出目录，保留已有试镜。
 - 历史样片和验收记录保留生成时的版本号，便于复现。
 
 ## [0.9.0](https://github.com/cillins/Eirru/commit/c9ce5e40df1b64c9cfc83928477ba61c082d679e) · 2026-12-24
@@ -109,6 +123,6 @@ Eirru 首个正式版。沿用 0.9.0 的建模、动画和渲染能力，新增�
 首次公开源码，包含以下能力。
 
 - 用 Python 或 JSON 搭建场景，通过 CLI 校验机位、渲染静帧和导出动画。Agent 可读取仓库内的 Skill。
-- 用自然语言或结构化意图布局，局部修改场景，保留历史版本。
+- 当时的 CLI 支持自然语言和结构化意图布局，可局部修改场景并保留历史版本。2.0.0 起改由 Agent 理解自然语言。
 - 编排人物和相机运动，支持脚底逆运动学、转弯与坡面接地。默认导演白模使用球头和柱身，可切换六种外观。
 - 生成视频参考片、配套提示词和离线审片页，支持程序化资产、剧本归档和多镜头重放。
