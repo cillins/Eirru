@@ -4,8 +4,6 @@
 
 Eirru 是面向 Agent 的三维建模工具，核心引擎用 **Rust** 编写。你描述一个镜头，Agent 通过 **CLI** 和 **JSON** 搭建白模、安排走位和运镜，输出供视频模型参考的图片、短片和提示词。需要编程建模时也可选用 Python SDK。
 
-<a id="agent-初始化指南"></a>
-
 ## 复制一句话给你的 Agent
 
 在目标项目里打开能联网、能运行本地命令的 Agent，把下面这句话发给它。
@@ -153,12 +151,11 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 ```sh
 . ./scripts/env.sh
 cargo build --release --locked --bins
-ROOT="$PWD"
-BIN=$(cd "${CARGO_TARGET_DIR:-target}/release" && pwd -P)/eirru
-"$BIN" --json capabilities
+BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
+"$BIN" --version
 ```
 
-回到用户项目目录，按[初始化指南](docs/init.md)选择对应命令。`scripts/env.sh` 只在当前项目存在本地工具链时调整当前 Shell 的路径。若自行配置了交叉编译目标或构建目录，请使用 Cargo 对应的二进制路径。需要验证图形设备时再运行 `"$BIN" --json doctor`。
+初始化见 [Agent 初始化指南](docs/init.md)。`scripts/env.sh` 只在当前项目存在本地工具链时调整当前 Shell 的路径。若自行配置了交叉编译目标或构建目录，请使用 Cargo 对应的二进制路径。需要验证图形设备时再运行 `"$BIN" --json doctor`。
 
 ## 命令回执
 
@@ -166,7 +163,7 @@ BIN=$(cd "${CARGO_TARGET_DIR:-target}/release" && pwd -P)/eirru
 
 | 命令 | 成功回执 |
 | --- | --- |
-| `init [--root DIR] [--preview]` | 仅在 `result.initialization.native=true` 时使用。返回安装目录、可执行文件、建模说明、示例场景、逐帧校验结果和回执路径。仅 `--preview` 需要图形设备。 |
+| [`init`](docs/init.md) | 返回逐帧校验结果及程序、建模说明和示例场景的路径。详见[回执字段](docs/agent-api.zh-CN.md#初始化回执)。 |
 | `model list [OP]` | 列出建模操作，指定操作时只返回该函数的参数、返回值与示例。 |
 | `model OP [参数]`、`model batch FILE` | 无 `--out` 时从 `result.value` 读取结果，写入新文件时返回 `result.path`、`bytes`、`steps`。 |
 | `prompt SOURCE --short` | 从项目或场景生成提示词，读取 `result.short_text`，无需 GPU。 |

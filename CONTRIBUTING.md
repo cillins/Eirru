@@ -1,6 +1,6 @@
 # 参与 Eirru 开发
 
-欢迎提交文档修正、可复现的场景、问题报告和代码改动。只想用 Eirru 建模时，从 [README 的一句话初始化](README.md#复制一句话给你的-agent)开始。要修改引擎或运行验收，请使用源码仓库。
+欢迎提交文档修正、可复现的场景、问题报告和代码改动。只想用 Eirru 建模时，请看 [Agent 初始化指南](docs/init.md)。要修改引擎或运行验收，请使用源码仓库。
 
 ## 报告问题
 
@@ -23,18 +23,16 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-要验证本地 CLI，可[从源码构建](README.md#从源码构建)，先初始化，再用车站示例检查切点和主体出画。以下命令不需要 Python、图形设备或视频编码器。
+要验证本地 CLI，可[从源码构建](README.md#从源码构建)，再用车站示例检查切点和主体出画。以下命令不需要 Python、图形设备或视频编码器。
 
 ```sh
 . ./scripts/env.sh
 cargo build --release --locked --bins
 BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
-"$BIN" --json capabilities
-"$BIN" --json init --root "$PWD"
 "$BIN" --json compose examples/agent/arrival.compose.json --dry-run
 ```
 
-初始化应返回 `result.frames=96`、`result.preview=null`，`warnings` 和 `framing_warnings` 均为空数组。`cargo test --locked -p eirru-cli --test init` 会在无法找到外部程序和图形设备的环境中验证源码与发布包布局、重复初始化和失败处理。
+修改[初始化指南](docs/init.md)或安装包布局时，`cargo test --locked -p eirru-cli --test init` 会在无法找到外部程序和图形设备的环境中验证源码与发布包布局、重复初始化和失败处理。
 
 车站示例默认硬切，预期 `result.scene_count=3`、`result.shot_count=6`、`result.frame_count=312`。第一个切点的建议预览帧是 71 和 72。列车横穿候车厅窗外时会有出画提醒，是否调整机位取决于镜头意图。
 

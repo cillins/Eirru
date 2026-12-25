@@ -19,22 +19,18 @@
 | 摩托车与骑手、汽车与司机 | [6 秒转弯示例](../examples/agent/autorig.py) → [车辆与骑手自动骨骼](#车辆与骑手自动骨骼) | 路径驱动车轮、悬挂与人物 |
 | 按物体关系自动排布 | [布局意图](../examples/language/studio.intent.json) → `build --intent FILE`，可加 `--dry-run` 试算 | 布局、约束检查、项目版本 |
 
-## 初始化环境
+## 初始化回执
 
-下载、校验、源码构建和版本兼容步骤见 [Agent 初始化指南](init.md)。默认仅用原生 CLI 和 CPU，无需 Python、图形设备、FFmpeg 或技能安装。
-
-`capabilities` 返回 `result.initialization.native=true` 时可用 `eirru --json init [--root DIR] [--preview]`。标准目录下可自动定位根目录，程序单独放置时用 `--root` 指定完整的发布包或源码目录。
-
-每次在当前工作目录新建 `out/init.*/`，通过校验后保留 `shot.json` 和 `receipt.json`。标准输出和回执文件是同一份 JSON。以下字段均位于 `result`。
+[Agent 初始化指南](init.md)是版本选择、下载和校验的统一入口。原生 `init` 的标准输出与本地 `receipt.json` 内容一致。下表字段位于 `result`。
 
 | 字段 | 用途 |
 | --- | --- |
 | `frames`、`warnings`、`framing_warnings` | 移门示例应为 96 帧，两类告警均为空数组。示例身份、帧数或告警不符合预期时返回 `INIT_CHECK_FAILED`。 |
 | `root`、`bin`、`guide` | Eirru 根目录、可执行程序和本版本的 Agent 建模说明。后续建模复用这些路径。 |
 | `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
-| `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，仅在要求看图时加 `--preview`，使用图形设备渲染第 48 帧。 |
+| `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，有预览时指向第 48 帧的 PNG。 |
 
-已发布的 v2.0.0 使用[兼容流程](init.md#缺少原生初始化能力)。从 `validation.json` 的 `result.review` 读取 `frame_count`、`warnings` 和 `framing_warnings`，从 `paths.txt` 读取 `root`、`bin` 和 `guide`。
+[兼容流程](init.md#缺少原生初始化能力)的 `validation.json` 在 `result.review` 下提供 `frame_count`、`warnings` 和版本支持的 `framing_warnings`。`paths.txt` 保存 `root`、`bin` 和 `guide`。
 
 ## 原生 CLI 建模
 

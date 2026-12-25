@@ -9,7 +9,7 @@ description: 用 Eirru CLI 创建和修改三维白模，单步试造型、用 .
 
 ## 选择入口
 
-- **只初始化**时直接执行下方「初始化」，跳过精度选择。已有能用的 CLI，建模时直接复用。
+- **初始化**统一遵循 [Agent 初始化指南](https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md)。用户指定本地源码或发布包时，优先读取该版本根目录下的 `docs/init.md`，缺失时再读在线指南。已有可用 CLI 时直接建模。
 - **新建或修改模型**时，在用户工作目录运行命令。优先把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化时记录的 `root`、`bin`。没有记录时，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。在 Eirru 根目录可以直接运行。
 - **只校验或导出**已有的 `director.scene/*` 或 `director.animation/*` 时直接用 `validate`、`render`、`animate`。已有 `.model.json` 先生成场景。需要按语义对象管理历史时用 `build --intent FILE --out DIR` 创建 `director.intent/0.3` 项目。已有项目先 `query DIR --full`，按稳定 ID 用 `patch DIR FILE` 局部修改，或保留 `id` 和 `shot.camera` 后用 `edit DIR --intent FILE` 替换完整意图。`--note` 只补充视频提示词。
 
@@ -26,7 +26,7 @@ fi
 "$BIN" --json capabilities
 ```
 
-读 `result.modeling.cli`。`native=true` 时，按 `operations`、`helpers` 和 `examples` 选择本机支持的操作与示例。`guide` 是相对 `ROOT` 的用法文档。**建模和校验不需要 Python 或 GPU**。缺少此字段时检查是否用错程序。源码尚未构建时按下方方法初始化当前仓库。用户固定了版本就遵守版本限制，只用它声明的能力。仅有独立 CLI 时可直接用下方的内联示例。
+读 `result.modeling.cli`。`native=true` 时，按 `operations`、`helpers` 和 `examples` 选择本机支持的操作与示例。`guide` 是相对 `ROOT` 的用法文档。**建模和校验不需要 Python 或 GPU**。缺少此字段时检查是否用错程序。源码尚未构建时，按上面的初始化指南操作。用户固定了版本就遵守版本限制，只用它声明的能力。仅有独立 CLI 时可直接用下方的内联示例。
 
 ## 决定要看清什么
 
@@ -113,9 +113,3 @@ LOOK=${LOOK:-director}
 
 - 旋转关节、定时显隐和升格参考 `examples/agent/keyframes.py`。用 `parent`、`pivot` 处理联动，`airborne` 表示腾空，`motion_s` 控制升格。
 - 骑手与司机参考 `examples/agent/autorig.py`。`drive_key` 定路线，`rider_key` 定回头、侧避和松手，道具可绑定 `palm_r`。检查 `result.poses.rigs` 和手脚接触。多镜头追车可参考 `examples/canal-chase/canal-run.json` 或 `undertow.json`。后者需要 `autorig.drive_fields` 支持 `bank_deg`。
-
-## 初始化
-
-用户要求最新正式版时，直接读取 [Agent 初始化指南](https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md)。使用指定本地版本时，读取 Eirru 根目录下的 `docs/init.md`。源码仓库的根目录是本文件的上一级，Agent 发布包的根目录是本文件所在目录。旧包缺少这份指南时使用上面的在线文件。
-
-按指南选择与 CLI 能力匹配的校验方式。不检查、下载或安装 Python，不运行旧版初始化脚本。仅请求初始化时，成功后只回复「Eirru 初始化成功」。场景、路径和回执留在本地。失败时简述原因。若同时请求建模或查看示例，继续完成该任务。
