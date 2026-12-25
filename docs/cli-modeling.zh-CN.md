@@ -29,7 +29,7 @@ mkdir -p out
 RUN=$(mktemp -d ./out/cli.XXXXXX)
 ```
 
-查看 `result.modeling.cli`。`native=true` 表示可以开始，`guide` 和 `examples` 的路径相对于 `ROOT`。只拿到独立程序也能执行单步和自己编写的 JSON。旧版没有该字段时先检查程序路径。在源码仓库根目录可用 `cargo build --release --locked --bin eirru` 构建。首次[初始化](agent-api.zh-CN.md#初始化环境)时根据 `result.initialization.native` 选择命令。已有合适的程序无需重复初始化。
+查看 `result.modeling.cli`。`native=true` 表示可以开始，`guide` 和 `examples` 的路径相对于 `ROOT`。只拿到独立程序也能执行单步和自己编写的 JSON。旧版没有该字段时先检查程序路径。在源码仓库根目录可用 `cargo build --release --locked --bin eirru` 构建。首次[初始化](init.md)时根据 `result.initialization.native` 选择命令。已有合适的程序无需重复初始化。
 
 ## 单步试一个部件
 

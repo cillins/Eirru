@@ -1,6 +1,6 @@
 # Eirru
 
-初始化只使用原生 CLI，不检查、下载或安装 Python，不运行旧版初始化脚本。用户要求最新正式版时，按 [README 的初始化指南](README.md#agent-初始化指南)选择并校验对应版本。先查 `eirru --json capabilities`。仅当 `result.initialization.native=true` 时调用 `eirru --json init --root "$ROOT"`。已发布的 v2.0.0 按指南用 `model batch` 和 `validate --all-frames` 校验移门示例。
+初始化请先读 [Agent 初始化指南](docs/init.md)。用户要求最新正式版时，按指南选择、下载并校验对应版本。只使用原生 CLI，不检查、下载或安装 Python，不运行旧版初始化脚本。先查 `eirru --json capabilities`，仅当 `result.initialization.native=true` 时调用 `eirru --json init --root "$ROOT"`。已发布的 v2.0.0 按指南用 `model batch` 和 `validate --all-frames` 校验移门示例。
 
 初始化当前源码仓库时，在根目录执行 `. ./scripts/env.sh` 和 `cargo build --release --locked --bin eirru`，再运行 `"${CARGO_TARGET_DIR:-target}/release/eirru" --json init --root "$PWD"`。默认仅用 CPU，只有明确要求预览才加 `--preview`。
 

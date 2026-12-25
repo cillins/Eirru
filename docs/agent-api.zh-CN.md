@@ -21,15 +21,9 @@
 
 ## 初始化环境
 
-按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)选择并校验正式版，或使用用户指定的本地版本。默认仅用原生 CLI 和 CPU。无需 Python、图形设备、FFmpeg 或技能安装。随包的 Python SDK 供有需要的建模脚本使用。
+下载、校验、源码构建和版本兼容步骤见 [Agent 初始化指南](init.md)。默认仅用原生 CLI 和 CPU，无需 Python、图形设备、FFmpeg 或技能安装。
 
-用所选 Eirru 根目录和可执行文件的绝对路径设置 `ROOT`、`BIN`，在用户项目目录运行 `"$BIN" --json capabilities`。先确认 `result.modeling.cli.native=true`。每条 CLI 命令都要检查退出码为 0、`ok=true`、`version` 与所选版本一致。根据能力选择一种方式。
-
-**有 `result.initialization.native=true`** 时使用原生初始化。标准目录下可自动定位根目录，程序单独放置时用 `--root` 指定完整的发布包或源码目录。
-
-```sh
-"$BIN" --json init --root "$ROOT"
-```
+`capabilities` 返回 `result.initialization.native=true` 时可用 `eirru --json init [--root DIR] [--preview]`。标准目录下可自动定位根目录，程序单独放置时用 `--root` 指定完整的发布包或源码目录。
 
 每次在当前工作目录新建 `out/init.*/`，通过校验后保留 `shot.json` 和 `receipt.json`。标准输出和回执文件是同一份 JSON。以下字段均位于 `result`。
 
@@ -40,19 +34,7 @@
 | `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
 | `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，仅在要求看图时加 `--preview`，使用图形设备渲染第 48 帧。 |
 
-**缺少该能力时（含已发布的 v2.0.0）**，使用包内 JSON，在新的工作目录中执行以下命令。没有 `init` 的版本不返回上述 `result` 字段，按 README 保留程序和说明文件的路径。
-
-```sh
-set -e
-mkdir -p out
-RUN=$(mktemp -d "$PWD/out/init.XXXXXX")
-"$BIN" --json model batch "$ROOT/examples/agent/sliding-doors.model.json" --out "$RUN/shot.json"
-"$BIN" --json validate "$RUN/shot.json" --all-frames > "$RUN/validation.json"
-```
-
-读取 `validation.json`，确认 `result.scene_id=sliding-doors`，`result.review.frame_count=96`，`result.review.warnings` 和 `result.review.framing_warnings` 均为空数组。用户已明确要求看图时，可运行 `"$BIN" --json render "$RUN/shot.json" --frame 48 --out "$RUN/preview.png"`。
-
-仅请求初始化时，跳过建模提问，成功后只回复「Eirru 初始化成功」。场景、路径和回执留在本地。失败时检查 `error` 和标准错误，简述原因。不要改用旧版 Python 脚本。用户另有建模或预览要求时，继续完成指定任务。
+已发布的 v2.0.0 使用[兼容流程](init.md#缺少原生初始化能力)。从 `validation.json` 的 `result.review` 读取 `frame_count`、`warnings` 和 `framing_warnings`，从 `paths.txt` 读取 `root`、`bin` 和 `guide`。
 
 ## 原生 CLI 建模
 

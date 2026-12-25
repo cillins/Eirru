@@ -4,57 +4,23 @@
 
 Eirru 是面向 Agent 的三维建模工具，核心引擎用 **Rust** 编写。你描述一个镜头，Agent 通过 **CLI** 和 **JSON** 搭建白模、安排走位和运镜，输出供视频模型参考的图片、短片和提示词。需要编程建模时也可选用 Python SDK。
 
+<a id="agent-初始化指南"></a>
+
 ## 复制一句话给你的 Agent
 
 在目标项目里打开能联网、能运行本地命令的 Agent，把下面这句话发给它。
 
 ```text
-请阅读 https://raw.githubusercontent.com/cillins/Eirru/main/README.md，帮我下载、校验并初始化 Eirru 最新正式版，成功后只回复「Eirru 初始化成功」。
+请按 https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md 中的指引，帮我下载、校验并初始化 Eirru 最新正式版，成功后只回复「Eirru 初始化成功」。
 ```
 
-Agent 会按[初始化指南](#agent-初始化指南)选择适合本机的版本。**初始化和 CLI 建模无需 Python，也无需安装技能。** 看到「Eirru 初始化成功」后，直接描述你想建的场景即可。
+**无需安装 Python 或技能。** 看到「Eirru 初始化成功」后，直接描述你想建的场景即可。[查看 Agent 初始化指南](docs/init.md)
 
 ![跨河车站白模。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
 
 **跨河车站** · 单场景，12 秒，4 个镜头 · [用 CLI 复现](#用-cli-搭建跨河车站) · [可编辑的建模 JSON](examples/agent/river-station.model.json)
 
 [CLI 建模上手](docs/cli-modeling.zh-CN.md) · [多场景编排](#用-compose-编排多场景短片) · [看更多样片](docs/showcase.zh-CN.md) · [建模 API](docs/agent-api.zh-CN.md) · [最新正式版](https://github.com/cillins/Eirru/releases/latest) · [更新记录](CHANGELOG.md) · [从源码构建](#从源码构建)
-
-## Agent 初始化指南
-
-只用原生 CLI 做本地建模和逐帧校验。**不要为初始化检查、下载或安装 Python。** 直接读取 JSON，无需额外安装解析器、技能或修改全局配置。默认不渲染，无需图形设备、FFmpeg 或 ffprobe。
-
-**旧包兼容**　初始化最新正式版时，以本节为准。跳过 ZIP 和旧标签文档里的初始化脚本。后续读取 `guide` 时只参考建模部分，无需重复初始化。若用户明确指定 1.x，按[对应版本的验收记录](docs/verification/)复核 CLI，不套用下方的新版字段。
-
-1. **选择版本**　确认系统和 CPU 架构，从[最新正式版](https://github.com/cillins/Eirru/releases/latest)或[发布清单](https://api.github.com/repos/cillins/Eirru/releases/latest)取得 `tag_name`。仅比较版本号时去掉前导 `v`。已有经校验的同版完整目录可直接复用。
-2. **校验下载**　从同一发布的 `assets` 下载匹配平台的 ZIP 和同名 `.zip.sha256`，同平台优先选含 `-agent-` 的 ZIP。用系统工具计算 ZIP 的 SHA-256，与校验文件中的对应值逐字比对。校验失败立即停止，通过后解压到新目录。Mac 程序使用临时签名，未经 Apple 公证。没有匹配的构建时，用该标签的[源码构建](#从源码构建)。
-3. **定位程序**　`ROOT` 设为包含 `examples/agent/` 的 Eirru 根目录绝对路径。`BIN` 设为 `$ROOT/bin/eirru`，源码构建用实际产物路径，通常为 `$ROOT/target/release/eirru`。Windows 使用 `eirru.exe`。回到用户项目目录执行 `"$BIN" --json capabilities`，确认 `result.modeling.cli.native=true`。
-
-下面两条路径**只执行匹配的一条**。每次 CLI 调用都要确认退出码为 0、`ok=true` 且 `version` 与所选版本一致。任一步失败都应停止并简述原因。
-
-**支持 `result.initialization.native=true` 时**，运行以下命令。确认 `result.frames=96`，`result.warnings` 和 `result.framing_warnings` 均为空数组。`result.receipt` 指向本地回执。
-
-```sh
-"$BIN" --json init --root "$ROOT"
-```
-
-**没有原生 `init` 时（含已发布的 v2.0.0）**，直接用包内的[移门示例](examples/agent/sliding-doors.model.json)。以下为 POSIX Shell 命令，其他环境用等价方式新建独立目录。
-
-```sh
-set -e
-mkdir -p out
-RUN=$(mktemp -d "$PWD/out/init.XXXXXX")
-GUIDE="$ROOT/SKILL.md"
-if [ ! -f "$GUIDE" ]; then GUIDE="$ROOT/skills/SKILL.md"; fi
-test -f "$GUIDE"
-"$BIN" --json model batch "$ROOT/examples/agent/sliding-doors.model.json" --out "$RUN/shot.json"
-"$BIN" --json validate "$RUN/shot.json" --all-frames > "$RUN/validation.json"
-printf 'root=%s\nbin=%s\nguide=%s\n' "$ROOT" "$BIN" "$GUIDE" > "$RUN/paths.txt"
-```
-
-读取 `validation.json`，确认 `result.scene_id` 为 `sliding-doors`，`result.review.frame_count=96`，`result.review.warnings` 和 `result.review.framing_warnings` 均为空数组。两条路径都会新建 `out/init.*/`，从原生回执的 `result` 或兼容流程的 `paths.txt` 保留 `root`、`bin`、`guide` 供后续建模使用。
-
-**仅请求初始化时**，跳过建模提问，校验通过后只回复「Eirru 初始化成功」。场景、路径和回执留在本地。用户另有建模或预览要求时继续完成，预览可用 `render` 渲染 `shot.json` 的第 48 帧。
 
 ## 用自己的场景试镜
 
@@ -92,7 +58,7 @@ Agent 将你的描述转成建模步骤、布局意图或场景 JSON，再交给
 
 ### 用 CLI 搭建跨河车站
 
-在 Eirru 根目录执行。原生 CLI 建模从 1.3.0 开始提供，先确认 `capabilities` 返回 `result.modeling.cli.native=true`。旧版用户可按[初始化指南](#agent-初始化指南)获取最新正式版。已有支持的二进制后，单步和批量建模均不需要 Python 或图形设备。
+在 Eirru 根目录执行。原生 CLI 建模从 1.3.0 开始提供，先确认 `capabilities` 返回 `result.modeling.cli.native=true`。旧版用户可按[初始化指南](docs/init.md)获取最新正式版。已有支持的二进制后，单步和批量建模均不需要 Python 或图形设备。
 
 ```sh
 BIN=./bin/eirru
@@ -192,7 +158,7 @@ BIN=$(cd "${CARGO_TARGET_DIR:-target}/release" && pwd -P)/eirru
 "$BIN" --json capabilities
 ```
 
-回到用户项目目录，按[初始化指南](#agent-初始化指南)选择对应命令。`scripts/env.sh` 只在当前项目存在本地工具链时调整当前 Shell 的路径。若自行配置了交叉编译目标或构建目录，请使用 Cargo 对应的二进制路径。需要验证图形设备时再运行 `"$BIN" --json doctor`。
+回到用户项目目录，按[初始化指南](docs/init.md)选择对应命令。`scripts/env.sh` 只在当前项目存在本地工具链时调整当前 Shell 的路径。若自行配置了交叉编译目标或构建目录，请使用 Cargo 对应的二进制路径。需要验证图形设备时再运行 `"$BIN" --json doctor`。
 
 ## 命令回执
 

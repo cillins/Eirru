@@ -40,7 +40,7 @@ skill = Path('skills')
 root = 'eirru-model' if agent else 'Eirru'
 executables = ('eirru',) if agent else ('eirru', 'director')
 if agent:
-    files = ('docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md', 'docs/compose.zh-CN.md',
+    files = ('docs/init.md', 'docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md', 'docs/compose.zh-CN.md',
              'sdk/python/eirru.py', 'sdk/python/eirru_rig.py', 'sdk/python/eirru_model.py',
              'sdk/python/eirru_solid.py', 'sdk/python/eirru_layout.py', 'sdk/python/eirru_shape.py',
              'examples/agent/two-chairs.model.json', 'examples/agent/two-chairs.png',

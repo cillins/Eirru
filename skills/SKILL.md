@@ -116,11 +116,6 @@ LOOK=${LOOK:-director}
 
 ## 初始化
 
-**不要为初始化检查、下载或安装 Python，不运行旧包的初始化脚本。** 默认用 CPU，无需图形设备、FFmpeg 或额外安装技能。仅在用户明确要求预览时渲染。 即使旧包或标签文档中有其他初始化命令，也只按当前 README 操作。
+用户要求最新正式版时，直接读取 [Agent 初始化指南](https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md)。使用指定本地版本时，读取 Eirru 根目录下的 `docs/init.md`。源码仓库的根目录是本文件的上一级，Agent 发布包的根目录是本文件所在目录。旧包缺少这份指南时使用上面的在线文件。
 
-1. 要最新正式版时，按 [README 的初始化指南](https://github.com/cillins/Eirru#agent-初始化指南)匹配系统和架构，复用已校验的同版环境，或验证同一发布的 ZIP 和 SHA-256 后解压。没有适配构建时取对应标签的源码。构建源码时在仓库根目录执行 `. ./scripts/env.sh` 和 `cargo build --release --locked --bin eirru`。
-2. 使用所选根目录和程序的绝对路径 `ROOT`、`BIN`，在用户项目目录运行 `"$BIN" --json capabilities`。确认 `result.modeling.cli.native=true`。所有 CLI 调用都要检查退出码为 0、`ok=true` 且版本符合要求。
-3. 若 `result.initialization.native=true`，运行 `"$BIN" --json init --root "$ROOT"`。检查 `result.frames=96`，`result.warnings` 和 `result.framing_warnings` 为空数组。保存 `result.root`、`result.bin`、`result.guide`。需要预览时可加 `--preview`。
-4. 仅当缺少该能力时（如 v2.0.0 发布包），按 README 新建 `out/init.*/` 作为 `RUN`。依次运行 `"$BIN" --json model batch "$ROOT/examples/agent/sliding-doors.model.json" --out "$RUN/shot.json"` 和 `"$BIN" --json validate "$RUN/shot.json" --all-frames`。确认 `result.scene_id=sliding-doors`、`result.review.frame_count=96`，`result.review.warnings` 和 `result.review.framing_warnings` 均为空数组。记录 `ROOT`、`BIN` 和本版建模说明的位置。
-
-仅请求初始化时，成功后只回复「Eirru 初始化成功」，场景、路径和回执留在本地。失败时停止并简述原因。若同时请求建模或查看示例，继续完成该任务。
+按指南选择与 CLI 能力匹配的校验方式。不检查、下载或安装 Python，不运行旧版初始化脚本。仅请求初始化时，成功后只回复「Eirru 初始化成功」。场景、路径和回执留在本地。失败时简述原因。若同时请求建模或查看示例，继续完成该任务。
