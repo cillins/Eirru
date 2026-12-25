@@ -32,7 +32,7 @@ BIN="${CARGO_TARGET_DIR:-target}/release/eirru"
 "$BIN" --json compose examples/agent/arrival.compose.json --dry-run
 ```
 
-修改[初始化指南](docs/init.md)或安装包布局时，`cargo test --locked -p eirru-cli --test init` 会在无法找到外部程序和图形设备的环境中验证源码与发布包布局、重复初始化和失败处理。
+修改[初始化指南](docs/init.md)、[建模技能](skills/SKILL.md)或安装包布局时，用 `cargo test --locked -p eirru-cli --test init` 在隔离的用户目录中检查跨项目使用、重复安装、升级和冲突保护。CLI 与发布包共用[技能文件清单](scripts/agent-files.txt)。手动验收可指定临时的 `--skills-dir`，只校验示例可用 `--no-skill`。
 
 车站示例默认硬切，预期 `result.scene_count=3`、`result.shot_count=6`、`result.frame_count=312`。第一个切点的建议预览帧是 71 和 72。列车横穿候车厅窗外时会有出画提醒，是否调整机位取决于镜头意图。
 

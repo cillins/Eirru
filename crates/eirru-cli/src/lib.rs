@@ -42,7 +42,7 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Check the installation with a local JSON animation (no Python or GPU required)
+    /// Verify the bundled animation and install eirru-model for the current user
     Init(init::Options),
     /// Model geometry natively with single commands or a JSON batch
     Model(model::Options),

@@ -10,7 +10,7 @@
 
 ## 直接用 Eirru 出片
 
-两个 JSON 都包含完整场景，无需安装 Blender 或运行生成脚本。在仓库根目录执行下列命令。已完成[初始化](../../docs/init.md)时，可用记录的 `bin` 设置 `BIN` 并跳过前三行。检查 `capabilities`，确认有 `result.keyframes`，且 `result.autorig.drive_fields` 包含 `bank_deg`。
+两个 JSON 都包含完整场景，无需安装 Blender 或运行生成脚本。在仓库根目录执行下列命令。已完成[初始化](../../docs/init.md)时，可用回执中的 `result.skill.bin` 设置 `BIN` 并跳过前三行。检查 `capabilities`，确认有 `result.keyframes`，且 `result.autorig.drive_fields` 包含 `bank_deg`。
 
 ```sh
 . ./scripts/env.sh

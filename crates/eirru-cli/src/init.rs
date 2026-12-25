@@ -1,4 +1,5 @@
-//! Offline installation check. Only the optional preview needs a graphics adapter.
+//! Check the bundle before publishing a user skill. Only previews need a GPU.
+mod skill;
 use crate::{Command, Failure, Selection, execute, library, model, read_scene, success_receipt};
 use eirru_core::Document;
 use serde_json::{Value, json};
@@ -19,12 +20,20 @@ pub struct Options {
     /// Also render a local PNG using a graphics adapter
     #[arg(long)]
     preview: bool,
+    /// Current agent's user skills directory (default: EIRRU_SKILLS_DIR or ~/.agents/skills)
+    #[arg(long, value_name = "DIR", conflicts_with = "no_skill")]
+    skills_dir: Option<PathBuf>,
+    /// Only check the bundle, without writing to the user's skills directory
+    #[arg(long)]
+    no_skill: bool,
 }
 
 pub fn capabilities() -> Value {
     json!({
         "native": true, "command": "init", "example": EXAMPLE,
-        "frames": FRAMES, "preview": "--preview"
+        "frames": FRAMES, "preview": "--preview",
+        "skill": {"name": skill::NAME, "default": true, "scope": "user",
+                  "directory_flag": "--skills-dir", "skip_flag": "--no-skill"}
     })
 }
 
@@ -116,18 +125,32 @@ pub fn run(options: &Options) -> Result<(Value, String), Failure> {
     } else {
         None
     };
+    let skill = if options.no_skill {
+        None
+    } else {
+        Some(skill::prepare(
+            options.skills_dir.as_deref(),
+            &root,
+            &guide,
+            &bin,
+        )?)
+    };
     let receipt = dir.path().join("receipt.json");
     let result = json!({
         "root": root, "bin": bin, "guide": guide, "cli_modeling": cli_modeling, "modeling": modeling,
         "sdk": sdk.join("eirru.py").is_file().then_some(sdk),
         "scene": scene, "preview": preview, "frames": review.frame_count, "warnings": review.warnings,
-        "framing_warnings": review.framing_warnings, "receipt": receipt
+        "framing_warnings": review.framing_warnings, "receipt": receipt,
+        "skill": skill.as_ref().map(skill::Install::report)
     });
     let record = success_receipt("init", result.clone());
     library::write_new(
         &receipt,
         &serde_json::to_vec(&record).expect("JSON receipt"),
     )?;
+    if let Some(skill) = skill {
+        skill.publish()?;
+    }
     let _ = dir.keep();
     Ok((result, "Eirru 初始化成功".to_owned()))
 }

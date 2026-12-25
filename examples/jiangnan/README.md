@@ -4,7 +4,7 @@
 
 ## 重建场景与影片
 
-在[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行，保留 `examples/jiangnan/`、`sdk/python/` 和 `scripts/` 的相对位置。可把 `EIRRU_BIN` 设为初始化时记录的 `bin` 绝对路径，无需重新编译。需要 Python 3.10 或更高版本、图形设备、FFmpeg 和 ffprobe。
+在[源码仓库根目录](../../docs/showcase.zh-CN.md#运行示例前)运行，保留 `examples/jiangnan/`、`sdk/python/` 和 `scripts/` 的相对位置。可把 `EIRRU_BIN` 设为初始化回执中的 `result.skill.bin`，无需重新编译。需要 Python 3.10 或更高版本、图形设备、FFmpeg 和 ffprobe。
 
 ```sh
 BIN="${EIRRU_BIN:-./target/release/eirru}"

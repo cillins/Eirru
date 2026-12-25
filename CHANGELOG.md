@@ -4,8 +4,17 @@
 
 ## 未发布
 
+暂无待发布的改动。
+
+## [2.0.1](https://github.com/cillins/Eirru/releases/tag/v2.0.1) · 2026-12-25
+
+初始化一次，同一个 Agent 换到其他项目也能使用 `eirru-model`。技能自带 CLI、建模指南和示例，移走下载目录后仍可继续建模。
+
+[Apple Silicon Mac 下载](https://github.com/cillins/Eirru/releases/download/v2.0.1/Eirru-2.0.1-agent-macos-arm64.zip) · [SHA-256 校验文件](https://github.com/cillins/Eirru/releases/download/v2.0.1/Eirru-2.0.1-agent-macos-arm64.zip.sha256) · [源码](https://github.com/cillins/Eirru/archive/refs/tags/v2.0.1.zip) · [验收记录](https://github.com/cillins/Eirru/blob/v2.0.1/docs/verification/v2.0.1.zh-CN.md)
+
 - README 的一句话直接指向 [Agent 初始化指南](docs/init.md)。下载、校验、构建和旧版兼容步骤集中在这份文件中。
-- 新增原生 `eirru init`，移除源码和后续发行包中的旧 Python 初始化入口。默认仅用 CPU，支持按需渲染预览。
+- 新增原生 `eirru init`，使用 CPU 校验移门动画的 96 帧。发布包移除旧 Python 初始化入口，随包技能和指南与源码一致。需要预览时加 `--preview`。
+- 默认安装到当前 Agent 的用户级技能目录。`--skills-dir` 可指定目录，`--no-skill` 可只做校验。已安装的相同内容直接复用，更新时保留同名自定义技能和用户修改，安装结果见[回执](docs/agent-api.zh-CN.md#初始化回执)。
 - 移除 `artifacts/` 下的 13 个历史 HTML 审片页，保留样片、提示词和回归数据。需要交互审片时，可[按需生成离线页面](https://github.com/cillins/Eirru/blob/main/docs/reference.zh-CN.md#直接试用)。参考模式验收改为检查本次生成的页面。
 - 更新 README 和示例指南，区分发布包自带的示例与需要源码的工程，补充组合实例关键帧、切镜预览和出画检查的用法。新增[贡献指南](https://github.com/cillins/Eirru/blob/main/CONTRIBUTING.md)。
 

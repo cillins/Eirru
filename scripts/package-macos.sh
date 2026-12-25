@@ -21,8 +21,11 @@ for prefix in "$HOME" "$PWD" "$(pwd -P)" "${CARGO_HOME:-$HOME/.cargo}" "${RUSTUP
     flags+="${flags:+$sep}--remap-path-prefix=$prefix=."
 done
 export CARGO_ENCODED_RUSTFLAGS="$flags"
+# A concurrent test build can replace target/release/eirru after Cargo exits.
+# Keep the remapped executables separate until the archive is verified.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}/package-macos"
 cargo build --locked --release --bins
-BIN_DIR="${CARGO_TARGET_DIR:-target}/release"
+BIN_DIR="$CARGO_TARGET_DIR/release"
 version=$("$BIN_DIR/eirru" --version | awk '{print $2}')
 test "$version" = "$("$BIN_DIR/director" --version | awk '{print $2}')"
 mkdir -p dist
@@ -40,31 +43,7 @@ skill = Path('skills')
 root = 'eirru-model' if agent else 'Eirru'
 executables = ('eirru',) if agent else ('eirru', 'director')
 if agent:
-    files = ('docs/init.md', 'docs/agent-api.zh-CN.md', 'docs/modeling.zh-CN.md', 'docs/cli-modeling.zh-CN.md', 'docs/compose.zh-CN.md',
-             'sdk/python/eirru.py', 'sdk/python/eirru_rig.py', 'sdk/python/eirru_model.py',
-             'sdk/python/eirru_solid.py', 'sdk/python/eirru_layout.py', 'sdk/python/eirru_shape.py',
-             'examples/agent/two-chairs.model.json', 'examples/agent/two-chairs.png',
-             'examples/agent/sliding-doors.model.json', 'examples/agent/sliding-doors.png',
-             'examples/agent/arcade.model.json', 'examples/agent/arcade.png',
-             'examples/agent/arrival.compose.json', 'examples/agent/station-hall.model.json',
-             'examples/agent/arrival-cut-71.png', 'examples/agent/arrival-cut-72.png',
-             'examples/agent/arrival-transitions.compose.json', 'examples/agent/arrival-dissolve.png',
-             'examples/agent/river-station.model.json', 'examples/agent/river-station.png',
-             'examples/agent/lounge.model.json', 'examples/agent/lounge.py', 'examples/agent/lounge.png',
-             'examples/agent/rotunda.model.json', 'examples/agent/rotunda.py', 'examples/agent/rotunda.png',
-             'examples/agent/footbridge.py', 'examples/agent/skiff.py', 'examples/agent/skiff.png',
-             'examples/agent/moongate.py', 'examples/agent/moongate.png',
-             'examples/agent/wheel.py', 'examples/agent/wheel.png',
-             'examples/agent/scene.json', 'examples/agent/colonnade.py', 'examples/agent/keyframes.py',
-             'examples/agent/autorig.py', 'examples/canal-chase/canal-run.json',
-             'examples/canal-chase/undertow.json', 'examples/canal-chase/check.py',
-             'examples/language/studio.intent.json',
-             'examples/language/doorway.intent.json', 'examples/language/study.intent.json',
-             'examples/language/duel.intent.json', 'examples/language/street.intent.json',
-             'examples/language/footing.intent.json', 'examples/language/footing-turn.intent.json',
-             'examples/language/through.intent.json', 'examples/language/chair-right.json',
-             'examples/language/faster.json', 'examples/language/move-cabinet.json',
-             'examples/language/move-table.json')
+    files = Path('scripts/agent-files.txt').read_text().splitlines()
 else:
     files = ('.editorconfig', '.gitignore', 'README.md', 'AGENTS.md', 'Cargo.toml', 'Cargo.lock')
 items = {name: Path(name) for name in files}
@@ -101,20 +80,47 @@ with tempfile.TemporaryDirectory(dir=archive.parent) as tmp:
         for exe in executables:
             if not bundle.getinfo(root+'/bin/'+exe).external_attr >> 16 & 0o111:
                 raise RuntimeError("missing executable permissions")
+        if any(Path(entry).name == 'init.py' for entry in bundle.namelist()):
+            raise RuntimeError("obsolete initialization script")
+        for name in ('docs/init.md', 'SKILL.md' if agent else 'skills/SKILL.md'):
+            if bundle.read(root+'/'+name) != items[name].read_bytes():
+                raise RuntimeError(f"bundled instructions differ from repository: {name}")
     # Exercise the actual archive from a separate project without any programs on PATH.
     project = Path(tmp).resolve() / 'empty project'
     project.mkdir()
     subprocess.run(['unzip', '-q', path, '-d', tmp], check=True)
     executable = Path(tmp).resolve() / root / 'bin/eirru'
+    home = Path(tmp).resolve() / 'test home'
+    home.mkdir()
+    env = {'PATH': str(home), 'HOME': str(home), 'WGPU_BACKEND': 'webgpu'}
     receipt = json.loads(subprocess.check_output(
-        [executable, '--json', 'init'], cwd=project,
-        env={'PATH': str(project), 'HOME': str(project), 'WGPU_BACKEND': 'webgpu'},
-    ))
+        [executable, '--json', 'init'], cwd=project, env=env))
     result = receipt['result']
     if (not receipt['ok'] or result['frames'] != 96 or result['preview'] is not None
             or Path(result['root']) != executable.parent.parent
             or json.loads(Path(result['receipt']).read_bytes()) != receipt):
         raise RuntimeError("offline CLI initialization failed")
+    installed = home / '.agents/skills/eirru-model'
+    info = result['skill']
+    if (info['scope'] != 'user' or info['status'] != 'installed'
+            or Path(info['root']) != installed or Path(info['guide']) != installed / 'SKILL.md'
+            or Path(info['bin']) != installed / 'bin/eirru'):
+        raise RuntimeError("unexpected skill installation receipt")
+    for name in ('SKILL.md', 'agents/openai.yaml'):
+        if (installed / name).read_bytes() != (skill / name).read_bytes():
+            raise RuntimeError(f"installed skill differs from repository: {name}")
+    # Lose the download and use only the user skill from a second project.
+    executable.parent.parent.rename(home / 'moved download')
+    other = Path(tmp).resolve() / 'second project'
+    other.mkdir()
+    second = json.loads(subprocess.check_output(
+        [info['bin'], '--json', 'init'], cwd=other, env=env))
+    if (not second['ok'] or second['version'] != receipt['version']
+            or second['result']['skill']['status'] != 'reused'
+            or second['result']['frames'] != 96
+            or not Path(second['result']['scene']).is_relative_to(other / 'out')):
+        raise RuntimeError("skill did not work independently in another project")
+    print('Offline user skill: installed, reused in second project, 96 frames checked')
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     checksum = path.with_suffix('.zip.sha256')
     checksum.write_text(digest+'  '+path.name+'\n')

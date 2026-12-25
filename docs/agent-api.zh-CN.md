@@ -439,13 +439,17 @@ CLI 加 `--json` 后从 stdout 读一行 JSON，先检查退出码与 `ok`。成
 
 ## 初始化回执
 
-原生 `init` 的标准输出与 `receipt.json` 内容一致。下表字段位于 `result`。
+原生 `eirru --json init` 的标准输出与 `receipt.json` 内容一致。下表字段位于 `result`。
 
 | 字段 | 用途 |
 | --- | --- |
 | `frames`、`warnings`、`framing_warnings` | 移门示例应为 96 帧，两类告警均为空数组。示例身份、帧数或告警不符合预期时返回 `INIT_CHECK_FAILED`。 |
-| `root`、`bin`、`guide` | Eirru 根目录、可执行程序和本版本的 Agent 建模说明。后续建模复用这些路径。 |
+| `skill.name`、`skill.scope`、`skill.status` | `eirru-model`、`user` 和安装结果。首次为 `installed`，内容相同时为 `reused`，更新为 `updated`。 |
+| `skill.root`、`skill.bin`、`skill.guide` | 用户级技能的目录、CLI 和 `SKILL.md` 绝对路径。后续跨项目建模优先复用这组路径。 |
+| `root`、`bin`、`guide` | 本次校验使用的原始目录、CLI 和建模说明。指定 `--no-skill` 时 `skill=null`，复用原始路径。 |
 | `cli_modeling`、`modeling`、`sdk` | CLI 上手指南、白模造型指南和可选的 SDK 目录。没有 SDK 时 `sdk` 为 `null`。 |
 | `scene`、`receipt`、`preview` | 场景与回执路径。默认 `preview=null`，有预览时指向第 48 帧的 PNG。 |
+
+`capabilities` 的 `result.initialization.skill` 声明技能名、作用范围、是否默认安装、目录和跳过安装的选项。`SKILL_MISMATCH` 表示说明与程序版本不匹配，需重新取得同一版文件。`SKILL_CONFLICT` 表示目标目录已有自定义内容，原件会保留。目录选择和处理方式见[初始化指南](init.md)。
 
 [兼容流程](init.md#缺少原生初始化能力)的 `validation.json` 在 `result.review` 下提供 `frame_count`、`warnings` 和版本支持的 `framing_warnings`。`paths.txt` 保存 `root`、`bin` 和 `guide`。

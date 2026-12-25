@@ -11,7 +11,7 @@ Eirru 是一款三维建模工具。你把想拍的画面告诉 AI 助手（Agen
 把下面这句话发给能联网、能在你电脑上运行命令的 Agent。
 
 ```text
-请按 https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md 中的指引，帮我下载、校验并初始化 Eirru 最新正式版，成功后只回复「Eirru 初始化成功」。
+请按 https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md 中的指引，帮我下载、校验并初始化 Eirru 最新正式版，把建模技能安装到当前 Agent 的用户级技能目录，成功后只回复「Eirru 初始化成功」。
 ```
 
 ![跨河车站白模。列车穿过拱形站棚，渡船从拱桥下驶出。](examples/agent/river-station.png)
@@ -166,7 +166,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 
 | 命令 | 成功回执 |
 | --- | --- |
-| [`init`](docs/init.md) | 返回逐帧校验结果及程序、建模说明和示例场景的路径。详见[回执字段](docs/agent-api.zh-CN.md#初始化回执)。 |
+| [`init`](docs/init.md) | 逐帧校验示例，默认安装用户级建模技能，换项目也能直接使用。详见[回执字段](docs/agent-api.zh-CN.md#初始化回执)。 |
 | `model list [OP]` | 列出建模操作，指定操作时只返回该函数的参数、返回值与示例。 |
 | `model OP [参数]`、`model batch FILE` | 无 `--out` 时从 `result.value` 读取结果，写入新文件时返回 `result.path`、`bytes`、`steps`。 |
 | `prompt SOURCE --short` | 从项目或场景生成提示词，读取 `result.short_text`，无需 GPU。 |
@@ -203,7 +203,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 
 [最新正式版](https://github.com/cillins/Eirru/releases/latest)提供 Apple Silicon Mac 预编译包和 SHA-256 校验文件。其他平台可[从源码构建](#从源码构建)。渲染图片需要图形设备，导出视频还需要 FFmpeg 和 ffprobe。
 
-当前源码版本为 **2.0.0**。[发布说明](https://github.com/cillins/Eirru/releases/tag/v2.0.0) · [更新记录](CHANGELOG.md) · [验收记录](docs/verification/v2.0.0.zh-CN.md)
+当前源码版本为 **2.0.1**。[发布说明](https://github.com/cillins/Eirru/releases/tag/v2.0.1) · [更新记录](CHANGELOG.md) · [验收记录](docs/verification/v2.0.1.zh-CN.md)
 
 <details>
 <summary>从 1.x 升级、文件格式和切镜精度</summary>
@@ -214,7 +214,7 @@ PYTHONPATH=sdk/python python3 -B examples/agent/colonnade.py "$RUN/shot.json"
 
 多场景编排使用 `eirru.compose/1`。原有的 `eirru.model/1`、`director.intent/0.3`、`director.scene/0.3` 和 `director.animation/0.3` 格式继续支持。带 `mesh` 的场景需要 1.3.0 或更高版本的 CLI。详见[更新记录](CHANGELOG.md)。
 
-**切镜精度**　本版修复了小数秒舍入导致切镜晚一帧或误报 `INVALID_SHOT` 的问题。24 fps 下，`3.4166667` 秒对齐第 82 帧，变速取样仍保留实际时刻。
+**切镜精度**　2.0.0 修复了小数秒舍入导致切镜晚一帧或误报 `INVALID_SHOT` 的问题。24 fps 下，`3.4166667` 秒对齐第 82 帧，变速取样仍保留实际时刻。
 
 </details>
 

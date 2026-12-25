@@ -283,7 +283,7 @@ dependencies = [
 
 [[package]]
 name = "eirru-cli"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "base64",
  "clap",
@@ -301,7 +301,7 @@ dependencies = [
 
 [[package]]
 name = "eirru-core"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "glam",
  "serde",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "eirru-direct"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "eirru-core",
  "glam",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "eirru-render"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "bytemuck",
  "crc32fast",

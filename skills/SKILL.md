@@ -9,8 +9,8 @@ description: 用 Eirru CLI 创建和修改三维白模，单步试造型、用 .
 
 ## 选择入口
 
-- **初始化**统一遵循 [Agent 初始化指南](https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md)。用户指定本地源码或发布包时，优先读取该版本根目录下的 `docs/init.md`，缺失时再读在线指南。已有可用 CLI 时直接建模。
-- **新建或修改模型**时，在用户工作目录运行命令。优先把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化时记录的 `root`、`bin`。没有记录时，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。在 Eirru 根目录可以直接运行。
+- **初始化或升级**时，按[初始化指南](https://raw.githubusercontent.com/cillins/Eirru/main/docs/init.md)使用原生 CLI。默认把 `eirru-model` 安装到当前 Agent 的用户级技能目录。用户指定本地版本时，读取对应的 `docs/init.md`。
+- **新建或修改模型**时，直接使用本技能随附的 CLI。在用户项目里运行命令，把 `SKILL_DIR` 设为本文件所在目录的绝对路径。也可把 `EIRRU_ROOT`、`EIRRU_BIN` 设为初始化回执里的 `result.skill.root`、`result.skill.bin`。场景、预览和缓存留在用户项目里，换项目无需重新初始化。
 - **只校验或导出**已有的 `director.scene/*` 或 `director.animation/*` 时直接用 `validate`、`render`、`animate`。已有 `.model.json` 先生成场景。需要按语义对象管理历史时用 `build --intent FILE --out DIR` 创建 `director.intent/0.3` 项目。已有项目先 `query DIR --full`，按稳定 ID 用 `patch DIR FILE` 局部修改，或保留 `id` 和 `shot.camera` 后用 `edit DIR --intent FILE` 替换完整意图。`--note` 只补充视频提示词。
 
 ```sh
@@ -26,7 +26,7 @@ fi
 "$BIN" --json capabilities
 ```
 
-读 `result.modeling.cli`。`native=true` 时，按 `operations`、`helpers` 和 `examples` 选择本机支持的操作与示例。`guide` 是相对 `ROOT` 的用法文档。**建模和校验不需要 Python 或 GPU**。缺少此字段时检查是否用错程序。源码尚未构建时，按上面的初始化指南操作。用户固定了版本就遵守版本限制，只用它声明的能力。仅有独立 CLI 时可直接用下方的内联示例。
+读 `result.modeling.cli`。`native=true` 时，按 `operations`、`helpers` 和 `examples` 选择本机支持的操作与示例。`guide` 是相对 `ROOT` 的用法文档。缺少此字段时检查是否用错程序。源码尚未构建时，按上面的初始化指南操作。用户固定了版本就遵守版本限制，只用它声明的能力。仅有独立 CLI 时可直接用下方的内联示例。
 
 ## 决定要看清什么
 
@@ -109,7 +109,7 @@ LOOK=${LOOK:-director}
 
 ## 需要更多控制时
 
-查 `$ROOT/docs/agent-api.zh-CN.md` 的字段与限制、`$ROOT/docs/modeling.zh-CN.md` 的尺寸与构图。多镜头、关键帧和车辆骨骼均可直接使用 JSON。缺少 Python 时，继续用 CLI 和 JSON，不要为建模示例自动安装解释器。以下 `.py` 文件可直接阅读，只有选择运行生成器时才需要同版的 `sdk/python`。
+查 `$ROOT/docs/agent-api.zh-CN.md` 的字段与限制、`$ROOT/docs/modeling.zh-CN.md` 的尺寸与构图。多镜头、关键帧和车辆骨骼均可直接使用 JSON。以下生成器可作为代码示例阅读，需要运行时将示例和同版 SDK 复制到工作区。
 
 - 旋转关节、定时显隐和升格参考 `examples/agent/keyframes.py`。用 `parent`、`pivot` 处理联动，`airborne` 表示腾空，`motion_s` 控制升格。
 - 骑手与司机参考 `examples/agent/autorig.py`。`drive_key` 定路线，`rider_key` 定回头、侧避和松手，道具可绑定 `palm_r`。检查 `result.poses.rigs` 和手脚接触。多镜头追车可参考 `examples/canal-chase/canal-run.json` 或 `undertow.json`。后者需要 `autorig.drive_fields` 支持 `bank_deg`。
